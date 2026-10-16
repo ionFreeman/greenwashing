@@ -24,7 +24,7 @@ outfolder: Path = Path(tempfile.mkdtemp('filingstore', 'greenwashing'))
 print(f"storing downloads in {outfolder.as_uri()}")
 
 
-def by_company(company_name: str, filing_type="10-K"):
+def by_company(company_name: str, filing_type="10-Q"):
     if not isinstance(company_name, str):
         print(f'{company_name} is not a string')
         return
@@ -38,7 +38,18 @@ def by_company(company_name: str, filing_type="10-K"):
         for (cname, cik) in edgar.Edgar().find_company_name_cik(company_name):
             # AMAZON, for instance, seems to have been pretty effective at getting every other company named
             # Amazon to change its name, but they're still listed in Edgar with the old name. we'll have to disambiguate later
-            print(company_name, cname, cik, file=name_cik)
+            if not re.search(rf"(?i)^{company_name}\b", cname):
+                print(f"{cname} does not start with standalone token {company_name}... skipping")
+                continue
+            # Remove stop words for company name, only allow one free word
+            reduce = cname
+            for stop_word in [company_name, r'corp(\.|oration)?', 'llc', r'ltd\.?', r'inc(\.|orporated)?', 'holding', r'com?(\.|pany)?']: # strictly, I'm allowing copany
+                reduce = re.sub(rf'(?i){stop_word}\W+', '', reduce, count=1)
+            if len(re.findall(r'\w+', reduce)) > 1:
+                print(f"{cname} has too many miscellaneous words... skipping")
+                continue
+            print(company_name, cname, cik, file=name_cik, flush=True)
+
             try:
                 for attempt in range(10):
                     try:
@@ -52,10 +63,15 @@ def by_company(company_name: str, filing_type="10-K"):
                         logging.info("chilling for a minute")
                         import time
                         time.sleep(60)
+                    except lxml.etree.ParserError as e:
+                        logging.error(e)
                 else:
                     raise e
             except SSLError as sle:
                 traceback.print_exception(sle)
+                continue
+            except Exception as exc:
+                traceback.print_exception(exc)
                 continue
             # pp = prettyprinter.PrettyPrinter()
             for doc in [doc for doc in docs if doc.text and doc.text.strip()]:
@@ -88,9 +104,9 @@ def by_company(company_name: str, filing_type="10-K"):
 
 
 def main():
-    f500 = pandas.read_csv('resources/fortune500_2025.tsv', sep='\t')
+    f500 = pandas.read_csv('resources/fortune-500-companies-2026.csv')
     pass
-    f500.Name.apply(by_company)
+    f500.Company.apply(by_company)
 
 
 if __name__ == '__main__':
