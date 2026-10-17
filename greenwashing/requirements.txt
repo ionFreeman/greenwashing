@@ -1,3 +1,5 @@
+pip
+beautifulsoup4
 pandas
 edgar
 prettyprinter
