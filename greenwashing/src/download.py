@@ -1,98 +1,173 @@
+"""Automated batch downloader for S&P 500 SEC Form 10-Q filings.
+
+Retrieves quarterly reports via the EDGAR API, applies whitespace and table
+normalization, and stores cleaned text files on local disk.
+"""
+
 import logging
-import re, sys, os, pandas, edgar, prettyprinter
-import threading
+import re
+import tempfile
+import time
 import traceback
-from xml import etree
-from xml.etree.ElementTree import ElementTree
-
-import lxml
-from lxml.html import HTMLParser
 from pathlib import Path
-from logging import getLogger
 
-from htmltotxt import clean_sec_html
+import edgar
+import lxml.html
+import pandas
 from requests.exceptions import ReadTimeout, SSLError
 
+from htmltotxt import clean_sec_html
+from logging_config import setup_logging
 
-def get_html(company_name: str, cik: str = "0001341439"):
-    company = edgar.Company(company_name, cik)
-    tree = company.get_all_filings(filing_type="10-K")
-    docs = company.get_documents(tree, no_of_documents=5)
+logger = logging.getLogger("sec_downloader")
 
-
-import tempfile
-
-logger = getLogger(__name__)
-
-outfolder: Path = Path(tempfile.mkdtemp('filingstore', 'greenwashing'))
-print(f"storing downloads in {outfolder.as_uri()}")
+# Destination folder for structured filing extracts
+OUTPUT_FOLDER: Path = Path(tempfile.mkdtemp("filingstore", "greenwashing"))
 
 
+def by_cik(
+    company_name: str,
+    cik: str | int,
+    filing_type: str = "10-Q",
+    max_filings: int = 5,
+    max_retries: int = 10,
+) -> None:
+    """Fetches, parses, and persists SEC filings for a specified company.
 
+    Args:
+        company_name: Common or conformed company name.
+        cik: SEC Central Index Key from constituent table.
+        filing_type: Target form type. Defaults to '10-Q'.
+        max_filings: Maximum number of recent reports to pull. Defaults to 5.
+        max_retries: Maximum number of network retry attempts. Defaults to 10.
+    """
+    normalized_cik = str(cik).zfill(10)
+    safe_company = re.sub(r'[\\/*?:"<>|]', "_", str(company_name))
+    logger.info("Starting ingestion for %s (CIK: %s)", company_name, normalized_cik)
 
-def by_cik(company_name: str, cik:str, filing_type="10-Q"):
     docs = None
-    for attempt in range(10):
+    for attempt in range(1, max_retries + 1):
         try:
-            company = edgar.Company(company_name, cik)
-            # company = edgar.Company("Oracle Corp", "0001341439")
+            logger.debug(
+                "Querying EDGAR API for %s (Attempt %d/%d)",
+                company_name,
+                attempt,
+                max_retries,
+            )
+            company = edgar.Company(company_name, normalized_cik)
             all_filings = company.get_all_filings(filing_type=filing_type)
-            docs = company.get_documents(all_filings, no_of_documents=5)
+            docs = company.get_documents(all_filings, no_of_documents=max_filings)
+            logger.debug("Retrieved %d document(s) from EDGAR", len(docs) if docs else 0)
             break
-        except ReadTimeout as e:
-            logging.error(e)
-            logging.info("chilling for a minute")
-            import time
+        except ReadTimeout as r_err:
+            logger.warning(
+                "EDGAR read timeout on %s (Attempt %d/%d). Sleeping 60 seconds: %s",
+                company_name,
+                attempt,
+                max_retries,
+                r_err,
+            )
             time.sleep(60)
-        except lxml.etree.ParserError as e:
-            logging.error(e)
-        except SSLError as sle:
-            traceback.print_exception(sle)
+        except SSLError as s_err:
+            logger.warning(
+                "SSL error querying %s (Attempt %d/%d): %s",
+                company_name,
+                attempt,
+                max_retries,
+                s_err,
+            )
+            time.sleep(5)
             continue
         except Exception as exc:
-            traceback.print_exception(exc)
+            logger.error(
+                "Unexpected network or parsing exception on %s (Attempt %d/%d): %s",
+                company_name,
+                attempt,
+                max_retries,
+                exc,
+            )
+            time.sleep(5)
             continue
+
     if not docs:
+        logger.error(
+            "Failed all %d download attempts for %s (CIK: %s, Form: %s)",
+            max_retries,
+            company_name,
+            normalized_cik,
+            filing_type,
+        )
+        return
+
+    logger.info("Processing %d document(s) for %s", len(docs), company_name)
+
+    valid_docs = [doc for doc in docs if doc.text and doc.text.strip()]
+    for idx, doc in enumerate(valid_docs, start=1):
         try:
-            raise ValueError(f"All attempts failed for {company_name} with cik {cik} for filing type {filing_type}")
-        except ValueError as ver:
-            logger.info(ver)
-    # pp = prettyprinter.PrettyPrinter()
-    for doc in [doc for doc in docs if doc.text and doc.text.strip()]:
-        # print(isinstance(doc, lxml.html.HtmlElement))
-        tree = doc.getroottree()
-        try:
-            token = doc.text.split(':')[0].rsplit('.', 1)[0]
-            if '\n' in token:
-                print(f'unusable token {token} in doc for {company_name} {cik}')
-                logging.debug(f'unusable token {token} in doc for {company_name} {cik} with doc text {doc.text}')
+            token = doc.text.split(":")[0].rsplit(".", 1)[0].strip()
+            if "\n" in token or not token:
+                logger.debug(
+                    "Skipping unusable accession token %r in %s doc %d",
+                    token,
+                    company_name,
+                    idx,
+                )
                 continue
-            text = clean_sec_html(lxml.html.tostring(tree), cik=cik, provenance=token)
-            path: Path = outfolder.joinpath(f"{company_name}_{cik}_{token}.txt")
-        except Exception as err:
-            print(f"Failing on doc {docs.index(doc)} of {len(docs)} for company {company_name}")
-            pass
+
+            tree = doc.getroottree()
+            raw_html = lxml.html.tostring(tree, encoding="unicode")
+
+            logger.debug("Invoking clean_sec_html for accession token %s", token)
+            text = clean_sec_html(raw_html, cik=normalized_cik, provenance=token)
+
+            out_path: Path = OUTPUT_FOLDER / f"{safe_company}_{normalized_cik}_{token}.txt"
+            logger.debug("Writing %d characters to %s", len(text), out_path)
+            out_path.write_text(text, encoding="utf-8")
+
+            logger.info("Wrote %s [%d/%d]", out_path.name, idx, len(valid_docs))
+        except ValueError as v_err:
+            logger.warning("Validation skipped doc %d for %s: %s", idx, company_name, v_err)
+            continue
+        except OSError as o_err:
+            logger.error(
+                "Filesystem write failure for %s doc %d: %s",
+                company_name,
+                idx,
+                o_err,
+            )
+            continue
+        except Exception as e_err:
+            logger.error(
+                "Uncaught exception processing doc %d for %s: %s",
+                idx,
+                company_name,
+                e_err,
+            )
             traceback.print_exc()
             continue
-        try:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(text)
-                f.flush()
-        except OSError as ose:
-            logging.error(ose)
-            logging.error(f'failed to write {len(text)}-character document to {path} for  doc {docs.index(doc)} of {len(docs)} for company {company_name}')
-            continue
-        print(f"For {company_name} wrote {path.absolute().as_uri()}")
 
-def main():
-    import pandas
+    logger.info("Completed processing for %s (CIK: %s)", company_name, normalized_cik)
 
 
-    # read the wikipedia page from the project resources
+def main() -> None:
+    """Reads the S&P 500 company table and executes batch processing."""
+    setup_logging()
+    logger.info("Initialized filing storage directory: %s", OUTPUT_FOLDER.resolve())
 
-    sp500 = pandas.read_html('resources/List of S&P 500 companies - Wikipedia.html')[0][['Security', 'CIK']]
-    sp500.apply(lambda row: by_cik(*row), axis=1)
-    pass
+    wikipedia_resource = Path("resources/List of S&P 500 companies - Wikipedia.html")
+    if not wikipedia_resource.exists():
+        logger.critical("Wikipedia S&P 500 constituent file not found: %s", wikipedia_resource)
+        return
 
-if __name__ == '__main__':
+    logger.debug("Reading constituent table from %s", wikipedia_resource)
+    sp500_df = pandas.read_html(wikipedia_resource)[0][["Security", "CIK"]]
+    logger.info("Loaded %d companies from S&P 500 index table", len(sp500_df))
+
+    for _, row in sp500_df.iterrows():
+        by_cik(company_name=row["Security"], cik=row["CIK"], filing_type="10-K")
+
+    logger.info("Batch extraction run complete. All files saved to %s", OUTPUT_FOLDER.resolve())
+
+
+if __name__ == "__main__":
     main()
