@@ -181,9 +181,18 @@ class RemoteLLMClient:
             ],
             "temperature": 0.0,
             "response_format": {"type": "json_object"},
-            # Add this options dictionary to limit context size
+
+            "stream": False,
             "options": {
-                "num_ctx": 4096
+                "num_ctx": 32768,
+                "num_predict": 1536,
+                "temperature": 0.0,
+                "top_p": 0.1,
+                "stop": [
+                    "<|im_end|>",
+                    "<|endoftext|>",
+                    "\n\n\n"
+                ]
             }
         }
 

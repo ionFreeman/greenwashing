@@ -13,7 +13,7 @@ from pathlib import Path
 
 import edgar
 import lxml.html
-import pandas
+from pandas import read_csv, DataFrame
 from requests.exceptions import ReadTimeout, SSLError
 
 from htmltotxt import clean_sec_html
@@ -154,17 +154,24 @@ def main() -> None:
     setup_logging()
     logger.info("Initialized filing storage directory: %s", OUTPUT_FOLDER.resolve())
 
-    wikipedia_resource = Path("resources/List of S&P 500 companies - Wikipedia.html")
-    if not wikipedia_resource.exists():
-        logger.critical("Wikipedia S&P 500 constituent file not found: %s", wikipedia_resource)
-        return
+    sp500 = Path("resources/SANDP500_WRDS_20OCT2026.csv")
+    gvid_cik = Path("resources/CIK_WRDS_20OCT2026.csv")
+    fnf = list()
+    for file in [file for file in [sp500, gvid_cik] if not file.exists()]:
+        logger.critical(f"{file.absolute()} not found")
+        fnf.append(file)
+    if len(fnf):
+        raise FileNotFoundError('; '.join(fnf))
 
-    logger.debug("Reading constituent table from %s", wikipedia_resource)
-    sp500_df = pandas.read_html(wikipedia_resource)[0][["Security", "CIK"]]
-    logger.info("Loaded %d companies from S&P 500 index table", len(sp500_df))
+    logger.debug(f"Reading constituent table from {sp500} and {gvid_cik}")
+    gvcik_read = read_csv(gvid_cik)
+    gvcik_df = gvcik_read[gvcik_read.link_end_date.isna()].sort_values('sec_end_date').drop_duplicates('gvkey', keep = 'last').set_index('gvkey')
+    sp500_df:DataFrame = read_csv(sp500).sort_values('gvkey')
+    joined = sp500_df.join(gvcik_df, 'gvkey', 'inner', rsuffix = "right")[["gvkey", "companyname", "cik"]].drop_duplicates()
+    logger.info("Loaded %d companies from S&P 500 index table", len(joined))
 
-    for _, row in sp500_df.iterrows():
-        by_cik(company_name=row["Security"], cik=row["CIK"], filing_type="10-K")
+    for _, row in joined.iterrows():
+        by_cik(company_name=row["companyname"], cik=row["cik"], filing_type="10-K")
 
     logger.info("Batch extraction run complete. All files saved to %s", OUTPUT_FOLDER.resolve())
 
