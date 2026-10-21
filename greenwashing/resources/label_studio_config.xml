@@ -1,0 +1,25 @@
+<View>
+  <Header value="SEC Filing Excerpt" />
+  <View style="display: flex; gap: 16px; margin-bottom: 8px; font-weight: bold;">
+    <Text name="company_name" value="Company: $company_name" />
+    <Text name="cik" value="CIK: $cik" />
+    <Text name="filing_period" value="Period: $filing_period" />
+  </View>
+  
+  <Text name="text" value="$text" />
+  
+  <Header value="Climate / Greenwashing Claims" />
+  <Labels name="claim_type" toName="text">
+    <Label value="Decarbonization" background="#27ae60"/>
+    <Label value="Transition Risk" background="#e67e22"/>
+    <Label value="Physical Risk" background="#e74c3c"/>
+    <Label value="Green Financing" background="#2980b9"/>
+    <Label value="Governance" background="#8e44ad"/>
+    <Label value="Regulatory Risk" background="#d35400"/>
+  </Labels>
+
+  <Header value="Claim Annotation Details" />
+  <TextArea name="source_section" toName="text" perRegion="true" placeholder="Filing Item / Section..." />
+  <TextArea name="metrics" toName="text" perRegion="true" placeholder="Quantitative metrics / targets..." />
+  <TextArea name="greenwashing_flags" toName="text" perRegion="true" placeholder="Greenwashing flags / caveats..." />
+</View>
