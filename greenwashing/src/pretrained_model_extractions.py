@@ -1,14 +1,17 @@
-"""Batch extraction pipeline for SEC Form 10-Q climate and greenwashing claims.
+"""Batch extraction pipeline for SEC Form 10-K / 10-Q climate and greenwashing claims.
 
-This module scans cleaned Form 10-Q filings, identifies relevant candidate
+This module scans cleaned Form 10-K / 10-Q filings, identifies relevant candidate
 passages referencing climate risk, emissions, and sustainability disclosures,
 and queries a remote local LLM endpoint (Qwen 2.5 7B Instruct) over LAN to
-extract structured empirical claims and greenwashing indicators.
+extract structured empirical claims and greenwashing indicators directly in
+Label Studio JSON prediction format.
 """
 
+import argparse
 import json
 import logging
 import re
+import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -24,11 +27,43 @@ DEFAULT_LLM_URL = "http://192.168.1.100:11434/v1/chat/completions"  # Adjust IP/
 DEFAULT_MODEL_NAME = "qwen2.5:7b-instruct"
 
 # Target extraction keywords for pre-filtering context windows
+# Expanded regex covering inflections, scopes, extreme weather, and EPA/environmental liabilities
 CLIMATE_REGEX = re.compile(
-    r"\b(climate|greenhouse|ghg|carbon|emissions|decarbonization|renewable|"
-    r"sustainability|esg|energy transition|pfas|extreme weather|floodwall|drought)\b",
+    r"\b(climate|greenhouse|ghg|carbon|emissions?|decarboni[sz]ation|renewable|"
+    r"sustainab(?:le|ility)|esg|energy transition|pfas|extreme weather|"
+    r"flood(?:s|ing|wall)?|droughts?|wildfires?|hurricanes?|net[- ]zero|"
+    r"scope\s+[123]|clean air act|epa|lead[- ]sheathed|solar|wind)\b",
     re.IGNORECASE,
 )
+
+
+# Label Studio XML project configuration template
+DEFAULT_LABEL_STUDIO_CONFIG = """<View>
+  <Header value="SEC Filing Excerpt" />
+  <View style="display: flex; gap: 16px; margin-bottom: 8px; font-weight: bold;">
+    <Text name="company_name" value="Company: $company_name" />
+    <Text name="cik" value="CIK: $cik" />
+    <Text name="filing_period" value="Period: $filing_period" />
+  </View>
+  
+  <Text name="text" value="$text" />
+  
+  <Header value="Climate / Greenwashing Claims" />
+  <Labels name="claim_type" toName="text">
+    <Label value="Decarbonization" background="#27ae60"/>
+    <Label value="Transition Risk" background="#e67e22"/>
+    <Label value="Physical Risk" background="#e74c3c"/>
+    <Label value="Green Financing" background="#2980b9"/>
+    <Label value="Governance" background="#8e44ad"/>
+    <Label value="Regulatory Risk" background="#d35400"/>
+  </Labels>
+
+  <Header value="Claim Annotation Details" />
+  <TextArea name="source_section" toName="text" perRegion="true" placeholder="Filing Item / Section..." />
+  <TextArea name="metrics" toName="text" perRegion="true" placeholder="Quantitative metrics / targets..." />
+  <TextArea name="greenwashing_flags" toName="text" perRegion="true" placeholder="Greenwashing flags / caveats..." />
+</View>
+"""
 
 
 @dataclass
@@ -55,6 +90,55 @@ class ClimateClaim:
     metrics: str
     greenwashing_flags: str
 
+
+def find_span_offsets(passage: str, quote: str) -> tuple[int, int]:
+    """Finds exact start and end character offsets of quote within passage."""
+    if not quote or not passage:
+        return 0, 0
+
+    # 1. Exact match
+    idx = passage.find(quote)
+    if idx != -1:
+        return idx, idx + len(quote)
+
+    # 2. Stripped whitespace match
+    clean_quote = quote.strip()
+    idx = passage.find(clean_quote)
+    if idx != -1:
+        return idx, idx + len(clean_quote)
+
+    # 3. Normalized quotes, apostrophes, and dashes (1-to-1 character replacement)
+    def normalize_str(s: str) -> str:
+        s = s.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
+        s = s.replace("–", "-").replace("—", "-").replace("\u00a0", " ")
+        return s
+
+    norm_passage = normalize_str(passage)
+    norm_quote = normalize_str(clean_quote)
+    idx = norm_passage.find(norm_quote)
+    if idx != -1:
+        return idx, idx + len(clean_quote)
+
+    # 4. Whitespace/newline-agnostic regex match on normalized strings
+    tokens = norm_quote.split()
+    if tokens:
+        pattern = r"\s+".join(map(re.escape, tokens))
+        match = re.search(pattern, norm_passage, flags=re.IGNORECASE)
+        if match:
+            return match.start(), match.end()
+
+    # 5. Partial prefix and suffix match on normalized strings
+    if len( tokens ) >= 6:
+        prefix_pat = r"\s+".join(map(re.escape, tokens[:5]))
+        suffix_pat = r"\s+".join(map(re.escape, tokens[-5:]))
+        p_match = re.search(prefix_pat, norm_passage, flags=re.IGNORECASE)
+        if p_match:
+            s_match = re.search(suffix_pat, norm_passage[p_match.start() :], flags=re.IGNORECASE)
+            if s_match:
+                return p_match.start(), p_match.start() + s_match.end()
+            return p_match.start(), min(p_match.start() + len(clean_quote), len(passage))
+
+    return 0, min(len(clean_quote), len(passage))
 
 class FilingContextExtractor:
     """Extracts candidate climate-relevant context windows from cleaned filings."""
@@ -94,15 +178,7 @@ class FilingContextExtractor:
         return meta
 
     def get_candidate_windows(self, text: str) -> list[str]:
-        """Splits filing text into overlapping windows containing climate terms.
-
-        Args:
-            text: Cleaned filing body text.
-
-        Returns:
-            List of text windows containing matched keywords.
-        """
-        # Split on paragraph boundaries to keep semantic coherence
+        """Splits filing text into overlapping windows containing climate terms."""
         paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
         windows = []
         current_window: list[str] = []
@@ -110,13 +186,14 @@ class FilingContextExtractor:
 
         for p in paragraphs:
             p_len = len(p.split())
-            if current_len + p_len > self.window_size:
+            if current_window and current_len + p_len > self.window_size:
                 chunk = "\n\n".join(current_window)
                 if CLIMATE_REGEX.search(chunk):
                     windows.append(chunk)
-                # Slide window
-                current_window = current_window[-(self.window_overlap // 50) :]
-                current_len = sum(len(x.split()) for x in current_window)
+                # Trim from the front until word count is within window_overlap
+                while current_window and current_len > self.window_overlap:
+                    removed = current_window.pop(0)
+                    current_len -= len(removed.split())
 
             current_window.append(p)
             current_len += p_len
@@ -128,7 +205,6 @@ class FilingContextExtractor:
 
         logger.debug("Identified %d candidate climate passage window(s)", len(windows))
         return windows
-
 
 class RemoteLLMClient:
     """Client for dispatching inference tasks to remote LAN GPU server."""
@@ -146,30 +222,62 @@ class RemoteLLMClient:
         self.timeout = timeout
 
     def extract_claims_from_chunk(self, passage: str) -> list[dict[str, Any]]:
-        """Sends passage to Qwen 2.5 7B Instruct to extract structured claims.
+        """Sends passage to Qwen 2.5 7B Instruct to extract structured claims in Label Studio format.
 
         Args:
-            passage: Raw text window from the 10-Q filing.
+            passage: Raw text window from the SEC filing.
 
         Returns:
-            List of parsed dictionaries representing claims, or empty list.
+            List of Label Studio result dictionaries for the passage.
         """
         system_prompt = (
-            "You are a rigorous financial research assistant analyzing corporate SEC Form 10-Q filings "
+            "You are a rigorous financial research assistant analyzing corporate SEC filings "
             "for climate claims, environmental transition commitments, physical/regulatory risks, and "
             "indicators of greenwashing (e.g., unsubstantiated targets, unassured data, timeline slippage, "
             "or contradiction between narrative and capital spend).\n"
-            "Extract all explicit claims as a JSON list of objects with the following schema:\n"
-            "[\n"
-            "  {\n"
-            '    "source_section": "Item or Note name where this appears",\n'
-            '    "claim_type": "Decarbonization | Transition Risk | Physical Risk | Green Financing | Governance",\n'
-            '    "raw_text": "Exact or near-verbatim quote from filing",\n'
-            '    "metrics": "Specific metrics, dollar figures, or GW/MW targets mentioned (or None)",\n'
-            '    "greenwashing_flags": "Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"\n'
-            "  }\n"
-            "]\n"
-            "If no distinct environmental or climate claims exist in the passage, return an empty list []."
+            "Extract all explicit claims as a Label Studio prediction JSON object with the following schema:\n"
+            "{\n"
+            '  "predictions": [\n'
+            "    {\n"
+            '      "result": [\n'
+            "        {\n"
+            '          "from_name": "claim_type",\n'
+            '          "to_name": "text",\n'
+            '          "type": "labels",\n'
+            '          "value": {\n'
+            '            "text": "Exact verbatim sentence or quote from filing",\n'
+            '            "labels": ["Decarbonization | Transition Risk | Physical Risk | Green Financing | Governance | Regulatory Risk"]\n'
+            "          }\n"
+            "        },\n"
+            "        {\n"
+            '          "from_name": "metrics",\n'
+            '          "to_name": "text",\n'
+            '          "type": "textarea",\n'
+            '          "value": {\n'
+            '            "text": ["Specific metrics, dollar figures, or GW/MW targets mentioned (or None)"]\n'
+            "          }\n"
+            "        },\n"
+            "        {\n"
+            '          "from_name": "greenwashing_flags",\n'
+            '          "to_name": "text",\n'
+            '          "type": "textarea",\n'
+            '          "value": {\n'
+            '            "text": ["Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"]\n'
+            "          }\n"
+            "        },\n"
+            "        {\n"
+            '          "from_name": "source_section",\n'
+            '          "to_name": "text",\n'
+            '          "type": "textarea",\n'
+            '          "value": {\n'
+            '            "text": ["Item or Note name where this disclosure appears"]\n'
+            "          }\n"
+            "        }\n"
+            "      ]\n"
+            "    }\n"
+            "  ]\n"
+            "}\n"
+            'If no distinct environmental or climate claims exist in the passage, return: {"predictions": [{"result": []}]}'
         )
 
         payload = {
@@ -181,19 +289,18 @@ class RemoteLLMClient:
             ],
             "temperature": 0.0,
             "response_format": {"type": "json_object"},
-
             "stream": False,
             "options": {
                 "num_ctx": 32768,
-                "num_predict": 1536,
+                "num_predict": 2048,
                 "temperature": 0.0,
                 "top_p": 0.1,
                 "stop": [
                     "<|im_end|>",
                     "<|endoftext|>",
-                    "\n\n\n"
-                ]
-            }
+                    "\n\n\n",
+                ],
+            },
         }
 
         logger.debug("POST request sent to remote LLM endpoint: %s", self.endpoint_url)
@@ -204,18 +311,9 @@ class RemoteLLMClient:
             raw_content = res_json["choices"][0]["message"]["content"]
 
             logger.debug("Received raw response from GPU server: %d characters", len(raw_content))
-
-            # Attempt JSON decode
             data = json.loads(raw_content)
-            if isinstance(data, dict):
-                # Handle cases where model wraps output in a root key
-                for val in data.values():
-                    if isinstance(val, list):
-                        return val
-                return [data] if "claim_type" in data else []
-            elif isinstance(data, list):
-                return data
-            return []
+
+            return self._parse_and_enrich_results(data, passage)
 
         except requests.exceptions.RequestException as req_err:
             logger.error("Network failure contacting remote LLM host: %s", req_err)
@@ -225,20 +323,171 @@ class RemoteLLMClient:
             logger.debug("Faulty payload: %s", raw_content)
             return []
 
+    def _parse_and_enrich_results(self, data: Any, passage: str) -> list[dict[str, Any]]:
+        """Parses model output and enriches it with exact character offsets and shared region IDs."""
+        raw_items: list[dict[str, Any]] = []
+
+        if isinstance(data, dict):
+            if "predictions" in data and isinstance(data["predictions"], list):
+                for pred in data["predictions"]:
+                    if isinstance(pred, dict) and isinstance(pred.get("result"), list):
+                        raw_items.extend(pred["result"])
+                    elif isinstance(pred, dict):
+                        raw_items.append(pred)
+            elif "result" in data and isinstance(data["result"], list):
+                raw_items = data["result"]
+            else:
+                for val in data.values():
+                    if isinstance(val, list):
+                        raw_items.extend(val)
+        elif isinstance(data, list):
+            raw_items = data
+
+        if not raw_items:
+            return []
+
+        if any("raw_text" in item or "claim_type" in item for item in raw_items if isinstance(item, dict)):
+            return self._convert_legacy_items_to_ls(raw_items, passage)
+
+        enriched_results: list[dict[str, Any]] = []
+        current_id: str | None = None
+        current_span: tuple[int, int, str] | None = None
+
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            from_name = item.get("from_name", "claim_type")
+            to_name = item.get("to_name", "text")
+            tag_type = item.get("type", "labels")
+            val = item.get("value", {})
+
+            if tag_type == "labels":
+                current_id = uuid.uuid4().hex[:8]
+                quote = val.get("text", "")
+                start, end = find_span_offsets(passage, quote)
+                exact_text = passage[start:end] if end > start else quote
+                current_span = (start, end, exact_text)
+
+                raw_labels = val.get("labels", ["General"])
+                if isinstance(raw_labels, str):
+                    labels = [l.strip() for l in raw_labels.split("|") if l.strip()]
+                elif isinstance(raw_labels, list):
+                    labels = [
+                        sub.strip()
+                        for l in raw_labels
+                        for sub in str(l).split("|")
+                        if sub.strip()
+                    ]
+                else:
+                    labels = ["General"]
+
+                enriched_results.append({
+                    "id": current_id,
+                    "from_name": from_name,
+                    "to_name": to_name,
+                    "type": "labels",
+                    "value": {
+                        "start": start,
+                        "end": end,
+                        "text": exact_text,
+                        "labels": labels,
+                    },
+                })
+            elif tag_type == "textarea":
+                region_id = current_id or uuid.uuid4().hex[:8]
+                raw_t = val.get("text", [])
+                text_list = raw_t if isinstance(raw_t, list) else [str(raw_t)]
+                res_val: dict[str, Any] = {"text": text_list}
+                if current_span:
+                    res_val["start"] = current_span[0]
+                    res_val["end"] = current_span[1]
+
+                enriched_results.append({
+                    "id": region_id,
+                    "from_name": from_name,
+                    "to_name": to_name,
+                    "type": "textarea",
+                    "value": res_val,
+                })
+
+        return enriched_results
+
+    def _convert_legacy_items_to_ls(self, items: list[dict[str, Any]], passage: str) -> list[dict[str, Any]]:
+        """Converts legacy claim objects ({claim_type, raw_text, ...}) to Label Studio results."""
+        results: list[dict[str, Any]] = []
+        for c in items:
+            if not isinstance(c, dict):
+                continue
+            quote = c.get("raw_text") or c.get("text", "")
+            if not quote or quote.lower() == "none":
+                continue
+            claim_id = uuid.uuid4().hex[:8]
+            start, end = find_span_offsets(passage, quote)
+
+            raw_claim_type = c.get("claim_type", "General")
+            labels = [ct.strip() for ct in raw_claim_type.split("|")] if isinstance(raw_claim_type, str) else [str(raw_claim_type)]
+
+            results.append({
+                "id": claim_id,
+                "from_name": "claim_type",
+                "to_name": "text",
+                "type": "labels",
+                "value": {
+                    "start": start,
+                    "end": end,
+                    "text": quote,
+                    "labels": labels,
+                },
+            })
+
+            sec = c.get("source_section")
+            if sec and sec != "None":
+                results.append({
+                    "id": claim_id,
+                    "from_name": "source_section",
+                    "to_name": "text",
+                    "type": "textarea",
+                    "value": {"start": start, "end": end, "text": [sec]},
+                })
+
+            met = c.get("metrics")
+            if met and met != "None":
+                results.append({
+                    "id": claim_id,
+                    "from_name": "metrics",
+                    "to_name": "text",
+                    "type": "textarea",
+                    "value": {"start": start, "end": end, "text": [met]},
+                })
+
+            flags = c.get("greenwashing_flags")
+            if flags and flags != "None":
+                results.append({
+                    "id": claim_id,
+                    "from_name": "greenwashing_flags",
+                    "to_name": "text",
+                    "type": "textarea",
+                    "value": {"start": start, "end": end, "text": [flags]},
+                })
+        return results
+
 
 def process_filing(
     file_path: Path,
     extractor: FilingContextExtractor,
     llm_client: RemoteLLMClient,
     output_dir: Path,
-) -> None:
-    """Runs end-to-end extraction on a single filing and writes results to JSON.
+) -> list[dict[str, Any]]:
+    """Runs end-to-end extraction on a single filing and writes results to Label Studio JSON.
 
     Args:
         file_path: Path to cleaned .txt filing.
         extractor: Initialized FilingContextExtractor instance.
         llm_client: Initialized RemoteLLMClient instance.
-        output_dir: Target directory for structured extraction JSON files.
+        output_dir: Target directory for Label Studio extraction JSON files.
+
+    Returns:
+        List of Label Studio task dictionaries for this filing.
     """
     logger.info("Starting processing for filing: %s", file_path.name)
     raw_text = file_path.read_text(encoding="utf-8", errors="ignore")
@@ -247,38 +496,134 @@ def process_filing(
     candidate_windows = extractor.get_candidate_windows(raw_text)
     logger.info("Found %d candidate climate passages in %s", len(candidate_windows), file_path.name)
 
-    all_claims: list[ClimateClaim] = []
+    ls_tasks: list[dict[str, Any]] = []
 
     for idx, window in enumerate(candidate_windows, start=1):
         logger.debug("Dispatching window %d/%d for %s", idx, len(candidate_windows), meta["name"])
         results = llm_client.extract_claims_from_chunk(window)
 
-        for item in results:
-            if not isinstance(item, dict):
-                continue
-            claim = ClimateClaim(
-                company_name=meta["name"],
-                cik=meta["cik"],
-                filing_period=meta["period_end"],
-                source_section=item.get("source_section", "Unknown"),
-                claim_type=item.get("claim_type", "General"),
-                raw_text=item.get("raw_text", ""),
-                metrics=item.get("metrics", "None"),
-                greenwashing_flags=item.get("greenwashing_flags", "None"),
-            )
-            all_claims.append(claim)
+        if not results:
+            continue
 
-    out_file = output_dir / f"{file_path.stem}_claims.json"
-    logger.debug("Writing %d structured claim(s) to %s", len(all_claims), out_file)
+        task_id = f"{file_path.stem}_w{idx:03d}"
+        task = {
+            "id": task_id,
+            "data": {
+                "text": window,
+                "company_name": meta.get("name", "UNKNOWN"),
+                "cik": meta.get("cik", "UNKNOWN"),
+                "filing_period": meta.get("period_end", "UNKNOWN"),
+                "form_type": meta.get("form", "UNKNOWN"),
+                "source_file": file_path.name,
+                "window_index": idx,
+            },
+            "predictions": [
+                {
+                    "model_version": llm_client.model_name,
+                    "score": 1.0,
+                    "result": results,
+                }
+            ],
+        }
+        ls_tasks.append(task)
+
+    out_file = output_dir / f"{file_path.stem}.json"
+    logger.debug("Writing %d Label Studio task(s) to %s", len(ls_tasks), out_file)
     with open(out_file, "w", encoding="utf-8") as f:
-        json.dump([asdict(c) for c in all_claims], f, indent=2)
+        json.dump(ls_tasks, f, indent=2)
 
+    total_claims = sum(
+        sum(1 for r in t.get("predictions", [{}])[0].get("result", []) if r.get("type") == "labels")
+        for t in ls_tasks
+    )
     logger.info(
-        "Successfully extracted %d claims for %s -> %s",
-        len(all_claims),
+        "Successfully extracted %d claims across %d passage task(s) for %s -> %s",
+        total_claims,
+        len(ls_tasks),
         meta["name"],
         out_file.name,
     )
+    return ls_tasks
+
+
+def convert_legacy_claims_dir(
+    claims_dir: str | Path,
+    filings_dir: str | Path,
+    output_file: str | Path = "label_studio_converted_claims.json",
+) -> None:
+    """Converts existing flat claims JSON files into unified Label Studio JSON format.
+
+    Args:
+        claims_dir: Path to directory containing *_claims.json files.
+        filings_dir: Path to directory containing source .txt filings.
+        output_file: Destination path for consolidated Label Studio JSON.
+    """
+    c_path = Path(claims_dir)
+    f_path = Path(filings_dir)
+    out_file = Path(output_file)
+
+    claim_files = list(c_path.glob("*_claims.json"))
+    logger.info("Found %d legacy claims file(s) to convert", len(claim_files))
+
+    all_tasks = []
+    client = RemoteLLMClient(endpoint_url=DEFAULT_LLM_URL, model_name=DEFAULT_MODEL_NAME)
+
+    for cf in claim_files:
+        try:
+            with open(cf, "r", encoding="utf-8") as fp:
+                data = json.load(fp)
+            if not isinstance(data, list) or not data:
+                continue
+
+            # If already in Label Studio format (has 'predictions' in tasks), preserve as-is
+            if isinstance(data[0], dict) and "predictions" in data[0] and "data" in data[0]:
+                all_tasks.extend(data)
+                continue
+
+            # Read source filing for text context if available
+            base_stem = cf.stem.replace("_claims", "")
+            filing_candidates = list(f_path.glob(f"{base_stem}*.txt"))
+            filing_text = filing_candidates[0].read_text(encoding="utf-8", errors="ignore") if filing_candidates else ""
+
+            meta = data[0] if data else {}
+            for idx, c in enumerate(data, start=1):
+                quote = c.get("raw_text", "")
+                if not quote:
+                    continue
+                # If filing text is available, locate quote context or use quote itself as task text
+                passage = quote
+                if filing_text and quote in filing_text:
+                    q_idx = filing_text.find(quote)
+                    start_ctx = max(0, q_idx - 300)
+                    end_ctx = min(len(filing_text), q_idx + len(quote) + 300)
+                    passage = filing_text[start_ctx:end_ctx]
+
+                ls_results = client._convert_legacy_items_to_ls([c], passage)
+                task = {
+                    "id": f"{cf.stem}_{idx:03d}",
+                    "data": {
+                        "text": passage,
+                        "company_name": c.get("company_name", meta.get("company_name", "UNKNOWN")),
+                        "cik": c.get("cik", meta.get("cik", "UNKNOWN")),
+                        "filing_period": c.get("filing_period", meta.get("filing_period", "UNKNOWN")),
+                        "source_file": cf.name,
+                    },
+                    "predictions": [
+                        {
+                            "model_version": DEFAULT_MODEL_NAME,
+                            "score": 1.0,
+                            "result": ls_results,
+                        }
+                    ],
+                }
+                all_tasks.append(task)
+        except Exception as e:
+            logger.error("Error converting %s: %s", cf.name, e)
+
+    with open(out_file, "w", encoding="utf-8") as fp:
+        json.dump(all_tasks, fp, indent=2)
+
+    logger.info("Successfully converted %d tasks to %s", len(all_tasks), out_file.resolve())
 
 
 def run_batch_test(
@@ -288,12 +633,12 @@ def run_batch_test(
     remote_port: int = 11434,
     model_name: str = DEFAULT_MODEL_NAME,
 ) -> None:
-    """Executes extraction across all filings in the target directory.
+    """Executes extraction across all filings in the target directory and outputs Label Studio tasks.
 
     Args:
         filings_dir: Directory containing cleaned .txt SEC filings.
         output_dir: Directory to save extraction JSON files.
-        remote_ip: Local network IP of the RTX 4060 host machine.
+        remote_ip: Local network IP of the GPU host machine.
         remote_port: Port exposed by Ollama / vLLM / llama-server.
         model_name: Model identifier.
     """
@@ -302,6 +647,11 @@ def run_batch_test(
     in_path = Path(filings_dir)
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
+
+    # Save Label Studio XML configuration for easy project creation
+    config_file = out_path / "label_studio_config.xml"
+    config_file.write_text(DEFAULT_LABEL_STUDIO_CONFIG, encoding="utf-8")
+    logger.info("Saved Label Studio XML config template to %s", config_file)
 
     endpoint = f"http://{remote_ip}:{remote_port}/v1/chat/completions"
     logger.info("Initializing connection to remote LLM node at %s", endpoint)
@@ -312,28 +662,49 @@ def run_batch_test(
     txt_files = list(in_path.glob("*.txt"))
     logger.info("Found %d filing(s) to process in %s", len(txt_files), in_path)
 
+    all_tasks: list[dict[str, Any]] = []
+
     for file_path in txt_files:
         try:
-            process_filing(file_path, extractor, client, out_path)
+            tasks = process_filing(file_path, extractor, client, out_path)
+            all_tasks.extend(tasks)
         except Exception as exc:
             logger.error("Failed processing file %s: %s", file_path.name, exc, exc_info=True)
 
+    # Write unified export file for 1-click import into Label Studio
+    if all_tasks:
+        combined_file = out_path / "label_studio_all_tasks.json"
+        with open(combined_file, "w", encoding="utf-8") as f:
+            json.dump(all_tasks, f, indent=2)
+        logger.info(
+            "Wrote %d combined Label Studio task(s) to %s",
+            len(all_tasks),
+            combined_file.resolve(),
+        )
+
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description="SEC 10-Q Climate Claims Batch Ingestion")
-    parser.add_argument("--filings_dir", type=str, required=True, help="Path to cleaned 10-Q text files")
+    parser = argparse.ArgumentParser(description="SEC Climate Claims Ingestion for Label Studio")
+    parser.add_argument("--filings_dir", type=str, required=True, help="Path to cleaned SEC .txt filings")
     parser.add_argument("--output_dir", type=str, default="extracted_claims", help="Output JSON path")
-    parser.add_argument("--host", type=str, default="192.168.1.100", help="Remote RTX 4060 host IP")
+    parser.add_argument("--host", type=str, default="192.168.1.100", help="Remote GPU host IP")
     parser.add_argument("--port", type=int, default=11434, help="Remote server port (11434 for Ollama, 8000 for vLLM)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL_NAME, help="Model name")
+    parser.add_argument("--convert_legacy", action="store_true", help="Convert existing claims to Label Studio JSON")
 
     args = parser.parse_args()
-    run_batch_test(
-        filings_dir=args.filings_dir,
-        output_dir=args.output_dir,
-        remote_ip=args.host,
-        remote_port=args.port,
-        model_name=args.model,
-    )
+
+    if args.convert_legacy:
+        convert_legacy_claims_dir(
+            claims_dir=args.output_dir,
+            filings_dir=args.filings_dir,
+            output_file=Path(args.output_dir) / "label_studio_converted_claims.json",
+        )
+    else:
+        run_batch_test(
+            filings_dir=args.filings_dir,
+            output_dir=args.output_dir,
+            remote_ip=args.host,
+            remote_port=args.port,
+            model_name=args.model,
+        )
