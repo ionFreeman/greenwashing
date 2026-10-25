@@ -6,7 +6,7 @@
     <Text name="filing_period" value="Period: $filing_period" />
   </View>
   
-  <Text name="text" value="$text" />
+  <Text name="text" value="$text" valueType="url" />
   
   <Header value="Climate / Greenwashing Claims" />
   <Labels name="claim_type" toName="text">

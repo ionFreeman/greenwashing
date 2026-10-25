@@ -1,0 +1,902 @@
+[
+    {
+        "data": {
+            "company_name": "3M",
+            "cik": "0000066740",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/3M_0000066740_0000066740-26-000014.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/3M_0000066740_0000066740-26-000014.txt"
+    },
+    {
+        "data": {
+            "company_name": "Abbott Laboratories",
+            "cik": "0000001800",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Abbott Laboratories_0000001800_0001628280-26-010185.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Abbott%20Laboratories_0000001800_0001628280-26-010185.txt"
+    },
+    {
+        "data": {
+            "company_name": "AbbVie",
+            "cik": "0001551152",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/AbbVie_0001551152_0001551152-26-000008.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/AbbVie_0001551152_0001551152-26-000008.txt"
+    },
+    {
+        "data": {
+            "company_name": "Accenture",
+            "cik": "0001467373",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Accenture_0001467373_0001467373-26-000049.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Accenture_0001467373_0001467373-26-000049.txt"
+    },
+    {
+        "data": {
+            "company_name": "Adobe Inc.",
+            "cik": "0000796343",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Adobe Inc._0000796343_0000796343-26-000003.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Adobe%20Inc._0000796343_0000796343-26-000003.txt"
+    },
+    {
+        "data": {
+            "company_name": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Advanced Micro Devices_0000002488_0000002488-26-000018.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Advanced%20Micro%20Devices_0000002488_0000002488-26-000018.txt"
+    },
+    {
+        "data": {
+            "company_name": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Alphabet Inc. (Class A)_0001652044_0001652044-26-000018.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Alphabet%20Inc.%20%28Class%20A%29_0001652044_0001652044-26-000018.txt"
+    },
+    {
+        "data": {
+            "company_name": "Alphabet Inc. (Class C)",
+            "cik": "0001652044",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Alphabet Inc. (Class C)_0001652044_0001652044-26-000018.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Alphabet%20Inc.%20%28Class%20C%29_0001652044_0001652044-26-000018.txt"
+    },
+    {
+        "data": {
+            "company_name": "Altria",
+            "cik": "0000764180",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Altria_0000764180_0000764180-26-000017.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Altria_0000764180_0000764180-26-000017.txt"
+    },
+    {
+        "data": {
+            "company_name": "Amazon",
+            "cik": "0001018724",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Amazon_0001018724_0001018724-26-000004.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Amazon_0001018724_0001018724-26-000004.txt"
+    },
+    {
+        "data": {
+            "company_name": "American Express",
+            "cik": "0000004962",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/American Express_0000004962_0000004962-26-000080.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/American%20Express_0000004962_0000004962-26-000080.txt"
+    },
+    {
+        "data": {
+            "company_name": "American Tower",
+            "cik": "0001053507",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/American Tower_0001053507_0001053507-26-000035.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/American%20Tower_0001053507_0001053507-26-000035.txt"
+    },
+    {
+        "data": {
+            "company_name": "Amgen",
+            "cik": "0000318154",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Amgen_0000318154_0000318154-26-000010.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Amgen_0000318154_0000318154-26-000010.txt"
+    },
+    {
+        "data": {
+            "company_name": "Apple Inc.",
+            "cik": "0000320193",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Apple Inc._0000320193_0000320193-25-000079.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Apple%20Inc._0000320193_0000320193-25-000079.txt"
+    },
+    {
+        "data": {
+            "company_name": "Applied Materials",
+            "cik": "0000006951",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Applied Materials_0000006951_0001628280-25-056742.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Applied%20Materials_0000006951_0001628280-25-056742.txt"
+    },
+    {
+        "data": {
+            "company_name": "Arista Networks",
+            "cik": "0001596532",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Arista Networks_0001596532_0001596532-26-000013.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Arista%20Networks_0001596532_0001596532-26-000013.txt"
+    },
+    {
+        "data": {
+            "company_name": "AT&T",
+            "cik": "0000732717",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/AT&T_0000732717_0000732717-26-000120.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/AT%26T_0000732717_0000732717-26-000120.txt"
+    },
+    {
+        "data": {
+            "company_name": "Bank of America",
+            "cik": "0000070858",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Bank of America_0000070858_0000070858-26-000157.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Bank%20of%20America_0000070858_0000070858-26-000157.txt"
+    },
+    {
+        "data": {
+            "company_name": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Berkshire Hathaway_0001067983_0001193125-26-083899.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Berkshire%20Hathaway_0001067983_0001193125-26-083899.txt"
+    },
+    {
+        "data": {
+            "company_name": "BlackRock",
+            "cik": "0002012383",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/BlackRock_0002012383_0001193125-26-071966.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/BlackRock_0002012383_0001193125-26-071966.txt"
+    },
+    {
+        "data": {
+            "company_name": "BNY Mellon",
+            "cik": "0001390777",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/BNY Mellon_0001390777_0001390777-26-000033.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/BNY%20Mellon_0001390777_0001390777-26-000033.txt"
+    },
+    {
+        "data": {
+            "company_name": "Boeing",
+            "cik": "0000012927",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Boeing_0000012927_0001628280-26-004357.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Boeing_0000012927_0001628280-26-004357.txt"
+    },
+    {
+        "data": {
+            "company_name": "Booking Holdings",
+            "cik": "0001075531",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Booking Holdings_0001075531_0001075531-26-000009.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Booking%20Holdings_0001075531_0001075531-26-000009.txt"
+    },
+    {
+        "data": {
+            "company_name": "Bristol Myers Squibb",
+            "cik": "0000014272",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Bristol Myers Squibb_0000014272_0000014272-26-000004.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Bristol%20Myers%20Squibb_0000014272_0000014272-26-000004.txt"
+    },
+    {
+        "data": {
+            "company_name": "Broadcom",
+            "cik": "0001730168",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Broadcom_0001730168_0001730168-25-000121.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Broadcom_0001730168_0001730168-25-000121.txt"
+    },
+    {
+        "data": {
+            "company_name": "Capital One",
+            "cik": "0000927628",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Capital One_0000927628_0000927628-26-000024.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Capital%20One_0000927628_0000927628-26-000024.txt"
+    },
+    {
+        "data": {
+            "company_name": "Caterpillar Inc.",
+            "cik": "0000018230",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Caterpillar Inc._0000018230_0000018230-26-000008.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Caterpillar%20Inc._0000018230_0000018230-26-000008.txt"
+    },
+    {
+        "data": {
+            "company_name": "Charles Schwab  Corporation",
+            "cik": "0000316709",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Charles Schwab  Corporation_0000316709_0000316709-26-000009.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Charles%20Schwab%20%20Corporation_0000316709_0000316709-26-000009.txt"
+    },
+    {
+        "data": {
+            "company_name": "Chevron Corporation",
+            "cik": "0000093410",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Chevron Corporation_0000093410_0000093410-26-000078.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Chevron%20Corporation_0000093410_0000093410-26-000078.txt"
+    },
+    {
+        "data": {
+            "company_name": "Cisco",
+            "cik": "0000858877",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Cisco_0000858877_0000858877-26-000132.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Cisco_0000858877_0000858877-26-000132.txt"
+    },
+    {
+        "data": {
+            "company_name": "Citigroup",
+            "cik": "0000831001",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Citigroup_0000831001_0000831001-26-000011.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Citigroup_0000831001_0000831001-26-000011.txt"
+    },
+    {
+        "data": {
+            "company_name": "Coca-Cola Company  (The)",
+            "cik": "0000021344",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Coca-Cola Company  (The)_0000021344_0001628280-26-010047.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Coca-Cola%20Company%20%20%28The%29_0000021344_0001628280-26-010047.txt"
+    },
+    {
+        "data": {
+            "company_name": "Comcast",
+            "cik": "0001166691",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Comcast_0001166691_0001628280-26-004994.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Comcast_0001166691_0001628280-26-004994.txt"
+    },
+    {
+        "data": {
+            "company_name": "ConocoPhillips",
+            "cik": "0001163165",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/ConocoPhillips_0001163165_0001163165-26-000009.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/ConocoPhillips_0001163165_0001163165-26-000009.txt"
+    },
+    {
+        "data": {
+            "company_name": "Costco",
+            "cik": "0000909832",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Costco_0000909832_0000909832-26-000093.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Costco_0000909832_0000909832-26-000093.txt"
+    },
+    {
+        "data": {
+            "company_name": "CVS Health",
+            "cik": "0000064803",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/CVS Health_0000064803_0000064803-26-000010.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/CVS%20Health_0000064803_0000064803-26-000010.txt"
+    },
+    {
+        "data": {
+            "company_name": "Danaher Corporation",
+            "cik": "0000313616",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Danaher Corporation_0000313616_0000313616-26-000062.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Danaher%20Corporation_0000313616_0000313616-26-000062.txt"
+    },
+    {
+        "data": {
+            "company_name": "Deere & Company",
+            "cik": "0000315189",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Deere & Company_0000315189_0001104659-25-122321.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Deere%20%26%20Company_0000315189_0001104659-25-122321.txt"
+    },
+    {
+        "data": {
+            "company_name": "Dell Technologies",
+            "cik": "0001571996",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Dell Technologies_0001571996_0001571996-26-000008.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Dell%20Technologies_0001571996_0001571996-26-000008.txt"
+    },
+    {
+        "data": {
+            "company_name": "Duke Energy",
+            "cik": "0001326160",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Duke Energy_0001326160_0001326160-26-000014.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Duke%20Energy_0001326160_0001326160-26-000014.txt"
+    },
+    {
+        "data": {
+            "company_name": "Emerson Electric",
+            "cik": "0000032604",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Emerson Electric_0000032604_0000032604-25-000087.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Emerson%20Electric_0000032604_0000032604-25-000087.txt"
+    },
+    {
+        "data": {
+            "company_name": "FedEx",
+            "cik": "0001048911",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/FedEx_0001048911_0001048911-26-000105.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/FedEx_0001048911_0001048911-26-000105.txt"
+    },
+    {
+        "data": {
+            "company_name": "GE Aerospace",
+            "cik": "0000040545",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/GE Aerospace_0000040545_0000040545-26-000008.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/GE%20Aerospace_0000040545_0000040545-26-000008.txt"
+    },
+    {
+        "data": {
+            "company_name": "GE Vernova",
+            "cik": "0001996810",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/GE Vernova_0001996810_0001996810-26-000015.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/GE%20Vernova_0001996810_0001996810-26-000015.txt"
+    },
+    {
+        "data": {
+            "company_name": "General Dynamics",
+            "cik": "0000040533",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/General Dynamics_0000040533_0000040533-26-000006.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/General%20Dynamics_0000040533_0000040533-26-000006.txt"
+    },
+    {
+        "data": {
+            "company_name": "General Motors",
+            "cik": "0001467858",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/General Motors_0001467858_0001467858-26-000013.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/General%20Motors_0001467858_0001467858-26-000013.txt"
+    },
+    {
+        "data": {
+            "company_name": "Gilead Sciences",
+            "cik": "0000882095",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Gilead Sciences_0000882095_0000882095-26-000006.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Gilead%20Sciences_0000882095_0000882095-26-000006.txt"
+    },
+    {
+        "data": {
+            "company_name": "Goldman Sachs",
+            "cik": "0000886982",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Goldman Sachs_0000886982_0000886982-26-000091.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Goldman%20Sachs_0000886982_0000886982-26-000091.txt"
+    },
+    {
+        "data": {
+            "company_name": "Home Depot (The)",
+            "cik": "0000354950",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Home Depot (The)_0000354950_0001628280-26-019436.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Home%20Depot%20%28The%29_0000354950_0001628280-26-019436.txt"
+    },
+    {
+        "data": {
+            "company_name": "IBM",
+            "cik": "0000051143",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/IBM_0000051143_0000051143-26-000010.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/IBM_0000051143_0000051143-26-000010.txt"
+    },
+    {
+        "data": {
+            "company_name": "Intel",
+            "cik": "0000050863",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Intel_0000050863_0000050863-26-000011.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intel_0000050863_0000050863-26-000011.txt"
+    },
+    {
+        "data": {
+            "company_name": "Intuitive Surgical",
+            "cik": "0001035267",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Intuitive Surgical_0001035267_0001035267-26-000010.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intuitive%20Surgical_0001035267_0001035267-26-000010.txt"
+    },
+    {
+        "data": {
+            "company_name": "Intuit",
+            "cik": "0000896878",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Intuit_0000896878_0000896878-26-000037.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intuit_0000896878_0000896878-26-000037.txt"
+    },
+    {
+        "data": {
+            "company_name": "Johnson & Johnson",
+            "cik": "0000200406",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Johnson & Johnson_0000200406_0000200406-26-000016.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Johnson%20%26%20Johnson_0000200406_0000200406-26-000016.txt"
+    },
+    {
+        "data": {
+            "company_name": "JPMorgan Chase",
+            "cik": "0000019617",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/JPMorgan Chase_0000019617_0001628280-26-008131.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/JPMorgan%20Chase_0000019617_0001628280-26-008131.txt"
+    },
+    {
+        "data": {
+            "company_name": "Lam Research",
+            "cik": "0000707549",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Lam Research_0000707549_0000707549-26-000037.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lam%20Research_0000707549_0000707549-26-000037.txt"
+    },
+    {
+        "data": {
+            "company_name": "Lilly (Eli)",
+            "cik": "0000059478",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Lilly (Eli)_0000059478_0000059478-26-000013.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lilly%20%28Eli%29_0000059478_0000059478-26-000013.txt"
+    },
+    {
+        "data": {
+            "company_name": "Linde plc",
+            "cik": "0001707925",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Linde plc_0001707925_0001628280-26-011430.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Linde%20plc_0001707925_0001628280-26-011430.txt"
+    },
+    {
+        "data": {
+            "company_name": "Lockheed Martin",
+            "cik": "0000936468",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Lockheed Martin_0000936468_0001628280-26-004195.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lockheed%20Martin_0000936468_0001628280-26-004195.txt"
+    },
+    {
+        "data": {
+            "company_name": "Lowe's",
+            "cik": "0000060667",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Lowe's_0000060667_0000060667-26-000029.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lowe%27s_0000060667_0000060667-26-000029.txt"
+    },
+    {
+        "data": {
+            "company_name": "Mastercard",
+            "cik": "0001141391",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Mastercard_0001141391_0001141391-26-000013.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Mastercard_0001141391_0001141391-26-000013.txt"
+    },
+    {
+        "data": {
+            "company_name": "McDonald's",
+            "cik": "0000063908",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/McDonald's_0000063908_0000063908-26-000035.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/McDonald%27s_0000063908_0000063908-26-000035.txt"
+    },
+    {
+        "data": {
+            "company_name": "Medtronic",
+            "cik": "0001613103",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Medtronic_0001613103_0001628280-26-044354.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Medtronic_0001613103_0001628280-26-044354.txt"
+    },
+    {
+        "data": {
+            "company_name": "Merck & Co.",
+            "cik": "0000310158",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Merck & Co._0000310158_0000310158-26-000063.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Merck%20%26%20Co._0000310158_0000310158-26-000063.txt"
+    },
+    {
+        "data": {
+            "company_name": "Meta Platforms",
+            "cik": "0001326801",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Meta Platforms_0001326801_0001628280-26-003942.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Meta%20Platforms_0001326801_0001628280-26-003942.txt"
+    },
+    {
+        "data": {
+            "company_name": "Micron Technology",
+            "cik": "0000723125",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Micron Technology_0000723125_0000723125-26-000023.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Micron%20Technology_0000723125_0000723125-26-000023.txt"
+    },
+    {
+        "data": {
+            "company_name": "Microsoft",
+            "cik": "0000789019",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Microsoft_0000789019_0001193125-26-323660.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Microsoft_0000789019_0001193125-26-323660.txt"
+    },
+    {
+        "data": {
+            "company_name": "Mondelez  International",
+            "cik": "0001103982",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Mondelez  International_0001103982_0001628280-26-005345.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Mondelez%20%20International_0001103982_0001628280-26-005345.txt"
+    },
+    {
+        "data": {
+            "company_name": "Morgan Stanley",
+            "cik": "0000895421",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Morgan Stanley_0000895421_0000895421-26-000086.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Morgan%20Stanley_0000895421_0000895421-26-000086.txt"
+    },
+    {
+        "data": {
+            "company_name": "Netflix",
+            "cik": "0001065280",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Netflix_0001065280_0001065280-26-000034.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Netflix_0001065280_0001065280-26-000034.txt"
+    },
+    {
+        "data": {
+            "company_name": "NextEra Energy",
+            "cik": "0000753308",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/NextEra Energy_0000753308_0000753308-26-000015.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/NextEra%20Energy_0000753308_0000753308-26-000015.txt"
+    },
+    {
+        "data": {
+            "company_name": "Nvidia",
+            "cik": "0001045810",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Nvidia_0001045810_0001045810-26-000021.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Nvidia_0001045810_0001045810-26-000021.txt"
+    },
+    {
+        "data": {
+            "company_name": "Oracle Corporation",
+            "cik": "0001341439",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Oracle Corporation_0001341439_0001193125-26-277521.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Oracle%20Corporation_0001341439_0001193125-26-277521.txt"
+    },
+    {
+        "data": {
+            "company_name": "Palantir  Technologies",
+            "cik": "0001321655",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Palantir  Technologies_0001321655_0001321655-26-000011.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Palantir%20%20Technologies_0001321655_0001321655-26-000011.txt"
+    },
+    {
+        "data": {
+            "company_name": "Palo Alto Networks",
+            "cik": "0001327567",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Palo Alto Networks_0001327567_0001327567-26-000023.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Palo%20Alto%20Networks_0001327567_0001327567-26-000023.txt"
+    },
+    {
+        "data": {
+            "company_name": "PepsiCo",
+            "cik": "0000077476",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/PepsiCo_0000077476_0000077476-26-000007.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/PepsiCo_0000077476_0000077476-26-000007.txt"
+    },
+    {
+        "data": {
+            "company_name": "Pfizer",
+            "cik": "0000078003",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Pfizer_0000078003_0000078003-26-000026.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Pfizer_0000078003_0000078003-26-000026.txt"
+    },
+    {
+        "data": {
+            "company_name": "Philip Morris  International",
+            "cik": "0001413329",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Philip Morris  International_0001413329_0001628280-26-005939.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Philip%20Morris%20%20International_0001413329_0001628280-26-005939.txt"
+    },
+    {
+        "data": {
+            "company_name": "Procter & Gamble",
+            "cik": "0000080424",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Procter & Gamble_0000080424_0000080424-26-000103.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Procter%20%26%20Gamble_0000080424_0000080424-26-000103.txt"
+    },
+    {
+        "data": {
+            "company_name": "Qualcomm",
+            "cik": "0000804328",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Qualcomm_0000804328_0000804328-25-000085.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Qualcomm_0000804328_0000804328-25-000085.txt"
+    },
+    {
+        "data": {
+            "company_name": "RTX Corporation",
+            "cik": "0000101829",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/RTX Corporation_0000101829_0000101829-26-000006.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/RTX%20Corporation_0000101829_0000101829-26-000006.txt"
+    },
+    {
+        "data": {
+            "company_name": "Salesforce",
+            "cik": "0001108524",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Salesforce_0001108524_0001108524-26-000060.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Salesforce_0001108524_0001108524-26-000060.txt"
+    },
+    {
+        "data": {
+            "company_name": "Sandisk",
+            "cik": "0002023554",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Sandisk_0002023554_0001628280-26-057406.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Sandisk_0002023554_0001628280-26-057406.txt"
+    },
+    {
+        "data": {
+            "company_name": "ServiceNow",
+            "cik": "0001373715",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/ServiceNow_0001373715_0001373715-26-000007.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/ServiceNow_0001373715_0001373715-26-000007.txt"
+    },
+    {
+        "data": {
+            "company_name": "Southern Company",
+            "cik": "0000092122",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Southern Company_0000092122_0000092122-26-000006.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Southern%20Company_0000092122_0000092122-26-000006.txt"
+    },
+    {
+        "data": {
+            "company_name": "Starbucks",
+            "cik": "0000829224",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Starbucks_0000829224_0000829224-25-000114.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Starbucks_0000829224_0000829224-25-000114.txt"
+    },
+    {
+        "data": {
+            "company_name": "T-Mobile US",
+            "cik": "0001283699",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/T-Mobile US_0001283699_0001283699-26-000010.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/T-Mobile%20US_0001283699_0001283699-26-000010.txt"
+    },
+    {
+        "data": {
+            "company_name": "Tesla, Inc.",
+            "cik": "0001318605",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Tesla, Inc._0001318605_0001628280-26-003952.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Tesla%2C%20Inc._0001318605_0001628280-26-003952.txt"
+    },
+    {
+        "data": {
+            "company_name": "Texas Instruments",
+            "cik": "0000097476",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Texas Instruments_0000097476_0000097476-26-000059.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Texas%20Instruments_0000097476_0000097476-26-000059.txt"
+    },
+    {
+        "data": {
+            "company_name": "Thermo Fisher  Scientific",
+            "cik": "0000097745",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Thermo Fisher  Scientific_0000097745_0000097745-26-000018.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Thermo%20Fisher%20%20Scientific_0000097745_0000097745-26-000018.txt"
+    },
+    {
+        "data": {
+            "company_name": "U.S. Bancorp",
+            "cik": "0000036104",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/U.S. Bancorp_0000036104_0000036104-26-000011.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/U.S.%20Bancorp_0000036104_0000036104-26-000011.txt"
+    },
+    {
+        "data": {
+            "company_name": "Uber",
+            "cik": "0001543151",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Uber_0001543151_0001543151-26-000015.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Uber_0001543151_0001543151-26-000015.txt"
+    },
+    {
+        "data": {
+            "company_name": "Union Pacific  Corporation",
+            "cik": "0000100885",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Union Pacific  Corporation_0000100885_0000100885-26-000037.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Union%20Pacific%20%20Corporation_0000100885_0000100885-26-000037.txt"
+    },
+    {
+        "data": {
+            "company_name": "United Parcel Service",
+            "cik": "0001090727",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/United Parcel Service_0001090727_0001628280-26-008432.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/United%20Parcel%20Service_0001090727_0001628280-26-008432.txt"
+    },
+    {
+        "data": {
+            "company_name": "UnitedHealth Group",
+            "cik": "0000731766",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/UnitedHealth Group_0000731766_0000731766-26-000062.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/UnitedHealth%20Group_0000731766_0000731766-26-000062.txt"
+    },
+    {
+        "data": {
+            "company_name": "Verizon",
+            "cik": "0000732712",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Verizon_0000732712_0000732712-26-000007.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Verizon_0000732712_0000732712-26-000007.txt"
+    },
+    {
+        "data": {
+            "company_name": "Visa Inc.",
+            "cik": "0001403161",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Visa Inc._0001403161_0001403161-25-000089.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Visa%20Inc._0001403161_0001403161-25-000089.txt"
+    },
+    {
+        "data": {
+            "company_name": "Walmart",
+            "cik": "0000104169",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Walmart_0000104169_0000104169-26-000055.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Walmart_0000104169_0000104169-26-000055.txt"
+    },
+    {
+        "data": {
+            "company_name": "Walt Disney Company  (The)",
+            "cik": "0001744489",
+            "filing_period": "25",
+            "text": "/data/local-files/?d=seed_set/Walt Disney Company  (The)_0001744489_0001744489-25-000155.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Walt%20Disney%20Company%20%20%28The%29_0001744489_0001744489-25-000155.txt"
+    },
+    {
+        "data": {
+            "company_name": "Wells Fargo",
+            "cik": "0000072971",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Wells Fargo_0000072971_0000072971-26-000133.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Wells%20Fargo_0000072971_0000072971-26-000133.txt"
+    }
+]
