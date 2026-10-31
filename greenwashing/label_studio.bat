@@ -1,4 +1,6 @@
 REM On Windows (Command Prompt)
+ECHO OFF
+.venv-label_studio\Scripts\activate         & :: label studio requires Python 3.12
 py -m pip install --upgrade pip label_studio
 set USE_ENFORCE_CSRF_CHECKS=false
 set LABEL_STUDIO_LOCAL_FILES_SERVING_ENABLED=true

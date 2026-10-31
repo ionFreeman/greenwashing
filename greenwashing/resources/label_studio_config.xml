@@ -22,4 +22,8 @@
   <TextArea name="source_section" toName="text" perRegion="true" placeholder="Filing Item / Section..." />
   <TextArea name="metrics" toName="text" perRegion="true" placeholder="Quantitative metrics / targets..." />
   <TextArea name="greenwashing_flags" toName="text" perRegion="true" placeholder="Greenwashing flags / caveats..." />
+  
+  <Relations>
+  <Relation value="continuation_of" />
+</Relations>
 </View>

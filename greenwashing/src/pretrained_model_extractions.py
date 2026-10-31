@@ -23,7 +23,7 @@ from logging_config import setup_logging
 logger = logging.getLogger("climate_ingest")
 
 # Default network configuration for remote GPU host
-DEFAULT_LLM_URL = "http://192.168.1.100:11434/v1/chat/completions"  # Adjust IP/Port as needed
+DEFAULT_LLM_URL = "http://192.168.1.239:11434/v1/chat/completions"  # Adjust IP/Port as needed
 DEFAULT_MODEL_NAME = "qwen2.5:7b-instruct"
 
 # Target extraction keywords for pre-filtering context windows
@@ -46,7 +46,7 @@ DEFAULT_LABEL_STUDIO_CONFIG = """<View>
     <Text name="filing_period" value="Period: $filing_period" />
   </View>
   
-  <Text name="text" value="$text" />
+  <Text name="text" value="$text" valueType="url"/>
   
   <Header value="Climate / Greenwashing Claims" />
   <Labels name="claim_type" toName="text">
@@ -57,6 +57,10 @@ DEFAULT_LABEL_STUDIO_CONFIG = """<View>
     <Label value="Governance" background="#8e44ad"/>
     <Label value="Regulatory Risk" background="#d35400"/>
   </Labels>
+
+  <Relations>
+    <Relation value="continuation_of" />
+  </Relations>
 
   <Header value="Claim Annotation Details" />
   <TextArea name="source_section" toName="text" perRegion="true" placeholder="Filing Item / Section..." />
@@ -96,18 +100,20 @@ def find_span_offsets(passage: str, quote: str) -> tuple[int, int]:
     if not quote or not passage:
         return 0, 0
 
-    # 1. Exact match
-    idx = passage.find(quote)
-    if idx != -1:
-        return idx, idx + len(quote)
-
-    # 2. Stripped whitespace match
     clean_quote = quote.strip()
+
+    # 1. Exact match
     idx = passage.find(clean_quote)
     if idx != -1:
         return idx, idx + len(clean_quote)
 
-    # 3. Normalized quotes, apostrophes, and dashes (1-to-1 character replacement)
+    # 1b. Exact match with CRLF / LF line endings swapped
+    quote_crlf = clean_quote.replace("\r\n", "\n").replace("\n", "\r\n")
+    idx = passage.find(quote_crlf)
+    if idx != -1:
+        return idx, idx + len(quote_crlf)
+
+    # 2. Normalized quotes, apostrophes, and dashes (1-to-1 character replacement)
     def normalize_str(s: str) -> str:
         s = s.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
         s = s.replace("–", "-").replace("—", "-").replace("\u00a0", " ")
@@ -119,7 +125,7 @@ def find_span_offsets(passage: str, quote: str) -> tuple[int, int]:
     if idx != -1:
         return idx, idx + len(clean_quote)
 
-    # 4. Whitespace/newline-agnostic regex match on normalized strings
+    # 3. Whitespace/newline-agnostic regex match on normalized strings
     tokens = norm_quote.split()
     if tokens:
         pattern = r"\s+".join(map(re.escape, tokens))
@@ -127,18 +133,17 @@ def find_span_offsets(passage: str, quote: str) -> tuple[int, int]:
         if match:
             return match.start(), match.end()
 
-    # 5. Partial prefix and suffix match on normalized strings
-    if len( tokens ) >= 6:
+    # 4. Partial prefix and suffix match on normalized strings (only if BOTH match)
+    if len(tokens) >= 8:
         prefix_pat = r"\s+".join(map(re.escape, tokens[:5]))
         suffix_pat = r"\s+".join(map(re.escape, tokens[-5:]))
         p_match = re.search(prefix_pat, norm_passage, flags=re.IGNORECASE)
         if p_match:
-            s_match = re.search(suffix_pat, norm_passage[p_match.start() :], flags=re.IGNORECASE)
+            s_match = re.search(suffix_pat, norm_passage[p_match.start() : p_match.start() + 5000], flags=re.IGNORECASE)
             if s_match:
                 return p_match.start(), p_match.start() + s_match.end()
-            return p_match.start(), min(p_match.start() + len(clean_quote), len(passage))
 
-    return 0, min(len(clean_quote), len(passage))
+    return 0, 0
 
 class FilingContextExtractor:
     """Extracts candidate climate-relevant context windows from cleaned filings."""
@@ -164,12 +169,12 @@ class FilingContextExtractor:
         """
         meta = {"name": "UNKNOWN", "cik": "UNKNOWN", "form": "UNKNOWN", "period_end": "UNKNOWN"}
         header_match = re.search(
-            r"====================================================================\n"
-            r"SEC FILING METADATA\n"
-            r"Registrant Name :\s*(?P<name>.*?)\n"
-            r"CIK             :\s*(?P<cik>.*?)\n"
-            r"Form Type       :\s*(?P<form>.*?)\n"
-            r"Period End Date :\s*(?P<period_end>.*?)\n",
+            r"={20,}\r?\n"
+            r"SEC FILING METADATA\r?\n"
+            r"Registrant Name :\s*(?P<name>.*?)\r?\n"
+            r"CIK             :\s*(?P<cik>.*?)\r?\n"
+            r"Form Type       :\s*(?P<form>.*?)\r?\n"
+            r"Period End Date :\s*(?P<period_end>.*?)\r?\n",
             text,
         )
         if header_match:
@@ -179,7 +184,7 @@ class FilingContextExtractor:
 
     def get_candidate_windows(self, text: str) -> list[str]:
         """Splits filing text into overlapping windows containing climate terms."""
-        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+        paragraphs = [p.strip() for p in re.split(r"(?:\r?\n){2,}", text) if p.strip()]
         windows = []
         current_window: list[str] = []
         current_len = 0
@@ -231,53 +236,39 @@ class RemoteLLMClient:
             List of Label Studio result dictionaries for the passage.
         """
         system_prompt = (
-            "You are a rigorous financial research assistant analyzing corporate SEC filings "
-            "for climate claims, environmental transition commitments, physical/regulatory risks, and "
-            "indicators of greenwashing (e.g., unsubstantiated targets, unassured data, timeline slippage, "
-            "or contradiction between narrative and capital spend).\n"
-            "Extract all explicit claims as a Label Studio prediction JSON object with the following schema:\n"
+            "You are an expert financial research analyst examining SEC Form 10-K corporate filings.\n"
+            "Your objective is to identify and extract all distinct corporate climate, environmental, "
+            "and sustainability claims, risks, and greenwashing indicators.\n\n"
+            "TAXONOMY:\n"
+            "- Decarbonization: Emissions targets (Scope 1/2/3), Net Zero goals, renewable energy sourcing.\n"
+            "- Transition Risk: Market risks, carbon pricing, stranded assets, shifting consumer demand.\n"
+            "- Physical Risk: Severe weather, flooding, hurricanes, droughts, wildfires impacting facilities.\n"
+            "- Green Financing: Green bonds, sustainability-linked loans, ESG capex commitments.\n"
+            "- Governance: Board/committee oversight of climate, executive compensation tied to ESG.\n"
+            "- Regulatory Risk: Compliance with SEC rules, Clean Air Act, EPA guidelines, PFAS regulations.\n\n"
+            "CRITICAL REQUIREMENT FOR QUOTES:\n"
+            "Each quote in 'quotes' MUST be a continuous, verbatim substring from the passage.\n"
+            "DO NOT use ellipses ('...') or omit words in a quote.\n"
+            "If the claim text is interrupted or discontinuous in the original passage, split it into separate "
+            "sequential elements in the 'quotes' list.\n"
+            "The first element is the primary claim; subsequent elements are continuations that will be linked "
+            "via continuation_of relations.\n\n"
+            "Return ONLY a JSON object with this exact schema:\n"
             "{\n"
-            '  "predictions": [\n'
+            '  "claims": [\n'
             "    {\n"
-            '      "result": [\n'
-            "        {\n"
-            '          "from_name": "claim_type",\n'
-            '          "to_name": "text",\n'
-            '          "type": "labels",\n'
-            '          "value": {\n'
-            '            "text": "Exact verbatim sentence or quote from filing",\n'
-            '            "labels": ["Decarbonization | Transition Risk | Physical Risk | Green Financing | Governance | Regulatory Risk"]\n'
-            "          }\n"
-            "        },\n"
-            "        {\n"
-            '          "from_name": "metrics",\n'
-            '          "to_name": "text",\n'
-            '          "type": "textarea",\n'
-            '          "value": {\n'
-            '            "text": ["Specific metrics, dollar figures, or GW/MW targets mentioned (or None)"]\n'
-            "          }\n"
-            "        },\n"
-            "        {\n"
-            '          "from_name": "greenwashing_flags",\n'
-            '          "to_name": "text",\n'
-            '          "type": "textarea",\n'
-            '          "value": {\n'
-            '            "text": ["Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"]\n'
-            "          }\n"
-            "        },\n"
-            "        {\n"
-            '          "from_name": "source_section",\n'
-            '          "to_name": "text",\n'
-            '          "type": "textarea",\n'
-            '          "value": {\n'
-            '            "text": ["Item or Note name where this disclosure appears"]\n'
-            "          }\n"
-            "        }\n"
-            "      ]\n"
+            '      "claim_type": "Decarbonization | Transition Risk | Physical Risk | Green Financing | Governance | Regulatory Risk",\n'
+            '      "quotes": [\n'
+            '        "First verbatim continuous clause",\n'
+            '        "Second verbatim continuous clause (continuation, if applicable)"\n'
+            "      ],\n"
+            '      "source_section": "Item or Note name where this disclosure appears",\n'
+            '      "metrics": "Specific metrics, dollar figures, or GW/MW targets mentioned (or None)",\n'
+            '      "greenwashing_flags": "Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"\n'
             "    }\n"
             "  ]\n"
-            "}\n"
-            'If no distinct environmental or climate claims exist in the passage, return: {"predictions": [{"result": []}]}'
+            "}\n\n"
+            'If no distinct environmental or climate claims exist in the passage, return: {"claims": []}'
         )
 
         payload = {
@@ -324,9 +315,107 @@ class RemoteLLMClient:
             return []
 
     def _parse_and_enrich_results(self, data: Any, passage: str) -> list[dict[str, Any]]:
-        """Parses model output and enriches it with exact character offsets and shared region IDs."""
-        raw_items: list[dict[str, Any]] = []
+        """Parses model output and enriches it with exact character offsets, supporting multi-span linked relations."""
+        if not data:
+            return []
 
+        enriched_results: list[dict[str, Any]] = []
+
+        # 1. Primary path: Structured "claims" schema with multi-span / relations support
+        if isinstance(data, dict) and "claims" in data and isinstance(data["claims"], list):
+            for claim in data["claims"]:
+                if not isinstance(claim, dict):
+                    continue
+
+                raw_quotes = claim.get("quotes") or claim.get("quote") or claim.get("text") or []
+                if isinstance(raw_quotes, str):
+                    raw_quotes = [s.strip() for s in re.split(r"\s*(?:\.{3,}|…|\[\.\.\.\])\s*", raw_quotes) if s.strip()]
+
+                raw_labels = claim.get("claim_type") or claim.get("labels") or ["Decarbonization"]
+                if isinstance(raw_labels, str):
+                    labels = [l.strip() for l in raw_labels.split("|") if l.strip()]
+                elif isinstance(raw_labels, list):
+                    labels = [sub.strip() for l in raw_labels for sub in str(l).split("|") if sub.strip()]
+                else:
+                    labels = ["Decarbonization"]
+
+                region_spans: list[tuple[str, int, int, str]] = []
+
+                for q in raw_quotes:
+                    clean_q = str(q).strip()
+                    if not clean_q:
+                        continue
+                    s, e = find_span_offsets(passage, clean_q)
+                    if s == 0 and e == 0 and clean_q not in passage:
+                        continue
+
+                    exact_text = passage[s:e] if e > s else clean_q
+                    seg_id = uuid.uuid4().hex[:8]
+                    region_spans.append((seg_id, s, e, exact_text))
+
+                    enriched_results.append({
+                        "id": seg_id,
+                        "from_name": "claim_type",
+                        "to_name": "text",
+                        "type": "labels",
+                        "value": {
+                            "start": s,
+                            "end": e,
+                            "text": exact_text,
+                            "labels": labels,
+                        },
+                    })
+
+                if not region_spans:
+                    continue
+
+                primary_id, p_start, p_end, _ = region_spans[0]
+
+                # Link secondary continuation segments back to primary head region via continuation_of relation
+                for cont_id, _, _, _ in region_spans[1:]:
+                    enriched_results.append({
+                        "from_id": cont_id,
+                        "to_id": primary_id,
+                        "type": "relation",
+                        "direction": "right",
+                        "labels": ["continuation_of"],
+                    })
+
+                # Attach metadata textareas to the primary head region
+                sec = claim.get("source_section")
+                if sec and str(sec).lower() != "none":
+                    enriched_results.append({
+                        "id": primary_id,
+                        "from_name": "source_section",
+                        "to_name": "text",
+                        "type": "textarea",
+                        "value": {"start": p_start, "end": p_end, "text": [str(sec)]},
+                    })
+
+                met = claim.get("metrics")
+                if met and str(met).lower() != "none":
+                    enriched_results.append({
+                        "id": primary_id,
+                        "from_name": "metrics",
+                        "to_name": "text",
+                        "type": "textarea",
+                        "value": {"start": p_start, "end": p_end, "text": [str(met)]},
+                    })
+
+                flags = claim.get("greenwashing_flags")
+                if flags and str(flags).lower() != "none":
+                    enriched_results.append({
+                        "id": primary_id,
+                        "from_name": "greenwashing_flags",
+                        "to_name": "text",
+                        "type": "textarea",
+                        "value": {"start": p_start, "end": p_end, "text": [str(flags)]},
+                    })
+
+            return enriched_results
+
+        # 2. Fallback: Old predictions/result format
+        raw_items: list[dict[str, Any]] = []
         if isinstance(data, dict):
             if "predictions" in data and isinstance(data["predictions"], list):
                 for pred in data["predictions"]:
@@ -349,7 +438,6 @@ class RemoteLLMClient:
         if any("raw_text" in item or "claim_type" in item for item in raw_items if isinstance(item, dict)):
             return self._convert_legacy_items_to_ls(raw_items, passage)
 
-        enriched_results: list[dict[str, Any]] = []
         current_id: str | None = None
         current_span: tuple[int, int, str] | None = None
 
@@ -419,7 +507,7 @@ class RemoteLLMClient:
             if not isinstance(c, dict):
                 continue
             quote = c.get("raw_text") or c.get("text", "")
-            if not quote or quote.lower() == "none":
+            if not quote or str(quote).lower() == "none":
                 continue
             claim_id = uuid.uuid4().hex[:8]
             start, end = find_span_offsets(passage, quote)
@@ -441,33 +529,33 @@ class RemoteLLMClient:
             })
 
             sec = c.get("source_section")
-            if sec and sec != "None":
+            if sec and str(sec).lower() != "none":
                 results.append({
                     "id": claim_id,
                     "from_name": "source_section",
                     "to_name": "text",
                     "type": "textarea",
-                    "value": {"start": start, "end": end, "text": [sec]},
+                    "value": {"start": start, "end": end, "text": [str(sec)]},
                 })
 
             met = c.get("metrics")
-            if met and met != "None":
+            if met and str(met).lower() != "none":
                 results.append({
                     "id": claim_id,
                     "from_name": "metrics",
                     "to_name": "text",
                     "type": "textarea",
-                    "value": {"start": start, "end": end, "text": [met]},
+                    "value": {"start": start, "end": end, "text": [str(met)]},
                 })
 
             flags = c.get("greenwashing_flags")
-            if flags and flags != "None":
+            if flags and str(flags).lower() != "none":
                 results.append({
                     "id": claim_id,
                     "from_name": "greenwashing_flags",
                     "to_name": "text",
                     "type": "textarea",
-                    "value": {"start": start, "end": end, "text": [flags]},
+                    "value": {"start": start, "end": end, "text": [str(flags)]},
                 })
         return results
 
@@ -490,7 +578,7 @@ def process_filing(
         List of Label Studio task dictionaries for this filing.
     """
     logger.info("Starting processing for filing: %s", file_path.name)
-    raw_text = file_path.read_text(encoding="utf-8", errors="ignore")
+    raw_text = file_path.read_bytes().decode("utf-8", errors="ignore")
 
     meta = extractor.parse_metadata(raw_text)
     candidate_windows = extractor.get_candidate_windows(raw_text)
@@ -629,7 +717,7 @@ def convert_legacy_claims_dir(
 def run_batch_test(
     filings_dir: str | Path,
     output_dir: str | Path = "extracted_claims",
-    remote_ip: str = "192.168.1.100",
+    remote_ip: str = "192.168.1.239",
     remote_port: int = 11434,
     model_name: str = DEFAULT_MODEL_NAME,
 ) -> None:
@@ -687,7 +775,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="SEC Climate Claims Ingestion for Label Studio")
     parser.add_argument("--filings_dir", type=str, required=True, help="Path to cleaned SEC .txt filings")
     parser.add_argument("--output_dir", type=str, default="extracted_claims", help="Output JSON path")
-    parser.add_argument("--host", type=str, default="192.168.1.100", help="Remote GPU host IP")
+    parser.add_argument("--host", type=str, default="192.168.1.239", help="Remote GPU host IP")
     parser.add_argument("--port", type=int, default=11434, help="Remote server port (11434 for Ollama, 8000 for vLLM)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL_NAME, help="Model name")
     parser.add_argument("--convert_legacy", action="store_true", help="Convert existing claims to Label Studio JSON")

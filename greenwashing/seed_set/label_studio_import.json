@@ -64,15 +64,6 @@
     },
     {
         "data": {
-            "company_name": "Alphabet Inc. (Class C)",
-            "cik": "0001652044",
-            "filing_period": "26",
-            "text": "/data/local-files/?d=seed_set/Alphabet Inc. (Class C)_0001652044_0001652044-26-000018.txt"
-        },
-        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Alphabet%20Inc.%20%28Class%20C%29_0001652044_0001652044-26-000018.txt"
-    },
-    {
-        "data": {
             "company_name": "Altria",
             "cik": "0000764180",
             "filing_period": "26",
@@ -367,6 +358,15 @@
             "text": "/data/local-files/?d=seed_set/Emerson Electric_0000032604_0000032604-25-000087.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Emerson%20Electric_0000032604_0000032604-25-000087.txt"
+    },
+    {
+        "data": {
+            "company_name": "Exxon Mobile Corp",
+            "cik": "0000034088",
+            "filing_period": "26",
+            "text": "/data/local-files/?d=seed_set/Exxon Mobile Corp_0000034088_0000034088-26-000045.txt"
+        },
+        "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Exxon%20Mobile%20Corp_0000034088_0000034088-26-000045.txt"
     },
     {
         "data": {

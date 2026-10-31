@@ -165,8 +165,10 @@ def main() -> None:
 
     logger.debug(f"Reading constituent table from {sp500} and {gvid_cik}")
     gvcik_read = read_csv(gvid_cik)
+    # TODO: Store a list of ciks, most to least recent. If I can't get the number of documents I want with the current cik, try a previous one
     gvcik_df = gvcik_read[gvcik_read.link_end_date.isna()].sort_values('sec_end_date').drop_duplicates('gvkey', keep = 'last').set_index('gvkey')
-    sp500_df:DataFrame = read_csv(sp500).sort_values('gvkey')
+    # GOOGL is the secondary for Alphabet -- use GOOG. However, BRK.B is the _only_ ticker for Berkshire Hathaway, so sometimes we have to keep the secondary
+    sp500_df:DataFrame = read_csv(sp500).sort_values(['gvkey', 'primaryflag']).drop_duplicates('gvkey', keep = 'last')
     joined = sp500_df.join(gvcik_df, 'gvkey', 'inner', rsuffix = "right")[["gvkey", "companyname", "cik"]].drop_duplicates()
     logger.info("Loaded %d companies from S&P 500 index table", len(joined))
 
