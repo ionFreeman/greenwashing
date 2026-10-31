@@ -1,0 +1,596 @@
+"""Batch extraction and offset-synchronization pipeline for Label Studio URL-mode tasks.
+
+This script is tailored for Label Studio projects configured with:
+    <Text name="text" value="$text" valueType="url" />
+where each task in `label_studio_import.json` points to a full SEC Form 10-K `.txt`
+file via `/data/local-files/?d=seed_set/<filename>.txt`.
+
+Key Features:
+1. Full-Filing Character Offsets: While candidate 800-word windows are sent to Qwen 2.5 7B
+   Instruct for inference, all extracted quotes are resolved against the FULL `.txt`
+   filing (`raw_text`) so that `value.start` and `value.end` align with the complete
+   document loaded by Label Studio's `valueType="url"`.
+2. Direct `label_studio_import.json` Augmentation: Preserves the exact `data` and `url`
+   fields from `label_studio_import.json` and attaches `annotations` and `predictions`
+   to each filing task.
+3. `--sync_offsets` Mode: Snaps pre-annotated JSON files (such as
+   `label_studio_annotated_seed_set.json`) to the exact character offsets of the local
+   `.txt` files on disk before importing into Label Studio.
+"""
+
+import argparse
+import json
+import logging
+import re
+import urllib.parse
+import uuid
+from pathlib import Path
+from typing import Any
+
+import requests
+
+logger = logging.getLogger("climate_ingest")
+
+DEFAULT_LLM_URL = "http://192.168.1.239:11434/v1/chat/completions"
+DEFAULT_MODEL_NAME = "qwen2.5:7b-instruct"
+
+CLIMATE_REGEX = re.compile(
+    r"\b(climate|greenhouse|ghg|carbon|emissions?|decarboni[sz]ation|renewable|"
+    r"sustainab(?:le|ility)|esg|energy transition|pfas|extreme weather|"
+    r"flood(?:s|ing|wall)?|droughts?|wildfires?|hurricanes?|net[- ]zero|"
+    r"scope\s+[123]|clean air act|epa|lead[- ]sheathed|solar|wind)\b",
+    re.IGNORECASE,
+)
+
+
+def find_span_offsets(full_text: str, quote: str, hint_start: int = 0) -> tuple[int, int]:
+    """Finds exact start and end character offsets of quote within full_text.
+
+    Searches first near `hint_start` (the character offset of the candidate window)
+    and falls back to searching the entire filing text using CRLF/LF variations,
+    normalized quotes, and whitespace-agnostic regex matching.
+    """
+    if not quote or not full_text:
+        return 0, 0
+
+    clean_quote = quote.strip()
+
+    # 1. Exact match near window hint_start, then full text
+    idx = full_text.find(clean_quote, hint_start)
+    if idx == -1:
+        idx = full_text.find(clean_quote)
+    if idx != -1:
+        return idx, idx + len(clean_quote)
+
+    # 1b. Exact match with CRLF / LF line endings swapped
+    quote_crlf = clean_quote.replace("\r\n", "\n").replace("\n", "\r\n")
+    idx = full_text.find(quote_crlf, hint_start)
+    if idx == -1:
+        idx = full_text.find(quote_crlf)
+    if idx != -1:
+        return idx, idx + len(quote_crlf)
+
+    # 2. Normalized quotes, apostrophes, and dashes (1-to-1 character length)
+    def normalize_str(s: str) -> str:
+        s = s.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
+        s = s.replace("–", "-").replace("—", "-").replace("\u00a0", " ")
+        return s
+
+    norm_full = normalize_str(full_text)
+    norm_quote = normalize_str(clean_quote)
+
+    idx = norm_full.find(norm_quote, hint_start)
+    if idx == -1:
+        idx = norm_full.find(norm_quote)
+    if idx != -1:
+        return idx, idx + len(clean_quote)
+
+    # 3. Whitespace/newline-agnostic regex match on normalized text
+    tokens = norm_quote.split()
+    if tokens:
+        pattern = r"\s+".join(map(re.escape, tokens))
+        # Search in window slice first if hint_start is provided
+        if hint_start > 0:
+            sub_match = re.search(pattern, norm_full[hint_start : hint_start + 15000], flags=re.IGNORECASE)
+            if sub_match:
+                return hint_start + sub_match.start(), hint_start + sub_match.end()
+        match = re.search(pattern, norm_full, flags=re.IGNORECASE)
+        if match:
+            return match.start(), match.end()
+
+    # 4. Partial prefix + suffix anchor match (only if BOTH prefix and suffix match)
+    if len(tokens) >= 8:
+        prefix_pat = r"\s+".join(map(re.escape, tokens[:5]))
+        suffix_pat = r"\s+".join(map(re.escape, tokens[-5:]))
+        p_match = re.search(prefix_pat, norm_full[hint_start:], flags=re.IGNORECASE)
+        base_offset = hint_start
+        if not p_match and hint_start > 0:
+            p_match = re.search(prefix_pat, norm_full, flags=re.IGNORECASE)
+            base_offset = 0
+        if p_match:
+            abs_start = base_offset + p_match.start()
+            s_match = re.search(suffix_pat, norm_full[abs_start : abs_start + 5000], flags=re.IGNORECASE)
+            if s_match:
+                return abs_start, abs_start + s_match.end()
+
+    return 0, 0
+
+
+class FilingContextExtractor:
+    """Extracts candidate climate-relevant context windows and their char offsets."""
+
+    def __init__(self, window_size: int = 800, window_overlap: int = 150) -> None:
+        self.window_size = window_size
+        self.window_overlap = window_overlap
+
+    def get_candidate_windows_with_offsets(self, text: str) -> list[tuple[int, str]]:
+        """Splits filing text into overlapping windows and tracks start char offset."""
+        paragraphs = [p.strip() for p in re.split(r"(?:\r?\n){2,}", text) if p.strip()]
+        windows: list[tuple[int, str]] = []
+        current_window: list[str] = []
+        current_len = 0
+
+        for p in paragraphs:
+            p_len = len(p.split())
+            if current_window and current_len + p_len > self.window_size:
+                chunk = "\n\n".join(current_window)
+                if CLIMATE_REGEX.search(chunk):
+                    first_para = current_window[0]
+                    hint_idx = max(0, text.find(first_para))
+                    windows.append((hint_idx, chunk))
+                while current_window and current_len > self.window_overlap:
+                    removed = current_window.pop(0)
+                    current_len -= len(removed.split())
+
+            current_window.append(p)
+            current_len += p_len
+
+        if current_window:
+            chunk = "\n\n".join(current_window)
+            if CLIMATE_REGEX.search(chunk):
+                first_para = current_window[0]
+                hint_idx = max(0, text.find(first_para))
+                windows.append((hint_idx, chunk))
+
+        return windows
+
+
+class RemoteLLMClient:
+    """Client for dispatching inference tasks to remote LAN GPU server."""
+
+    def __init__(self, endpoint_url: str, model_name: str, timeout: int = 300) -> None:
+        self.endpoint_url = endpoint_url
+        self.model_name = model_name
+        self.timeout = timeout
+
+    def extract_claims_from_chunk(
+        self,
+        window_text: str,
+        full_filing_text: str,
+        hint_start: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Queries Qwen 2.5 7B Instruct with the naive prompt and maps offsets to full_filing_text."""
+        system_prompt = (
+            "You are a rigorous financial research assistant analyzing corporate SEC filings "
+            "for climate claims, environmental transition commitments, physical/regulatory risks, and "
+            "indicators of greenwashing (e.g., unsubstantiated targets, unassured data, timeline slippage, "
+            "or contradiction between narrative and capital spend).\n\n"
+            "### QUOTE EXTRACTION RULES:\n"
+            "1. Every quote MUST be an exact, verbatim, contiguous substring from the text.\n"
+            "2. NEVER bridge non-adjacent sentences or paragraphs using ellipses ('...').\n"
+            "3. For discontinuous/elliptical claims (where the core claim and its qualifying clause or continuation "
+            "are separated by intermediate text), provide each contiguous piece as a separate string in the 'quotes' list "
+            "in the order they appear.\n"
+            "4. For standard contiguous claims, provide a single string in the 'quotes' list.\n\n"
+            "### OUTPUT JSON SCHEMA:\n"
+            "{\n"
+            '  "claims": [\n'
+            "    {\n"
+            '      "claim_type": "Decarbonization | Transition Risk | Physical Risk | Green Financing | Governance | Regulatory Risk",\n'
+            '      "quotes": [\n'
+            '        "First verbatim continuous clause",\n'
+            '        "Second verbatim continuous clause (continuation, if applicable)"\n'
+            "      ],\n"
+            '      "source_section": "Item or Note name where this disclosure appears",\n'
+            '      "metrics": "Specific metrics, dollar figures, or GW/MW targets mentioned (or None)",\n'
+            '      "greenwashing_flags": "Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"\n'
+            "    }\n"
+            "  ]\n"
+            "}\n\n"
+            'If no distinct environmental or climate claims exist in the passage, return: {"claims": []}'
+        )
+
+        payload = {
+            "model": self.model_name,
+            "keep_alive": "2h",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Analyze this SEC filing passage:\n\n{window_text}"},
+            ],
+            "temperature": 0.0,
+            "response_format": {"type": "json_object"},
+            "stream": False,
+            "options": {
+                "num_ctx": 32768,
+                "num_predict": 2048,
+                "temperature": 0.0,
+                "top_p": 0.1,
+            },
+        }
+
+        try:
+            response = requests.post(self.endpoint_url, json=payload, timeout=self.timeout)
+            response.raise_for_status()
+            raw_content = response.json()["choices"][0]["message"]["content"]
+            data = json.loads(raw_content)
+            return self._parse_and_enrich_results(data, full_filing_text, hint_start)
+        except Exception as err:
+            logger.error("LLM extraction error: %s", err)
+            return []
+
+    def _parse_and_enrich_results(
+        self,
+        data: Any,
+        full_filing_text: str,
+        hint_start: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Enriches model output with global character offsets, supporting multi-span linked relations."""
+        if not data:
+            return []
+
+        enriched_results: list[dict[str, Any]] = []
+
+        # 1. Primary path: Structured "claims" schema with multi-span / relations support
+        if isinstance(data, dict) and "claims" in data and isinstance(data["claims"], list):
+            for claim in data["claims"]:
+                if not isinstance(claim, dict):
+                    continue
+
+                raw_quotes = claim.get("quotes") or claim.get("quote") or claim.get("text") or []
+                if isinstance(raw_quotes, str):
+                    raw_quotes = [s.strip() for s in re.split(r"\s*(?:\.{3,}|…|\[\.\.\.\])\s*", raw_quotes) if s.strip()]
+
+                raw_labels = claim.get("claim_type") or claim.get("labels") or ["Decarbonization"]
+                if isinstance(raw_labels, str):
+                    labels = [l.strip() for l in raw_labels.split("|") if l.strip()]
+                elif isinstance(raw_labels, list):
+                    labels = [sub.strip() for l in raw_labels for sub in str(l).split("|") if sub.strip()]
+                else:
+                    labels = ["Decarbonization"]
+
+                region_spans: list[tuple[str, int, int, str]] = []
+
+                for q in raw_quotes:
+                    clean_q = str(q).strip()
+                    if not clean_q:
+                        continue
+                    s, e = find_span_offsets(full_filing_text, clean_q, hint_start=hint_start)
+                    if s == 0 and e == 0 and clean_q not in full_filing_text:
+                        continue
+
+                    exact_text = full_filing_text[s:e] if e > s else clean_q
+                    seg_id = uuid.uuid4().hex[:8]
+                    region_spans.append((seg_id, s, e, exact_text))
+
+                    enriched_results.append({
+                        "id": seg_id,
+                        "from_name": "claim_type",
+                        "to_name": "text",
+                        "type": "labels",
+                        "value": {
+                            "start": s,
+                            "end": e,
+                            "text": exact_text,
+                            "labels": labels,
+                        },
+                    })
+
+                if not region_spans:
+                    continue
+
+                primary_id, p_start, p_end, _ = region_spans[0]
+
+                # Link secondary continuation segments back to primary head region via continuation_of relation
+                for cont_id, _, _, _ in region_spans[1:]:
+                    enriched_results.append({
+                        "from_id": cont_id,
+                        "to_id": primary_id,
+                        "type": "relation",
+                        "direction": "right",
+                        "labels": ["continuation_of"],
+                    })
+
+                # Attach metadata TextAreas to primary head region
+                for field_name in ("source_section", "metrics", "greenwashing_flags"):
+                    val_text = claim.get(field_name, "None")
+                    text_list = val_text if isinstance(val_text, list) else [str(val_text)]
+                    enriched_results.append({
+                        "id": primary_id,
+                        "from_name": field_name,
+                        "to_name": "text",
+                        "type": "textarea",
+                        "value": {
+                            "start": p_start,
+                            "end": p_end,
+                            "text": text_list,
+                        },
+                    })
+
+            return enriched_results
+
+        # 2. Backward compatibility fallback: raw Label Studio format
+        raw_items: list[dict[str, Any]] = []
+        if isinstance(data, dict):
+            if "predictions" in data and isinstance(data["predictions"], list):
+                for pred in data["predictions"]:
+                    if isinstance(pred, dict) and isinstance(pred.get("result"), list):
+                        raw_items.extend(pred["result"])
+                    elif isinstance(pred, dict):
+                        raw_items.append(pred)
+            elif "result" in data and isinstance(data["result"], list):
+                raw_items = data["result"]
+            else:
+                for val in data.values():
+                    if isinstance(val, list):
+                        raw_items.extend(val)
+        elif isinstance(data, list):
+            raw_items = data
+
+        current_id: str | None = None
+        current_span: tuple[int, int, str] | None = None
+
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            from_name = item.get("from_name", "claim_type")
+            to_name = item.get("to_name", "text")
+            tag_type = item.get("type", "labels")
+            val = item.get("value", {})
+
+            if tag_type == "labels":
+                current_id = uuid.uuid4().hex[:8]
+                quote = val.get("text", "")
+                start, end = find_span_offsets(full_filing_text, quote, hint_start=hint_start)
+                exact_text = full_filing_text[start:end] if end > start else quote
+                current_span = (start, end, exact_text)
+
+                raw_labels = val.get("labels", ["Decarbonization"])
+                if isinstance(raw_labels, str):
+                    labels = [l.strip() for l in raw_labels.split("|") if l.strip()]
+                elif isinstance(raw_labels, list):
+                    labels = [
+                        sub.strip()
+                        for l in raw_labels
+                        for sub in str(l).split("|")
+                        if sub.strip()
+                    ]
+                else:
+                    labels = ["Decarbonization"]
+
+                enriched_results.append({
+                    "id": current_id,
+                    "from_name": from_name,
+                    "to_name": to_name,
+                    "type": "labels",
+                    "value": {
+                        "start": start,
+                        "end": end,
+                        "text": exact_text,
+                        "labels": labels,
+                    },
+                })
+            elif tag_type == "textarea":
+                region_id = current_id or uuid.uuid4().hex[:8]
+                raw_t = val.get("text", [])
+                text_list = raw_t if isinstance(raw_t, list) else [str(raw_t)]
+                res_val: dict[str, Any] = {"text": text_list}
+                if current_span:
+                    res_val["start"] = current_span[0]
+                    res_val["end"] = current_span[1]
+
+                enriched_results.append({
+                    "id": region_id,
+                    "from_name": from_name,
+                    "to_name": to_name,
+                    "type": "textarea",
+                    "value": res_val,
+                })
+            elif tag_type == "relation":
+                enriched_results.append(item)
+
+        return enriched_results
+
+
+def resolve_local_txt_path(task: dict[str, Any], filings_dir: Path) -> Path | None:
+    """Resolves the local .txt file path corresponding to a Label Studio import task."""
+    data_text = task.get("data", {}).get("text", "")
+    if "?d=" in data_text:
+        rel_part = urllib.parse.unquote(data_text.split("?d=")[-1])
+        fname = Path(rel_part).name
+        candidate = filings_dir / fname
+        if candidate.exists():
+            return candidate
+    url_field = task.get("url", "")
+    if url_field:
+        fname = Path(urllib.parse.unquote(url_field)).name
+        candidate = filings_dir / fname
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def sync_offsets_in_json(
+    annotated_json_path: str | Path,
+    filings_dir: str | Path,
+    output_json_path: str | Path,
+) -> None:
+    """Snaps all (start, end) character offsets in an annotated JSON file to the exact local .txt files."""
+    in_file = Path(annotated_json_path)
+    f_dir = Path(filings_dir)
+    out_file = Path(output_json_path)
+
+    with open(in_file, "r", encoding="utf-8") as f:
+        tasks = json.load(f)
+
+    synced_count = 0
+    for task in tasks:
+        txt_path = resolve_local_txt_path(task, f_dir)
+        if not txt_path or not txt_path.exists():
+            continue
+        full_text = txt_path.read_bytes().decode("utf-8", errors="ignore")
+
+        for key in ("annotations", "predictions"):
+            for entry in task.get(key, []):
+                results = entry.get("result", [])
+                span_map: dict[str, tuple[int, int, str]] = {}
+                for r in results:
+                    if r.get("type") == "labels":
+                        rid = r.get("id", "")
+                        quote = r.get("value", {}).get("text", "")
+                        s, e = find_span_offsets(full_text, quote)
+                        exact_slice = full_text[s:e] if e > s else quote
+                        r["value"]["start"] = s
+                        r["value"]["end"] = e
+                        r["value"]["text"] = exact_slice
+                        span_map[rid] = (s, e, exact_slice)
+                        synced_count += 1
+                for r in results:
+                    if r.get("type") == "textarea":
+                        rid = r.get("id", "")
+                        if rid in span_map:
+                            r["value"]["start"] = span_map[rid][0]
+                            r["value"]["end"] = span_map[rid][1]
+
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(tasks, f, indent=2)
+    print(f"Synced {synced_count} claim spans against local .txt files -> {out_file}")
+
+
+def run_url_mode_batch(
+    import_json_path: str | Path,
+    filings_dir: str | Path,
+    output_dir: str | Path,
+    remote_ip: str = "192.168.1.239",
+    remote_port: int = 11434,
+    model_name: str = DEFAULT_MODEL_NAME,
+    limit: int | None = None,
+    company_filter: str = "",
+    resume: bool = False,
+) -> None:
+    """Runs Qwen extraction over tasks in label_studio_import.json and saves URL-mode JSONs."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+    in_json = Path(import_json_path)
+    f_dir = Path(filings_dir)
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(in_json, "r", encoding="utf-8") as f:
+        tasks = json.load(f)
+
+    if company_filter:
+        tasks = [t for t in tasks if company_filter.lower() in t.get("data", {}).get("company_name", "").lower()]
+        print(f"Filtered to {len(tasks)} tasks matching '{company_filter}'.")
+
+    if limit and limit > 0:
+        tasks = tasks[:limit]
+        print(f"Limited execution to first {len(tasks)} tasks.")
+
+    endpoint = f"http://{remote_ip}:{remote_port}/v1/chat/completions"
+    extractor = FilingContextExtractor()
+    client = RemoteLLMClient(endpoint_url=endpoint, model_name=model_name)
+
+    print(f"\n====================================================================")
+    print(f"Starting Qwen extraction: {len(tasks)} filing(s)")
+    print(f"Endpoint: {endpoint} | Model: {model_name}")
+    print(f"Filings Dir: {f_dir} | Output: {out_dir}")
+    print(f"====================================================================\n", flush=True)
+
+    updated_tasks: list[dict[str, Any]] = []
+
+    for idx, task in enumerate(tasks, start=1):
+        company_name = task.get("data", {}).get("company_name", "UNKNOWN")
+        txt_path = resolve_local_txt_path(task, f_dir)
+        if not txt_path or not txt_path.exists():
+            print(f"[{idx}/{len(tasks)}] WARNING: Local .txt file not found for {company_name}", flush=True)
+            updated_tasks.append(task)
+            continue
+
+        per_company_file = out_dir / f"{txt_path.stem}.json"
+        if resume and per_company_file.exists():
+            print(f"[{idx}/{len(tasks)}] [RESUME] Skipping already processed {company_name} ({per_company_file.name})", flush=True)
+            with open(per_company_file, "r", encoding="utf-8") as pf:
+                cached = json.load(pf)
+                updated_tasks.extend(cached if isinstance(cached, list) else [cached])
+            continue
+
+        full_text = txt_path.read_bytes().decode("utf-8", errors="ignore")
+        windows = extractor.get_candidate_windows_with_offsets(full_text)
+        print(f"[{idx}/{len(tasks)}] Processing {company_name} ({len(windows)} candidate windows)...", flush=True)
+
+        filing_results: list[dict[str, Any]] = []
+
+        for w_idx, (hint_start, w_text) in enumerate(windows, start=1):
+            print(f"       Window {w_idx}/{len(windows)}...", end="\r", flush=True)
+            res = client.extract_claims_from_chunk(w_text, full_text, hint_start=hint_start)
+            filing_results.extend(res)
+
+        print(" " * 40, end="\r", flush=True)
+
+        task_copy = json.loads(json.dumps(task))
+        task_copy["predictions"] = [
+            {
+                "model_version": model_name,
+                "score": 1.0,
+                "result": filing_results,
+            }
+        ]
+        task_copy["annotations"] = [{"result": filing_results}]
+
+        # Count regions and relations for display
+        num_labels = sum(1 for r in filing_results if r.get("type") == "labels")
+        num_rels = sum(1 for r in filing_results if r.get("type") == "relation")
+        print(f"       -> Extracted {num_labels} quote span(s), {num_rels} continuation relation(s). Saved to {per_company_file.name}", flush=True)
+
+        with open(per_company_file, "w", encoding="utf-8") as pf:
+            json.dump([task_copy], pf, indent=2)
+
+        updated_tasks.append(task_copy)
+
+    combined_out = out_dir / "label_studio_annotated_all.json"
+    with open(combined_out, "w", encoding="utf-8") as cf:
+        json.dump(updated_tasks, cf, indent=2)
+    print(f"\nSuccessfully wrote {len(updated_tasks)} combined tasks to {combined_out.resolve()}", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Label Studio URL-Mode Climate Claims Extractor")
+    parser.add_argument("--import_json", type=str, default="label_studio_import.json", help="Path to label_studio_import.json")
+    parser.add_argument("--filings_dir", type=str, required=True, help="Path to seed_set directory containing .txt files")
+    parser.add_argument("--output_dir", type=str, default="seed_set_annotations", help="Output directory")
+    parser.add_argument("--host", type=str, default="192.168.1.239", help="Remote GPU host IP")
+    parser.add_argument("--port", type=int, default=11434, help="Remote server port")
+    parser.add_argument("--model", type=str, default=DEFAULT_MODEL_NAME, help="Model name")
+    parser.add_argument("--limit", type=int, default=None, help="Limit to first N filings")
+    parser.add_argument("--company", type=str, default="", help="Filter tasks by company name substring")
+    parser.add_argument("--resume", action="store_true", help="Skip already processed per-company files")
+    parser.add_argument("--sync_offsets", type=str, default="", help="Path to pre-annotated JSON to snap offsets against local .txt files")
+
+    args = parser.parse_args()
+    if args.sync_offsets:
+        sync_offsets_in_json(
+            annotated_json_path=args.sync_offsets,
+            filings_dir=args.filings_dir,
+            output_json_path=Path(args.output_dir) / "label_studio_synced_import.json",
+        )
+    else:
+        run_url_mode_batch(
+            import_json_path=args.import_json,
+            filings_dir=args.filings_dir,
+            output_dir=args.output_dir,
+            remote_ip=args.host,
+            remote_port=args.port,
+            model_name=args.model,
+            limit=args.limit,
+            company_filter=args.company,
+            resume=args.resume,
+        )
