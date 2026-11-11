@@ -22,6 +22,7 @@ import argparse
 import json
 import logging
 import re
+import time
 import urllib.parse
 import uuid
 from pathlib import Path
@@ -34,11 +35,16 @@ logger = logging.getLogger("climate_ingest")
 DEFAULT_LLM_URL = "http://192.168.1.239:11434/v1/chat/completions"
 DEFAULT_MODEL_NAME = "qwen2.5:7b-instruct"
 
+# Robust path discovery for project directories
+BASE_PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_RESOURCES_DIR = BASE_PROJECT_DIR / "resources"
+DEFAULT_PROMPT_PATH = DEFAULT_RESOURCES_DIR / "extraction_prompt_round_1.txt"
+
 CLIMATE_REGEX = re.compile(
     r"\b(climate|greenhouse|ghg|carbon|emissions?|decarboni[sz]ation|renewable|"
     r"sustainab(?:le|ility)|esg|energy transition|pfas|extreme weather|"
     r"flood(?:s|ing|wall)?|droughts?|wildfires?|hurricanes?|net[- ]zero|"
-    r"scope\s+[123]|clean air act|epa|lead[- ]sheathed|solar|wind)\b",
+    r"scope\s+[123]|clean air act|epa|lead[- ]sheathed|solar|wind(?!\s*-?\s*down))\b",
     re.IGNORECASE,
 )
 
@@ -125,31 +131,78 @@ class FilingContextExtractor:
 
     def get_candidate_windows_with_offsets(self, text: str) -> list[tuple[int, str]]:
         """Splits filing text into overlapping windows and tracks start char offset."""
-        paragraphs = [p.strip() for p in re.split(r"(?:\r?\n){2,}", text) if p.strip()]
+        raw_paras = [p.strip() for p in re.split(r"(?:\r?\n){2,}", text) if p.strip()]
+        units: list[str] = []
+        target_unit_size = max(100, self.window_size // 4)
+
+        for p in raw_paras:
+            p_words = p.split()
+            if len(p_words) <= target_unit_size:
+                units.append(p)
+                continue
+
+            # For oversized paragraphs (e.g. dense SEC tables, bulleted risk factor lists),
+            # subdivide hierarchically: first by single newlines, then by sentences/clauses,
+            # and finally word chunks if any single run still exceeds target_unit_size.
+            lines = [line.strip() for line in re.split(r"\r?\n+", p) if line.strip()]
+            line_units: list[str] = []
+            for line in lines:
+                if len(line.split()) <= target_unit_size:
+                    line_units.append(line)
+                else:
+                    sents = [s.strip() for s in re.split(r"(?<=[.!?;])\s+", line) if s.strip()]
+                    for s in sents:
+                        s_words = s.split()
+                        if len(s_words) <= target_unit_size:
+                            line_units.append(s)
+                        else:
+                            for i in range(0, len(s_words), target_unit_size):
+                                line_units.append(" ".join(s_words[i : i + target_unit_size]))
+
+            curr: list[str] = []
+            curr_len = 0
+            for u in line_units:
+                u_len = len(u.split())
+                if curr and curr_len + u_len > target_unit_size:
+                    units.append("\n".join(curr))
+                    curr = []
+                    curr_len = 0
+                curr.append(u)
+                curr_len += u_len
+            if curr:
+                units.append("\n".join(curr))
+
         windows: list[tuple[int, str]] = []
         current_window: list[str] = []
         current_len = 0
+        last_hint = 0
 
-        for p in paragraphs:
-            p_len = len(p.split())
-            if current_window and current_len + p_len > self.window_size:
+        for u in units:
+            u_len = len(u.split())
+            if current_window and current_len + u_len > self.window_size:
                 chunk = "\n\n".join(current_window)
                 if CLIMATE_REGEX.search(chunk):
-                    first_para = current_window[0]
-                    hint_idx = max(0, text.find(first_para))
+                    first_anchor = current_window[0][:100]
+                    hint_idx = text.find(first_anchor, last_hint)
+                    if hint_idx == -1:
+                        hint_idx = max(0, text.find(first_anchor))
+                    if hint_idx > 0:
+                        last_hint = hint_idx
                     windows.append((hint_idx, chunk))
                 while current_window and current_len > self.window_overlap:
                     removed = current_window.pop(0)
                     current_len -= len(removed.split())
 
-            current_window.append(p)
-            current_len += p_len
+            current_window.append(u)
+            current_len += u_len
 
         if current_window:
             chunk = "\n\n".join(current_window)
             if CLIMATE_REGEX.search(chunk):
-                first_para = current_window[0]
-                hint_idx = max(0, text.find(first_para))
+                first_anchor = current_window[0][:100]
+                hint_idx = text.find(first_anchor, last_hint)
+                if hint_idx == -1:
+                    hint_idx = max(0, text.find(first_anchor))
                 windows.append((hint_idx, chunk))
 
         return windows
@@ -158,10 +211,23 @@ class FilingContextExtractor:
 class RemoteLLMClient:
     """Client for dispatching inference tasks to remote LAN GPU server."""
 
-    def __init__(self, endpoint_url: str, model_name: str, timeout: int = 300) -> None:
+    def __init__(
+        self,
+        endpoint_url: str,
+        model_name: str,
+        extraction_prompt: str = "",
+        timeout: int = 300,
+        max_retries: int = 3,
+        retry_delay: float = 5.0,
+        num_ctx: int = 8192,
+    ) -> None:
         self.endpoint_url = endpoint_url
         self.model_name = model_name
+        self.extraction_prompt = extraction_prompt
         self.timeout = timeout
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self.num_ctx = num_ctx
 
     def extract_claims_from_chunk(
         self,
@@ -171,10 +237,7 @@ class RemoteLLMClient:
     ) -> list[dict[str, Any]]:
         """Queries Qwen 2.5 7B Instruct with the naive prompt and maps offsets to full_filing_text."""
         system_prompt = (
-            "You are a rigorous financial research assistant analyzing corporate SEC filings "
-            "for climate claims, environmental transition commitments, physical/regulatory risks, and "
-            "indicators of greenwashing (e.g., unsubstantiated targets, unassured data, timeline slippage, "
-            "or contradiction between narrative and capital spend).\n\n"
+            f"{self.extraction_prompt}\n\n"
             "### QUOTE EXTRACTION RULES:\n"
             "1. Every quote MUST be an exact, verbatim, contiguous substring from the text.\n"
             "2. NEVER bridge non-adjacent sentences or paragraphs using ellipses ('...').\n"
@@ -211,22 +274,40 @@ class RemoteLLMClient:
             "response_format": {"type": "json_object"},
             "stream": False,
             "options": {
-                "num_ctx": 32768,
+                "num_ctx": self.num_ctx,
                 "num_predict": 2048,
                 "temperature": 0.0,
                 "top_p": 0.1,
             },
         }
 
-        try:
-            response = requests.post(self.endpoint_url, json=payload, timeout=self.timeout)
-            response.raise_for_status()
-            raw_content = response.json()["choices"][0]["message"]["content"]
-            data = json.loads(raw_content)
-            return self._parse_and_enrich_results(data, full_filing_text, hint_start)
-        except Exception as err:
-            logger.error("LLM extraction error: %s", err)
-            return []
+        for attempt in range(1, self.max_retries + 1):
+            try:
+                response = requests.post(self.endpoint_url, json=payload, timeout=self.timeout)
+                response.raise_for_status()
+                raw_content = response.json()["choices"][0]["message"]["content"]
+                data = json.loads(raw_content)
+                return self._parse_and_enrich_results(data, full_filing_text, hint_start)
+            except Exception as err:
+                if attempt < self.max_retries:
+                    wait_time = self.retry_delay * (2 ** (attempt - 1))
+                    logger.warning(
+                        "Window extraction attempt %d/%d failed with %s: %s. Retrying in %.1fs...",
+                        attempt,
+                        self.max_retries,
+                        type(err).__name__,
+                        err,
+                        wait_time,
+                    )
+                    time.sleep(wait_time)
+                else:
+                    logger.error(
+                        "LLM extraction failed after %d attempts for window: %s",
+                        self.max_retries,
+                        err,
+                    )
+                    return []
+        return []
 
     def _parse_and_enrich_results(
         self,
@@ -469,26 +550,64 @@ def sync_offsets_in_json(
 def run_url_mode_batch(
     import_json_path: str | Path,
     filings_dir: str | Path,
-    output_dir: str | Path,
+    output_dir: str | Path | None = None,
+    extraction_prompt_path: str | Path = DEFAULT_PROMPT_PATH,
     remote_ip: str = "192.168.1.239",
     remote_port: int = 11434,
     model_name: str = DEFAULT_MODEL_NAME,
     limit: int | None = None,
     company_filter: str = "",
     resume: bool = False,
+    timeout: int = 300,
+    max_retries: int = 3,
+    retry_delay: float = 5.0,
+    num_ctx: int = 8192,
 ) -> None:
     """Runs Qwen extraction over tasks in label_studio_import.json and saves URL-mode JSONs."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-    in_json = Path(import_json_path)
-    f_dir = Path(filings_dir)
-    out_dir = Path(output_dir)
+
+    # Resolve extraction prompt path robustly
+    p_path = Path(extraction_prompt_path)
+    if not p_path.exists():
+        candidate = DEFAULT_RESOURCES_DIR / p_path.name
+        if candidate.exists():
+            p_path = candidate
+    with open(p_path, "r", encoding="utf-8") as f:
+        extraction_prompt = f.read()
+
+    # Determine round tag from prompt path, e.g. '_'.join(stem.split('_')[-2:]) -> 'round_1' or 'round_2'
+    prompt_stem = p_path.stem
+    round_parts = prompt_stem.split("_")
+    round_tag = "_".join(round_parts[-2:]) if len(round_parts) >= 2 else prompt_stem
+
+    # Set output directory, appending round tag if default is used
+    if output_dir:
+        out_dir = Path(output_dir)
+    else:
+        f_path = Path(filings_dir)
+        if f_path.parent != Path("."):
+            out_dir = f_path.parent / f"seed_set_annotations_{round_tag}"
+        else:
+            out_dir = Path(f"seed_set_annotations_{round_tag}")
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    tagged_model_version = f"{model_name}-{round_tag}" if round_tag else model_name
+
+    f_dir = Path(filings_dir)
+    in_json = Path(import_json_path)
+    if not in_json.exists():
+        if (f_dir / in_json.name).exists():
+            in_json = f_dir / in_json.name
 
     with open(in_json, "r", encoding="utf-8") as f:
         tasks = json.load(f)
 
     if company_filter:
-        tasks = [t for t in tasks if company_filter.lower() in t.get("data", {}).get("company_name", "").lower()]
+        filters = [c.strip().lower() for c in company_filter.split(",") if c.strip()]
+        tasks = [
+            t for t in tasks
+            if any(f in t.get("data", {}).get("company_name", "").lower() for f in filters)
+        ]
         print(f"Filtered to {len(tasks)} tasks matching '{company_filter}'.")
 
     if limit and limit > 0:
@@ -497,11 +616,21 @@ def run_url_mode_batch(
 
     endpoint = f"http://{remote_ip}:{remote_port}/v1/chat/completions"
     extractor = FilingContextExtractor()
-    client = RemoteLLMClient(endpoint_url=endpoint, model_name=model_name)
+    client = RemoteLLMClient(
+        endpoint_url=endpoint,
+        model_name=model_name,
+        extraction_prompt=extraction_prompt,
+        timeout=timeout,
+        max_retries=max_retries,
+        retry_delay=retry_delay,
+        num_ctx=num_ctx,
+    )
 
     print(f"\n====================================================================")
     print(f"Starting Qwen extraction: {len(tasks)} filing(s)")
-    print(f"Endpoint: {endpoint} | Model: {model_name}")
+    print(f"Endpoint: {endpoint} | Model: {model_name} (Version Tag: {tagged_model_version})")
+    print(f"Prompt: {p_path} (Tag: {round_tag})")
+    print(f"Settings: num_ctx={num_ctx}, timeout={timeout}s, max_retries={max_retries}")
     print(f"Filings Dir: {f_dir} | Output: {out_dir}")
     print(f"====================================================================\n", flush=True)
 
@@ -539,7 +668,7 @@ def run_url_mode_batch(
         task_copy = json.loads(json.dumps(task))
         task_copy["predictions"] = [
             {
-                "model_version": model_name,
+                "model_version": tagged_model_version,
                 "score": 1.0,
                 "result": filing_results,
             }
@@ -557,16 +686,34 @@ def run_url_mode_batch(
         updated_tasks.append(task_copy)
 
     combined_out = out_dir / "label_studio_annotated_all.json"
+    if combined_out.exists():
+        try:
+            with open(combined_out, "r", encoding="utf-8") as cf:
+                existing_combined = json.load(cf)
+            combined_dict = {}
+            for t in existing_combined:
+                k = str(t.get("data", {}).get("cik", "")).zfill(10) or t.get("data", {}).get("company_name", "")
+                combined_dict[k] = t
+            for t in updated_tasks:
+                k = str(t.get("data", {}).get("cik", "")).zfill(10) or t.get("data", {}).get("company_name", "")
+                combined_dict[k] = t
+            final_combined = list(combined_dict.values())
+        except Exception as e:
+            logger.warning("Could not merge into existing combined file (%s), using updated tasks: %s", combined_out, e)
+            final_combined = updated_tasks
+    else:
+        final_combined = updated_tasks
+
     with open(combined_out, "w", encoding="utf-8") as cf:
-        json.dump(updated_tasks, cf, indent=2)
-    print(f"\nSuccessfully wrote {len(updated_tasks)} combined tasks to {combined_out.resolve()}", flush=True)
+        json.dump(final_combined, cf, indent=2)
+    print(f"\nSuccessfully wrote {len(final_combined)} tasks (merged) to {combined_out.resolve()}", flush=True)
 
-
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description="Label Studio URL-Mode Climate Claims Extractor")
     parser.add_argument("--import_json", type=str, default="label_studio_import.json", help="Path to label_studio_import.json")
     parser.add_argument("--filings_dir", type=str, required=True, help="Path to seed_set directory containing .txt files")
-    parser.add_argument("--output_dir", type=str, default="seed_set_annotations", help="Output directory")
+    parser.add_argument("--output_dir", type=str, default=None, help="Output directory (defaults to seed_set_annotations_<round_tag>)")
+    parser.add_argument("--extraction_prompt_path", type=str, default=str(DEFAULT_PROMPT_PATH), help="Path to extraction prompt text")
     parser.add_argument("--host", type=str, default="192.168.1.239", help="Remote GPU host IP")
     parser.add_argument("--port", type=int, default=11434, help="Remote server port")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL_NAME, help="Model name")
@@ -574,23 +721,36 @@ if __name__ == "__main__":
     parser.add_argument("--company", type=str, default="", help="Filter tasks by company name substring")
     parser.add_argument("--resume", action="store_true", help="Skip already processed per-company files")
     parser.add_argument("--sync_offsets", type=str, default="", help="Path to pre-annotated JSON to snap offsets against local .txt files")
+    parser.add_argument("--timeout", type=int, default=300, help="HTTP request timeout in seconds (default: 300)")
+    parser.add_argument("--retries", type=int, default=3, help="Max retry attempts per window on failure/timeout (default: 3)")
+    parser.add_argument("--retry_delay", type=float, default=5.0, help="Initial delay in seconds between retries (default: 5.0)")
+    parser.add_argument("--num_ctx", type=int, default=8192, help="Ollama context window size (default: 8192)")
 
     args = parser.parse_args()
     if args.sync_offsets:
+        target_out = args.output_dir or "seed_set_annotations_synced"
         sync_offsets_in_json(
             annotated_json_path=args.sync_offsets,
             filings_dir=args.filings_dir,
-            output_json_path=Path(args.output_dir) / "label_studio_synced_import.json",
+            output_json_path=Path(target_out) / "label_studio_synced_import.json",
         )
     else:
         run_url_mode_batch(
             import_json_path=args.import_json,
             filings_dir=args.filings_dir,
             output_dir=args.output_dir,
+            extraction_prompt_path=args.extraction_prompt_path,
             remote_ip=args.host,
             remote_port=args.port,
             model_name=args.model,
             limit=args.limit,
             company_filter=args.company,
             resume=args.resume,
+            timeout=args.timeout,
+            max_retries=args.retries,
+            retry_delay=args.retry_delay,
+            num_ctx=args.num_ctx,
         )
+
+if __name__ == "__main__":
+    main()

@@ -4,11 +4,13 @@ Bizarrely, if you ask label studio to import a local folder, it just imports the
 https://labelstud.io/guide/tasks.html#Basic-Label-Studio-JSON-format says this is the best way
 """
 import re
+
+from json import load, dump
 from pathlib import Path
 from tempfile import mkstemp
 from threading import Lock
 from typing import Generator
-from json import load, dump
+from urllib.parse import quote
 
 
 # thread safe counter class from https://superfastpython.com/thread-safe-counter-in-python/
@@ -42,7 +44,7 @@ def dir_2_dicts(folder:Path, mask:re.Pattern = filestem_re) -> Generator[dict]:
                 'company_name': matches['company_name'],
                 'cik': matches['cik'],
                 'filing_period': matches['filing_period'],
-                'text': f'/data/local-files/?d={file.as_posix()}'
+                'text': f"/data/local-files/?d={quote(file.as_posix())}"
             },
             'url': file.absolute().as_uri()
         }
@@ -53,4 +55,5 @@ def write_import_file(import_folder: Path) -> Path:
         dump([*dir_2_dicts(import_folder)], file, indent=4)
     return retval
 
-print(write_import_file(Path('seed_set')))
+if __name__ == '__main__':
+    print(write_import_file(Path('seed_set')))

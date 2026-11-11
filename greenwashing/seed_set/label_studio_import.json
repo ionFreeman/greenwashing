@@ -139,7 +139,7 @@
             "company_name": "AT&T",
             "cik": "0000732717",
             "filing_period": "26",
-            "text": "/data/local-files/?d=seed_set/AT&T_0000732717_0000732717-26-000120.txt"
+            "text": "/data/local-files/?d=seed_set/AT%26T_0000732717_0000732717-26-000120.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/AT%26T_0000732717_0000732717-26-000120.txt"
     },
@@ -328,7 +328,7 @@
             "company_name": "Deere & Company",
             "cik": "0000315189",
             "filing_period": "25",
-            "text": "/data/local-files/?d=seed_set/Deere & Company_0000315189_0001104659-25-122321.txt"
+            "text": "/data/local-files/?d=seed_set/Deere %26 Company_0000315189_0001104659-25-122321.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Deere%20%26%20Company_0000315189_0001104659-25-122321.txt"
     },
@@ -481,7 +481,7 @@
             "company_name": "Johnson & Johnson",
             "cik": "0000200406",
             "filing_period": "26",
-            "text": "/data/local-files/?d=seed_set/Johnson & Johnson_0000200406_0000200406-26-000016.txt"
+            "text": "/data/local-files/?d=seed_set/Johnson %26 Johnson_0000200406_0000200406-26-000016.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Johnson%20%26%20Johnson_0000200406_0000200406-26-000016.txt"
     },
@@ -571,7 +571,7 @@
             "company_name": "Merck & Co.",
             "cik": "0000310158",
             "filing_period": "26",
-            "text": "/data/local-files/?d=seed_set/Merck & Co._0000310158_0000310158-26-000063.txt"
+            "text": "/data/local-files/?d=seed_set/Merck %26 Co._0000310158_0000310158-26-000063.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Merck%20%26%20Co._0000310158_0000310158-26-000063.txt"
     },
@@ -706,7 +706,7 @@
             "company_name": "Procter & Gamble",
             "cik": "0000080424",
             "filing_period": "26",
-            "text": "/data/local-files/?d=seed_set/Procter & Gamble_0000080424_0000080424-26-000103.txt"
+            "text": "/data/local-files/?d=seed_set/Procter %26 Gamble_0000080424_0000080424-26-000103.txt"
         },
         "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Procter%20%26%20Gamble_0000080424_0000080424-26-000103.txt"
     },
