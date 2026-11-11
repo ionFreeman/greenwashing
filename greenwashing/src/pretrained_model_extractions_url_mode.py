@@ -234,8 +234,12 @@ class RemoteLLMClient:
         window_text: str,
         full_filing_text: str,
         hint_start: int = 0,
+        page_size: int = 12,
+        max_pages: int = 20,
+        file_label: str = "",
+        window_idx: int | str = "",
     ) -> list[dict[str, Any]]:
-        """Queries Qwen 2.5 7B Instruct with the naive prompt and maps offsets to full_filing_text."""
+        """Queries Qwen 2.5 7B Instruct using deterministic slice-advancing pagination."""
         system_prompt = (
             f"{self.extraction_prompt}\n\n"
             "### QUOTE EXTRACTION RULES:\n"
@@ -253,7 +257,7 @@ class RemoteLLMClient:
             '      "quotes": [\n'
             '        "First verbatim continuous clause",\n'
             '        "Second verbatim continuous clause (continuation, if applicable)"\n'
-            "      ],\n"
+            '      ],\n'
             '      "source_section": "Item or Note name where this disclosure appears",\n'
             '      "metrics": "Specific metrics, dollar figures, or GW/MW targets mentioned (or None)",\n'
             '      "greenwashing_flags": "Specific analysis of ambiguity, hedging, lack of assurance, or caveats (or None)"\n'
@@ -263,51 +267,161 @@ class RemoteLLMClient:
             'If no distinct environmental or climate claims exist in the passage, return: {"claims": []}'
         )
 
-        payload = {
-            "model": self.model_name,
-            "keep_alive": "2h",
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Analyze this SEC filing passage:\n\n{window_text}"},
-            ],
-            "temperature": 0.0,
-            "response_format": {"type": "json_object"},
-            "stream": False,
-            "options": {
-                "num_ctx": self.num_ctx,
-                "num_predict": 2048,
-                "temperature": 0.0,
-                "top_p": 0.1,
-            },
-        }
+        all_enriched_results: list[dict[str, Any]] = []
+        remaining_text = window_text
+        page = 1
 
-        for attempt in range(1, self.max_retries + 1):
-            try:
-                response = requests.post(self.endpoint_url, json=payload, timeout=self.timeout)
-                response.raise_for_status()
-                raw_content = response.json()["choices"][0]["message"]["content"]
-                data = json.loads(raw_content)
-                return self._parse_and_enrich_results(data, full_filing_text, hint_start)
-            except Exception as err:
-                if attempt < self.max_retries:
-                    wait_time = self.retry_delay * (2 ** (attempt - 1))
-                    logger.warning(
-                        "Window extraction attempt %d/%d failed with %s: %s. Retrying in %.1fs...",
-                        attempt,
-                        self.max_retries,
-                        type(err).__name__,
-                        err,
-                        wait_time,
-                    )
-                    time.sleep(wait_time)
+        while len(remaining_text.split()) > 20:
+            if max_pages is not None and page > max_pages:
+                limit_claims = max_pages * page_size
+                fname = file_label or "filing"
+                w_str = str(window_idx) if window_idx else "current"
+                anomaly_msg = f"ANOMALY: {fname} window {w_str} extracted over {limit_claims} claims. Abandoning, please investigate"
+                print(f"\n{anomaly_msg}", flush=True)
+                logger.warning(anomaly_msg)
+                return []
+
+            prev_len = len(remaining_text)
+
+            # Sanitize ASCII straight quotes to unicode typographic quotes in prompt passage.
+            # This prevents Ollama's JSON grammar sampler from deadlocking and triggering
+            # "prediction aborted, token repeat limit reached" when the LLM quotes text containing quotes.
+            # find_span_offsets already normalizes “ and ” back to " when mapping to the raw filing.
+            clean_passage = remaining_text.replace('"', '“')
+
+            user_prompt = (
+                f"Analyze this SEC filing passage. Extract up to {page_size} distinct claims from the text. "
+                f"Return only those claims (maximum {page_size}).\n\n"
+                f"Passage:\n{clean_passage}"
+            )
+
+            payload = {
+                "model": self.model_name,
+                "keep_alive": "2h",
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.0,
+                "response_format": {"type": "json_object"},
+                "stream": False,
+                "max_tokens": 2048,
+                "options": {
+                    "num_ctx": self.num_ctx,
+                    "num_predict": 2048,
+                    "temperature": 0.0,
+                    "top_p": 0.1,
+                },
+            }
+
+            page_data: dict[str, Any] = {}
+            for attempt in range(1, self.max_retries + 1):
+                try:
+                    response = requests.post(self.endpoint_url, json=payload, timeout=self.timeout)
+                    response.raise_for_status()
+                    raw_content = response.json()["choices"][0]["message"]["content"]
+                    try:
+                        page_data = json.loads(raw_content)
+                    except json.JSONDecodeError:
+                        page_data = self._repair_truncated_json(raw_content)
+                    break
+                except Exception as err:
+                    err_msg = str(err)
+                    if hasattr(err, "response") and getattr(err, "response", None) is not None and getattr(err.response, "text", None):
+                        err_msg = f"{err} | Details: {err.response.text.strip()}"
+
+                    if attempt < self.max_retries:
+                        wait_time = self.retry_delay * (2 ** (attempt - 1))
+                        logger.warning(
+                            "Window extraction attempt %d/%d failed with %s: %s. Retrying in %.1fs...",
+                            attempt,
+                            self.max_retries,
+                            type(err).__name__,
+                            err_msg,
+                            wait_time,
+                        )
+                        time.sleep(wait_time)
+                    else:
+                        logger.error(
+                            "LLM extraction failed after %d attempts for window slice: %s",
+                            self.max_retries,
+                            err_msg,
+                        )
+                        page_data = {"claims": []}
+
+            raw_claims = page_data.get("claims", []) if isinstance(page_data, dict) else []
+            if not raw_claims:
+                break
+
+            enriched_page = self._parse_and_enrich_results(page_data, full_filing_text, hint_start)
+            all_enriched_results.extend(enriched_page)
+
+            # If fewer than page_size claims were returned, this was the final page
+            if len(raw_claims) < page_size:
+                break
+
+            # Deterministically advance past the last extracted quote
+            last_quote = None
+            for c in reversed(raw_claims):
+                q = c.get("quotes") or c.get("quote") or []
+                if isinstance(q, list) and q:
+                    last_quote = q[-1]
+                    break
+                elif isinstance(q, str) and q:
+                    last_quote = q
+                    break
+
+            if last_quote:
+                q_clean = last_quote.strip()
+                # Normalize quote styles so finding works regardless of straight/curly quotes
+                q_norm = q_clean.replace("“", '"').replace("”", '"')
+                rem_norm = remaining_text.replace("“", '"').replace("”", '"')
+                idx = rem_norm.find(q_norm)
+                if idx == -1:
+                    idx = rem_norm.find(q_norm[:30])
+                if idx != -1:
+                    advance_pos = idx + len(q_norm)
+                    remaining_text = remaining_text[advance_pos:].lstrip()
                 else:
-                    logger.error(
-                        "LLM extraction failed after %d attempts for window: %s",
-                        self.max_retries,
-                        err,
-                    )
-                    return []
-        return []
+                    break
+            else:
+                break
+
+            # Strict progress check: ensure the remaining passage strictly shrank
+            if len(remaining_text) >= prev_len:
+                logger.debug("Slice pagination made no forward progress; exiting loop.")
+                break
+
+            page += 1
+
+        return all_enriched_results
+
+    def _repair_truncated_json(self, raw: str) -> dict[str, Any]:
+        """Recovers complete claims from an incomplete or truncated JSON string."""
+        raw = raw.strip()
+        last_brace = raw.rfind("}")
+        while last_brace > 0:
+            candidate = raw[:last_brace + 1]
+            for suffix in ["]}", "}", "]"]:
+                try:
+                    parsed = json.loads(candidate + suffix)
+                    if isinstance(parsed, dict) and "claims" in parsed:
+                        logger.info("Successfully recovered %d complete claim(s) from truncated JSON.", len(parsed["claims"]))
+                        return parsed
+                except Exception:
+                    pass
+            last_brace = raw.rfind("}", 0, last_brace)
+
+        claims = []
+        pattern = re.compile(r'\{\s*"claim_type":\s*"[^"]+"[^}]*\}', re.DOTALL)
+        for m in pattern.finditer(raw):
+            try:
+                claims.append(json.loads(m.group()))
+            except Exception:
+                pass
+        if claims:
+            logger.info("Extracted %d claim(s) via regex recovery from truncated JSON.", len(claims))
+        return {"claims": claims}
 
     def _parse_and_enrich_results(
         self,
@@ -660,7 +774,13 @@ def run_url_mode_batch(
 
         for w_idx, (hint_start, w_text) in enumerate(windows, start=1):
             print(f"       Window {w_idx}/{len(windows)}...", end="\r", flush=True)
-            res = client.extract_claims_from_chunk(w_text, full_text, hint_start=hint_start)
+            res = client.extract_claims_from_chunk(
+                w_text,
+                full_text,
+                hint_start=hint_start,
+                file_label=txt_path.name,
+                window_idx=w_idx,
+            )
             filing_results.extend(res)
 
         print(" " * 40, end="\r", flush=True)
