@@ -222,9 +222,11 @@ Label Studio serves local text files via `/data/local-files/?d=seed_set/<filenam
 
 ---
 
-## 4. Prompt Evolution: Round 1 vs. Round 2
+## 4. Prompt Evolution: Exploratory Pilot Probing (EPP 1 vs. EPP 2)
 
-| Feature | Round 1 (`extraction_prompt_round_1.txt`) | Round 2 (`extraction_prompt_round_2.txt`) |
+Following the iterative prompt design methodology described by Zamfirescu-Pereira et al. (2023) (*"Why Johnny Can’t Prompt: How Non-AI Experts Try to Write Prompts"*), the prompt engineering process is formalized as structured Exploratory Pilot Probing (EPP) rounds:
+
+| Feature | EPP 1 (`extraction_prompt_epp_1.txt`) | EPP 2 (`extraction_prompt_epp_2.txt`) |
 | :--- | :--- | :--- |
 | **Objective** | Broad discovery of corporate climate & sustainability claims. | Rigorous extraction with active detection of "aspirational hedging". |
 | **Taxonomy** | 6 categories: Decarbonization, Transition Risk, Physical Risk, Green Financing, Governance, Regulatory Risk. | Same 6 categories with refined operational definitions. |
@@ -243,5 +245,5 @@ Label Studio serves local text files via `/data/local-files/?d=seed_set/<filenam
 | `--timeout` | `120s` / `300s` | HTTP read timeout per window query. |
 | `--retries` | `3` | Exponential backoff retry count ($5\text{s}, 10\text{s}, 20\text{s}$). |
 | `target_unit_size` | `200` words | Maximum paragraph length before triggering sentence/clause subdivision. |
-| `page_size` | `10` claims | Pagination slice ceiling per window. |
+| `page_size` | `12` claims | Pagination slice ceiling per window. |
 
