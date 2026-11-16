@@ -241,14 +241,25 @@ class RemoteLLMClient:
     ) -> list[dict[str, Any]]:
         """Queries Qwen 2.5 7B Instruct using deterministic slice-advancing pagination."""
         system_prompt = (
-            f"{self.extraction_prompt}\n\n"
-            "### QUOTE EXTRACTION RULES:\n"
-            "1. Every quote MUST be an exact, verbatim, contiguous substring from the text.\n"
-            "2. NEVER bridge non-adjacent sentences or paragraphs using ellipses ('...').\n"
-            "3. For discontinuous/elliptical claims (where the core claim and its qualifying clause or continuation "
-            "are separated by intermediate text), provide each contiguous piece as a separate string in the 'quotes' list "
-            "in the order they appear.\n"
-            "4. For standard contiguous claims, provide a single string in the 'quotes' list.\n\n"
+            f"""{self.extraction_prompt}\n
+TAXONOMY:
+- Decarbonization: Emissions targets (Scope 1/2/3), Net Zero goals, renewable energy sourcing, carbon footprint reductions.
+- Transition Risk: Market risks, carbon pricing, stranded assets, shifting consumer demand, and risks or caveats that climate/ESG targets may not be achieved.
+- Physical Risk: Severe weather, flooding, hurricanes, droughts, wildfires, extreme heat, or water scarcity impacting facilities, operations, or supply chains.
+- Green Financing: Green bonds, sustainability-linked loans, renewable energy project financing/VIEs, clean energy tax credits, and climate capex commitments.
+- Governance: Board/committee oversight of climate risk, executive compensation tied to climate/ESG metrics, and third-party assurance or SEC materiality disclaimers for sustainability reports.
+- Regulatory Risk: Compliance with climate and GHG regulations, mandatory climate disclosure rules (e.g., SEC, EU CSRD, California climate laws), Clean Air Act GHG rules, and EPA emissions guidelines.
+
+CONTEXTUAL RULES:
+- When extracting table elements |value|value| also extract the table header so numerical columns retain their labels and units.
+
+CONTIGUOUS SLICES ONLY:
+- Never stitch non-adjacent sentences with '...' into a single quote.
+- When consecutive sentences in the same paragraph address the same climate claim or risk, extract them together as a single unbroken quote.
+- For discontinuous or elliptical claims (where a claim and its qualification/caveat are separated by unrelated intermediate text), split each contiguous piece into sequential elements in the 'quotes' list.
+
+EXCLUSION RULES (STRUCTURAL):
+- Do not extract text with less than 10 characters or placeholder words such as None or N/A."""
             "### OUTPUT JSON SCHEMA:\n"
             "{\n"
             '  "claims": [\n'
