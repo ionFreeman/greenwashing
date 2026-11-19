@@ -1,8 +1,9 @@
 pip
-google-genai
-requests
 beautifulsoup4
-pandas
 edgar
-prettyprinter
+google-genai
 lxml
+pandas
+prettyprinter
+requests
+scipy

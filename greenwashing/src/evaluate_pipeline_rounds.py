@@ -249,7 +249,7 @@ def evaluate_dataset_per_category(
         for cat in CATEGORIES
     }
     diagnostics = {
-        cat: {"tp_pairs": [], "fp_spans": [], "fn_spans": [], "split_warnings": [], "unmatched_divergences": []}
+        cat: {"tp_pairs": [], "tp_spans": [], "fp_spans": [], "fn_spans": [], "split_warnings": [], "unmatched_divergences": []}
         for cat in CATEGORIES
     }
 
@@ -282,6 +282,13 @@ def evaluate_dataset_per_category(
                     "ref_text": r_span["text"], "pred_text": p_span["text"],
                     "start": p_span["start"], "end": p_span["end"],
                     "iou": round(iou_val, 4), "pos_agreement": round(pos_val, 4)
+                })
+                diagnostics[cat]["tp_spans"].append({
+                    "company": cname, "cik": cik, "period": period,
+                    "category": cat,
+                    "start": p_span["start"], "end": p_span["end"],
+                    "text": p_span["text"],
+                    "iou": round(iou_val, 4),
                 })
             for p_span in res["fp_spans"]:
                 max_ov = max([byte_iou(r_s, p_span) for r_s in r_cat], default=0.0)
