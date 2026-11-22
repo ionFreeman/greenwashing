@@ -1,0 +1,129 @@
+{
+  "project": "GreenwashingTriples \u2014 SEC Form 10-K Corporate Climate Claims Extraction",
+  "hardware_environment": {
+    "workstation": "Standard Consumer PC / Workstation",
+    "gpu": "NVIDIA GeForce RTX 4060 (8 GB VRAM)",
+    "quantization": "4-bit (Q4_K_M)",
+    "context_window": "num_ctx = 8,192 tokens",
+    "local_inference_server": "Ollama (v0.5+) running local Qwen 2.5 7B Instruct",
+    "temperature": 0.0
+  },
+  "corpus_scope": {
+    "seed_set_size": "100 Constituent Corporations of S&P 100 Index",
+    "full_target_corpus": "500 Constituent Corporations of S&P 500 Index (5 Fiscal Years)",
+    "candidate_context_windows_per_pass": 1265,
+    "avg_candidate_windows_per_company": 13.3
+  },
+  "runs": [
+    {
+      "run_id": "SEC_EDGAR_INGESTION",
+      "name": "Corpus Ingestion & Preprocessing Pipeline",
+      "scope": "SEC EDGAR Form 10-K Filings for S&P 500",
+      "start_time": "2026-10-18 15:42:57 EDT",
+      "end_time": "2026-10-25 15:31:09 EDT",
+      "duration_formatted": "Asynchronous multi-day pipeline",
+      "notes": "Automated SEC EDGAR crawler, CIK-GVKEY entity resolution, raw UTF-8 byte stream indexing, HTML stripping, table and header preservation."
+    },
+    {
+      "run_id": "ROUND_1_BASELINE",
+      "name": "Round 1 Baseline Extraction (Zero-Shot Naive Prompt)",
+      "model": "Qwen 2.5 7B Instruct (Q4_K_M)",
+      "hardware": "Local RTX 4060 GPU",
+      "scope": "100 S&P 100 Form 10-K Filings",
+      "start_time": "2026-10-21 01:09:04 EDT",
+      "end_time": "2026-10-21 02:56:13 EDT",
+      "duration_seconds": 6429,
+      "duration_formatted": "1h 47m 09s (107.2 minutes)",
+      "avg_time_per_filing_sec": 64.3,
+      "avg_time_per_window_sec": 5.08,
+      "extracted_spans": 1108,
+      "notes": "Initial unconstrained zero-shot extraction using baseline naive financial prompt."
+    },
+    {
+      "run_id": "GEMINI_CLOUD_BATCH",
+      "name": "Gemini Cloud API Benchmark Extractions",
+      "model": "Gemini 4 Argon & Gemini 3.1 Pro",
+      "hardware": "Google Cloud AI API",
+      "scope": "100 S&P 100 Form 10-K Filings (Chunked Batches)",
+      "start_time": "2026-11-01 19:14:05 EST",
+      "end_time": "2026-11-01 22:18:01 EST",
+      "duration_seconds": 11036,
+      "duration_formatted": "3h 03m 56s (183.9 minutes)",
+      "avg_time_per_filing_sec": 110.4,
+      "batches": 7,
+      "notes": "7 chunked batch runs (batches 0-11 through 49-99) via Cloud API."
+    },
+    {
+      "run_id": "ROUND_2_CONVERGENCE_PIPELINE",
+      "name": "Round 2 Frontier-Assisted Prompt Convergence Loop (4 Passes)",
+      "model": "Qwen 2.5 7B Instruct (Local GPU) + Gemini-4-Neon (Optimizer)",
+      "hardware": "Hybrid Local GPU (RTX 4060) + Frontier Optimizer API",
+      "scope": "100 S&P 100 Form 10-K Filings (4 Full Multi-Pass Iterations)",
+      "start_time": "2026-11-19 01:33:33 EST (06:33:33 UTC)",
+      "end_time": "2026-11-19 06:28:32 EST (11:28:32 UTC)",
+      "total_duration_seconds": 17699,
+      "total_duration_formatted": "4h 54m 59s",
+      "total_gpu_inference_time_formatted": "4h 44m 54s (284.9 minutes)",
+      "avg_qwen_pass_duration_min": 71.2,
+      "avg_time_per_window_sec": 3.38,
+      "avg_time_per_filing_sec": 42.7,
+      "throughput_windows_per_min": 17.8,
+      "iterations": [
+        {
+          "iteration": 1,
+          "label": "Round 2 Iter 1",
+          "qwen_start": "2026-11-19 01:35:02 EST",
+          "qwen_end": "2026-11-19 02:45:22 EST",
+          "qwen_duration_min": 69.9,
+          "eval_duration_sec": 1.2,
+          "neon_optimizer_duration_min": 2.1,
+          "total_iteration_duration_min": 72.4,
+          "spans_extracted": 1084,
+          "hungarian_f1": 0.162,
+          "span_f1": 0.2378
+        },
+        {
+          "iteration": 2,
+          "label": "Round 2 Iter 2",
+          "qwen_start": "2026-11-19 02:47:28 EST",
+          "qwen_end": "2026-11-19 03:49:51 EST",
+          "qwen_duration_min": 61.9,
+          "eval_duration_sec": 1.8,
+          "neon_optimizer_duration_min": 2.7,
+          "total_iteration_duration_min": 65.1,
+          "spans_extracted": 892,
+          "hungarian_f1": 0.1571,
+          "span_f1": 0.2444
+        },
+        {
+          "iteration": 3,
+          "label": "Round 2 Iter 3 (Winning Converged Prompt)",
+          "qwen_start": "2026-11-19 03:52:36 EST",
+          "qwen_end": "2026-11-19 05:09:06 EST",
+          "qwen_duration_min": 76.0,
+          "eval_duration_sec": 1.4,
+          "neon_optimizer_duration_min": 1.8,
+          "total_iteration_duration_min": 78.4,
+          "spans_extracted": 1077,
+          "hungarian_f1": 0.1844,
+          "span_f1": 0.286,
+          "status": "Winning prompt selected by Pareto stability"
+        },
+        {
+          "iteration": 4,
+          "label": "Round 2 Iter 4",
+          "qwen_start": "2026-11-19 05:10:58 EST",
+          "qwen_end": "2026-11-19 06:28:30 EST",
+          "qwen_duration_min": 77.1,
+          "eval_duration_sec": 1.6,
+          "neon_optimizer_duration_min": 0.0,
+          "total_iteration_duration_min": 77.6,
+          "spans_extracted": 1146,
+          "hungarian_f1": 0.1835,
+          "span_f1": 0.279,
+          "status": "CONVERGED_PARETO_STABILITY rule satisfied"
+        }
+      ]
+    }
+  ]
+}

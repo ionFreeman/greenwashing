@@ -1,0 +1,2489 @@
+{
+  "timestamp_utc": "2026-11-22T06:42:01.646946+00:00",
+  "model": "gemini-4-neon",
+  "thinking_level": "high",
+  "elapsed_seconds": 160.22,
+  "usage_metadata": {
+    "prompt_token_count": 39509,
+    "candidates_token_count": 2353,
+    "thoughts_token_count": 13397,
+    "total_token_count": 55259
+  },
+  "thought_summaries": [
+    "**Round 3 Iteration 2: Prompt Engineering Deep Dive and Plan**\n\nAlright, let's dissect this mess and devise a plan for the next iteration. My initial reaction? We need to go back to basics, and make this a clean start.\n\n**Here's the plan, and what drove it:**\n\n*   **The Problem:** Iteration 1 went sideways. The model started spitting out garbage, and the metrics tanked. I'm seeing \"None\" everywhere, massive new false positives, and serious recall regressions. This tells me the approach went too broad. The model is attending to the noise we're creating with the long prompt.\n\n*   **The Key Insight:** The Qwen 2.5 7B model has a limit. Over-prompting is the death of precision. The single most important factor, based on the data, is that the prompt is saturated with \"stuff\" it is not supposed to be attending to. We\u2019ve overwhelmed the poor thing. The model\u2019s picking up signals from the noise instead of focusing on what matters.\n\n*   **The Fix:** I need to build a new prompt with razor-sharp focus and clear boundary constraints. This requires reducing length and avoiding anything that will trigger the pink-elephant effect.\n\n    *   **Reduce the \"Pink Elephant Effect\":** The long, unformatted prompt from Iteration 1 is a disaster. It is saturated with distracting keywords (5G, tariffs, CERCLA, etc.). The model focuses on the negative constraints, and gives back results related to them.\n\n    *   **Enforce Precision:** The prompt needs a strict climate gate: I'll include the phrase `explicitly` in prompts to emphasize it must be climate-relevant (GHG, climate change, renewable energy, weather, dedicated green financing). If the passage is not climate-specific, the category gets *nothing*.\n\n    *   **Simplify the Objective:** Rather than saying \"extract all distinct...\" across every section, I'll restrict it to \"extract distinct, *explicitly* climate-related... claims, risks...\" It will extract what is asked, and not everything.\n\n    *   **Consolidate and Clarify Routing**: Instead of a long paragraph, make category routing simple and explicit with distinct, concise phrases.\n\n    *   **Zero Placeholders**: Do NOT mention the word `placeholder` at all.\n\n    *   **Precise Exclusion Rules:** I'll be direct with exclusions. The exclusion rules from Iteration 1 will be trimmed and restructured.\n        *   Non-climate laws, permits, and liabilities, which includes: Superfund or CERCLA, hazardous waste, site remediation, wastewater or non-GHG permits, PFAS, asbestos, mold, tariffs, export controls, sanctions, antitrust, data privacy, conflict minerals, forced labor, and tobacco or FDA rules. These will be clearly defined and distinct.\n        *   Also non-climate business: routine corporate debt or credit-rating downgrades, routine capital spending (telecom, network, or general infrastructure capex), generic environmental compliance spending, income tax credit accounting notes, generic supply-chain or equipment disruptions, and bare website URLs.\n\n    *   **Keep Cohesion**: Within a category, adjacent sentences on the same topic must be bundled together.\n\n    *   **No Control Tokens**: Ensure that the JSON output is clean and single-line.\n\nI'm confident I can engineer a better prompt. I've got this.\n\n\n"
+  ],
+  "input_payload": {
+    "target_iteration": "Round 3 Iteration 2",
+    "prior_iteration_trajectory": [
+      {
+        "label": "Round 3 Baseline",
+        "micro_iou_f1": 0.2018,
+        "micro_iou_f05": 0.2459,
+        "micro_ser": 1.2292,
+        "micro_ufr": 0.0,
+        "micro_span_f1": 0.3128,
+        "micro_byte_f1": 0.3305,
+        "rationale_summary": "Baseline"
+      },
+      {
+        "label": "Round 3 Iter 1",
+        "micro_iou_f1": 0.2075,
+        "micro_iou_f05": 0.2206,
+        "micro_ser": 1.4427,
+        "micro_ufr": 0.0,
+        "micro_span_f1": 0.3246,
+        "micro_byte_f1": 0.3469,
+        "rationale_summary": "Round 3 Iteration 1 performs a structural compression and precision-recall rebalancing of the baseline analyst domain prompt for Qwen 2.5 7B Instruct. Dual-granularity diagnostics identified three high-impact prompt defects rather than a compact-model capacity ceiling: (1) unanchored Regulatory Risk language that flooded Regulatory Risk with 328 non-climate legal FPs (export controls, GDPR/CCPA, conflict minerals, RoHS/lead, generic EHS), raising SER to 1.5469; (2) negative priming from naming the placeholder word None twice, causing literal None extractions in Green Financing and Governance; and (3) overly narrow, buried routing rules that collapsed Green Financing (3.36% IoU Recall) and Governance (2.68% IoU Recall). The revised prompt tightens and reorganizes the instructions into scannable numbered clauses with a universal climate anchor gate, eliminates negative priming, adds targeted exclusions with climate-link exceptions for recurring non-climate distractors, expands Green Financing and Governance recall cues across Financial Statement Notes and management governance structures, and preserves paragraph-level cohesion to mitigate split-span degradation."
+      }
+    ],
+    "current_analyst_domain_prompt": "You are an experienced, discriminating and rigorous financial research analyst with a particular background in climate risk examining SEC Form 10-K corporate filings. OBJECTIVE: Extract all distinct climate-related corporate claims, risks, financing instruments, governance structures, and greenwashing indicators across every filing section, including Item 1 Business, Item 1A Risk Factors, Item 7 MD&A, Legal Proceedings, and Financial Statement Notes (especially Debt, Income Taxes, Leases, VIEs, and Commitments). Capture both substantive disclosures and aspirational hedging, such as GHG or net-zero targets qualified by emerging technology, third-party or policy dependencies, evolving methodologies, or disclaimers separating voluntary sustainability reports from audited financial statements. CLIMATE ANCHOR AND ROUTING: 1) Universal climate gate: Require an explicit reference to greenhouse gas or carbon emissions, decarbonization or net-zero targets, renewable or clean energy, low-carbon transition, climate-driven weather hazards, climate laws or litigation, climate governance, or dedicated green financing. Leave any category empty when no qualifying passage appears rather than forcing unrelated text or placeholders. 2) Single category and cohesion: Assign each qualifying passage once to its single most specific category. Keep consecutive sentences, bullets, and risk headings with their body on the same climate topic together as one passage (including across inline page headers), stopping cleanly before unrelated topics. 3) Decarbonization: Company actions, R&D, or targets to cut GHG emissions, including net-zero roadmaps, methane or flaring abatement, renewable power generation or procurement (wind, solar, hydro, geothermal, PPAs), clean-energy or EV fleets, alternative fuels, energy efficiency, and carbon capture. 4) Transition Risk: Market, financial, reputational, or stakeholder risks from the low-carbon transition, including shifting customer or investor expectations, ESG or activist scrutiny of climate goals, clean-power or energy-availability constraints (including for AI compute or data centers), supplier climate compliance cost pass-throughs, stranded-asset or carbon-credit cost risks, and risks of failing to meet climate commitments. 5) Physical Risk: Operational, asset, utility-outage, insurance, or supply-chain impacts from climate change itself\u2014acute weather events (hurricanes, wildfires, floods, heat waves, freezing) and chronic shifts (rising temperatures, drought, water scarcity, sea-level rise)\u2014including when embedded inside broader operational or supply-chain risk paragraphs. 6) Regulatory Risk: Strictly climate-anchored laws, regulations, mandates, policies, or lawsuits\u2014such as EPA or Clean Air Act GHG rules, Paris Agreement or federal climate policy shifts, California climate laws, CSRD, ISSB, SEC climate rules, carbon taxes, emissions-trading compliance (EU ETS), renewable or low-carbon fuel standards, and climate-change litigation. Never route non-climate laws or general environmental compliance here. 7) Green Financing: Actively scan Business, MD&A, and Financial Statement Notes for dedicated climate financing\u2014green, sustainability, or transition bonds, sustainability-linked loans or credit facilities, clean-energy tax credits (PTC, ITC, 45Q, IRA credits), renewable tax-equity investments, clean-power VIE funding commitments or credit backstops, DOE clean-energy grants or loans, climate investment funds, and bank sustainable-finance commitments. 8) Governance: Board or committee climate oversight, executive climate accountability or pay incentives, management-level climate or sustainability governance structures, integration of climate risk into enterprise risk management or scenario analysis, internal climate monitoring, reporting, due diligence policies, or training, climate disclosure framework alignment (TCFD, SASB, GRI, ISSB), and third-party climate-data assurance. EXCLUSION RULES: 1) Exclude non-climate laws and litigation\u2014export controls, EAR or BIS semiconductor restrictions, trade sanctions, tariffs, antitrust, patent, product liability, FDA or tobacco rules, data privacy (GDPR or CCPA), conflict minerals, forced labor or human rights, RoHS or lead limits, PFAS, Superfund or CERCLA, hazardous waste, contamination, asbestos, mold, and generic environmental health and safety laws\u2014unless explicitly linked to greenhouse gas emissions or climate change in the text. 2) Exclude generic corporate responsibility or ESG boilerplate, tobacco harm-reduction goals, macroeconomic or credit-loss risks, inflation, commodity volatility, routine debt, routine capital spending (5G, fiber, spectrum, or general regulated utility capex), and general AI productivity initiatives unless explicitly linked to greenhouse gas emissions, renewable energy, clean-power constraints, or climate change in the text. 3) Exclude generic board independence or corporate governance, generic enterprise risk management, cybersecurity audits or cyberattacks, theft, vandalism, geopolitical conflicts, earthquakes, bare website URLs or footnote cross-references, and standalone placeholders unless explicitly linked to greenhouse gas emissions, extreme weather, or climate change in the text.\n",
+    "latest_hungarian_iou_metrics": {
+      "Decarbonization": {
+        "N_Ref": 408.0,
+        "N_Pred": 290.0,
+        "TP": 78.0,
+        "FP": 212.0,
+        "FN": 330.0,
+        "Precision": 0.269,
+        "Recall": 0.1912,
+        "IoU_F1": 0.2235,
+        "IoU_F0.5": 0.2487,
+        "SER": 1.3284,
+        "PosAgree": 0.9718,
+        "UFR": 0.0
+      },
+      "Transition Risk": {
+        "N_Ref": 385.0,
+        "N_Pred": 239.0,
+        "TP": 56.0,
+        "FP": 183.0,
+        "FN": 329.0,
+        "Precision": 0.2343,
+        "Recall": 0.1455,
+        "IoU_F1": 0.1795,
+        "IoU_F0.5": 0.2088,
+        "SER": 1.3299,
+        "PosAgree": 0.9719,
+        "UFR": 0.0
+      },
+      "Physical Risk": {
+        "N_Ref": 413.0,
+        "N_Pred": 376.0,
+        "TP": 102.0,
+        "FP": 274.0,
+        "FN": 311.0,
+        "Precision": 0.2713,
+        "Recall": 0.247,
+        "IoU_F1": 0.2586,
+        "IoU_F0.5": 0.266,
+        "SER": 1.4165,
+        "PosAgree": 0.9725,
+        "UFR": 0.0
+      },
+      "Green Financing": {
+        "N_Ref": 119.0,
+        "N_Pred": 61.0,
+        "TP": 2.0,
+        "FP": 59.0,
+        "FN": 117.0,
+        "Precision": 0.0328,
+        "Recall": 0.0168,
+        "IoU_F1": 0.0222,
+        "IoU_F0.5": 0.0275,
+        "SER": 1.479,
+        "PosAgree": 0.9801,
+        "UFR": 0.0
+      },
+      "Governance": {
+        "N_Ref": 149.0,
+        "N_Pred": 66.0,
+        "TP": 9.0,
+        "FP": 57.0,
+        "FN": 140.0,
+        "Precision": 0.1364,
+        "Recall": 0.0604,
+        "IoU_F1": 0.0837,
+        "IoU_F0.5": 0.109,
+        "SER": 1.3221,
+        "PosAgree": 0.9875,
+        "UFR": 0.0
+      },
+      "Regulatory Risk": {
+        "N_Ref": 437.0,
+        "N_Pred": 536.0,
+        "TP": 114.0,
+        "FP": 422.0,
+        "FN": 323.0,
+        "Precision": 0.2127,
+        "Recall": 0.2609,
+        "IoU_F1": 0.2343,
+        "IoU_F0.5": 0.2208,
+        "SER": 1.7048,
+        "PosAgree": 0.9811,
+        "UFR": 0.0
+      },
+      "MICRO_AVERAGE": {
+        "N_Ref": 1911.0,
+        "N_Pred": 1568.0,
+        "TP": 361.0,
+        "FP": 1207.0,
+        "FN": 1550.0,
+        "Precision": 0.2302,
+        "Recall": 0.1889,
+        "IoU_F1": 0.2075,
+        "IoU_F0.5": 0.2206,
+        "SER": 1.4427,
+        "PosAgree": 0.9754,
+        "UFR": 0.0
+      },
+      "MACRO_AVERAGE": {
+        "N_Ref": 1911.0,
+        "N_Pred": 1568.0,
+        "TP": 361.0,
+        "FP": 1207.0,
+        "FN": 1550.0,
+        "Precision": 0.1928,
+        "Recall": 0.1536,
+        "IoU_F1": 0.167,
+        "IoU_F0.5": 0.1801,
+        "SER": 1.4301,
+        "PosAgree": 0.9775,
+        "UFR": 0.0
+      }
+    },
+    "latest_bidirectional_coverage_metrics": {
+      "Decarbonization": {
+        "N_Ref_Spans": 456.0,
+        "N_Pred_Spans": 587.0,
+        "Covered_Ref_Spans": 126.0,
+        "Grounded_Pred_Spans": 289.0,
+        "Span_Precision": 0.4923,
+        "Span_Recall": 0.2763,
+        "Span_F1": 0.354,
+        "Byte_Ref": 160376.0,
+        "Byte_Pred": 100212.0,
+        "Byte_TP": 45511.0,
+        "Byte_Precision": 0.4541,
+        "Byte_Recall": 0.2838,
+        "Byte_F1": 0.3493
+      },
+      "Transition Risk": {
+        "N_Ref_Spans": 425.0,
+        "N_Pred_Spans": 336.0,
+        "Covered_Ref_Spans": 73.0,
+        "Grounded_Pred_Spans": 110.0,
+        "Span_Precision": 0.3274,
+        "Span_Recall": 0.1718,
+        "Span_F1": 0.2253,
+        "Byte_Ref": 178325.0,
+        "Byte_Pred": 97504.0,
+        "Byte_TP": 35495.0,
+        "Byte_Precision": 0.364,
+        "Byte_Recall": 0.199,
+        "Byte_F1": 0.2574
+      },
+      "Physical Risk": {
+        "N_Ref_Spans": 450.0,
+        "N_Pred_Spans": 719.0,
+        "Covered_Ref_Spans": 152.0,
+        "Grounded_Pred_Spans": 308.0,
+        "Span_Precision": 0.4284,
+        "Span_Recall": 0.3378,
+        "Span_F1": 0.3777,
+        "Byte_Ref": 188542.0,
+        "Byte_Pred": 168192.0,
+        "Byte_TP": 68448.0,
+        "Byte_Precision": 0.407,
+        "Byte_Recall": 0.363,
+        "Byte_F1": 0.3837
+      },
+      "Green Financing": {
+        "N_Ref_Spans": 124.0,
+        "N_Pred_Spans": 72.0,
+        "Covered_Ref_Spans": 2.0,
+        "Grounded_Pred_Spans": 4.0,
+        "Span_Precision": 0.0556,
+        "Span_Recall": 0.0161,
+        "Span_F1": 0.025,
+        "Byte_Ref": 33485.0,
+        "Byte_Pred": 10045.0,
+        "Byte_TP": 771.0,
+        "Byte_Precision": 0.0768,
+        "Byte_Recall": 0.023,
+        "Byte_F1": 0.0354
+      },
+      "Governance": {
+        "N_Ref_Spans": 162.0,
+        "N_Pred_Spans": 85.0,
+        "Covered_Ref_Spans": 15.0,
+        "Grounded_Pred_Spans": 26.0,
+        "Span_Precision": 0.3059,
+        "Span_Recall": 0.0926,
+        "Span_F1": 0.1422,
+        "Byte_Ref": 59037.0,
+        "Byte_Pred": 20484.0,
+        "Byte_TP": 7246.0,
+        "Byte_Precision": 0.3537,
+        "Byte_Recall": 0.1227,
+        "Byte_F1": 0.1822
+      },
+      "Regulatory Risk": {
+        "N_Ref_Spans": 512.0,
+        "N_Pred_Spans": 1084.0,
+        "Covered_Ref_Spans": 223.0,
+        "Grounded_Pred_Spans": 390.0,
+        "Span_Precision": 0.3598,
+        "Span_Recall": 0.4355,
+        "Span_F1": 0.3941,
+        "Byte_Ref": 235509.0,
+        "Byte_Pred": 281309.0,
+        "Byte_TP": 108401.0,
+        "Byte_Precision": 0.3853,
+        "Byte_Recall": 0.4603,
+        "Byte_F1": 0.4195
+      },
+      "MICRO_AVERAGE": {
+        "N_Ref_Spans": 2129.0,
+        "N_Pred_Spans": 2883.0,
+        "Covered_Ref_Spans": 591.0,
+        "Grounded_Pred_Spans": 1127.0,
+        "Span_Precision": 0.3909,
+        "Span_Recall": 0.2776,
+        "Span_F1": 0.3246,
+        "Byte_Ref": 855274.0,
+        "Byte_Pred": 677746.0,
+        "Byte_TP": 265872.0,
+        "Byte_Precision": 0.3923,
+        "Byte_Recall": 0.3109,
+        "Byte_F1": 0.3469
+      },
+      "MACRO_AVERAGE": {
+        "N_Ref_Spans": 2129.0,
+        "N_Pred_Spans": 2883.0,
+        "Covered_Ref_Spans": 591.0,
+        "Grounded_Pred_Spans": 1127.0,
+        "Span_Precision": 0.3282,
+        "Span_Recall": 0.2217,
+        "Span_F1": 0.253,
+        "Byte_Ref": 855274.0,
+        "Byte_Pred": 677746.0,
+        "Byte_TP": 265872.0,
+        "Byte_Precision": 0.3402,
+        "Byte_Recall": 0.242,
+        "Byte_F1": 0.2712
+      }
+    },
+    "four_bucket_discrepancy_digest": {
+      "Decarbonization": {
+        "counts": {
+          "bucket_1_persistent_fp": 67,
+          "bucket_2_newly_induced_fp": 145,
+          "bucket_3_new_fn_regressions": 24,
+          "bucket_3_persistent_fn": 306,
+          "bucket_4_split_warnings": 9
+        },
+        "bucket_1_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 172451,
+            "end": 173422,
+            "text": "we have publicly announced certain corporate responsibility goals spanning multiple topics informed by input from various of our stakeholders, including customers, investors and employees. These goals, which reflect our current plans and as...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 65702,
+            "end": 65992,
+            "text": "This second facility will incorporate state-of-the-art technologies and sustainable practices. The result is a more flexible and efficient facility, with a smaller physical footprint, reduced consumption of water and energy, and lower level...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Applied Materials",
+            "cik": "0000006951",
+            "period": "25",
+            "category": "Decarbonization",
+            "start": 66260,
+            "end": 66458,
+            "text": "the focus on reducing energy usage and improving the environmental impact and sustainability associated with manufacturing operations, and the availability of adequate and reliable sources of energy",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 87084,
+            "end": 87339,
+            "text": "Chevron\u2019s TPE organization centralizes technical expertise to drive innovation, ensure disciplined project execution, and promote operational excellence across the company, supporting the delivery of more affordable, reliable and cleaner en...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 89573,
+            "end": 89855,
+            "text": "Chevron is applying artificial intelligence (AI) to drive productivity, efficiency and value to its global operations. The company is building high-impact use cases leveraging its extensive data and insights and collaborating with others to...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 116507,
+            "end": 117017,
+            "text": "For example, some jurisdictions are in various stages of design, adoption, and implementation of policies and programs that cap emissions and/or require short-, medium-, and long-term GHG reductions by operators at the asset or facility lev...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 122545,
+            "end": 123022,
+            "text": "Chevron has set a number of lower carbon-related ambitions, which may include aspirations, targets, guidance, objectives, metrics, and/or goals. Chevron regularly evaluates its ambitions. The company has changed and/or eliminated some of th...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 156008,
+            "end": 156614,
+            "text": "Chevron Corporation is a global energy company with direct and indirect subsidiaries and affiliates that conduct substantial business activities in the following countries: Angola, Argentina, Australia, Bangladesh, Brazil, Canada, China, Eg...",
+            "ungrounded": false,
+            "max_ref_iou": 0.2195
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 199787,
+            "end": 199791,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 56882,
+            "end": 57021,
+            "text": "energy supply is constrained globally due to the significant increase in demand for and limited availability of energy to power AI compute.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 82190,
+            "end": 82194,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Tower",
+            "cik": "0001053507",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 110029,
+            "end": 110373,
+            "text": "Efforts to regulate greenhouse gas emissions, the use of fossil fuels or requirements to use alternative fuel to power energy resources that serve our data centers or the generators we use in our emerging markets to deliver primary power to...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "AT&T",
+            "cik": "0000732717",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 53634,
+            "end": 53865,
+            "text": "Continuing growth in and the converging nature of wireless and broadband services will require us to deploy significant amounts of capital and require ongoing access to spectrum in order to provide attractive services to customers.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "AT&T",
+            "cik": "0000732717",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 55328,
+            "end": 55485,
+            "text": "We have spent, and plan to continue spending, significant capital and other resources on the ongoing development and deployment of our 5G and fiber networks.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bank of America",
+            "cik": "0000070858",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 162995,
+            "end": 163329,
+            "text": "our climate-related goals and targets and/or the environmental or climate impacts attributable to our products, services or transactions may impact legal and compliance risk and could result in reputational harm as a result of negative publ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bank of America",
+            "cik": "0000070858",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 795758,
+            "end": 795762,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 170453,
+            "end": 170818,
+            "text": "ppliers may pass on to us. Emerging legal and regulatory requirements in the various jurisdictions in which we operate, can be unpredictable, are subject to change, and may be difficult for us to comply with given the complexity of our supp..."
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 164518,
+            "end": 165474,
+            "text": "re of the carbon intensity across the full value chain of Chevron\u2019s entire business. This metric encompasses the company\u2019s upstream and downstream business and includes Scope 1 (direct emissions), Scope 2 (indirect emissions from imported e..."
+          },
+          {
+            "company": "Citigroup",
+            "cik": "0000831001",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 250622,
+            "end": 250864,
+            "text": "countries, across all of its segments. Approximately 31% are based in the U.S.\nAttracting and retaining highly qualified and motivated employees is a strategic priority. Citi seeks to enhance the competitive strength of its workforce throug..."
+          },
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 195419,
+            "end": 195694,
+            "text": "lemented in 2026.\n\nSee Item 1A. Risk Factors\u2014Our ability to successfully execute on our plans to reduce our operational GHG emissions intensity is subject to a number of risks and uncertainties, and such reductions may be costly and challen..."
+          },
+          {
+            "company": "Danaher Corporation",
+            "cik": "0000313616",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 125019,
+            "end": 125610,
+            "text": "y of third-party performance or data beyond our control and third-party development of cost-effective technologies or resources that are made available to us and support our goals.\n23\n\nThe manufacture of many of our products is a highly exa..."
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 19149,
+            "end": 19410,
+            "text": "al requirements and/or uncertainty of applicability or changes to such legislative and regulatory initiatives, including those related to climate change, as well as rulings that affect cost and investment recovery or have an impact on rate ..."
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 237413,
+            "end": 237834,
+            "text": "customers\u2019 needs while also mitigating our impact on the environment. As we continue to execute on our energy modernization strategy, and target net-zero carbon emissions from electric generation by 2050, our progress will not be linear. To..."
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 238329,
+            "end": 238496,
+            "text": "at retired generating facilities and previously unregulated coal ash sources at regulated facilities. Duke Energy is participating in legal challenges to the 2024 CCR"
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 92884,
+            "end": 93206,
+            "text": "ned may not achieve the results we anticipate.\nWe are and may continue to be subject to claims, lawsuits, regulatory and government inquiries and investigations, enforcement actions, consent orders, and other forms of regulatory scrutiny an..."
+          },
+          {
+            "company": "American Express",
+            "cik": "0000004962",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 191274,
+            "end": 191479,
+            "text": "s changes in consumer preferences, travel patterns and legal requirements, which could impact our revenues or expenses or otherwise adversely affect our business, our customers and partners.\nWe may not be"
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 62999,
+            "end": 63347,
+            "text": "sposed per unit at our Ohio facility as compared to traditional packaging and assembly facilities.\nOur internal manufacturing network has commercial production capabilities for bulk manufacturing, formulation, fill, finish, tableting and fi..."
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 306742,
+            "end": 306958,
+            "text": "5 in select countries in Europe. Certain of our products face increasing pressure from competition, including biosimilars and generics. For additional information, including information on the expirations of patents"
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 50302,
+            "end": 50761,
+            "text": "ka, Montana, New York, Arizona, West Virginia, Minnesota, Kansas, Iowa, Hawaii, Australia and Canada. These independent power projects sell power generated primarily from wind, solar, geothermal and hydro sources under long-term contracts. ..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 59444,
+            "end": 60407,
+            "text": "as highly efficient generation. Additionally, new baseload combustion turbines exceeding a 40% annual capacity factor must meet an emission limit equivalent to operating with carbon capture and sequestration beginning January 1, 2032. The E..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 73812,
+            "end": 73991,
+            "text": "ronment, limit manufacturing waste and emissions, ensure product and employee safety and regulate trade. While Lubrizol\u2019s policies, practices and procedures are designed to limit"
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Decarbonization",
+            "start": 90159,
+            "end": 90380,
+            "text": "cation and delivery capabilities. \nAll Clayton Built\u00ae off-site built homes are designed, engineered and assembled in the U.S. At the end of December 2025, off-site backlog was approximately $285 million. Clayton construct"
+          }
+        ],
+        "bucket_4_split_samples": [
+          {
+            "company": "Chevron Corporation",
+            "category": "Decarbonization",
+            "ref_text": "re of the carbon intensity across the full value chain of Chevron\u2019s entire business. This metric encompasses the company\u2019s upstream and downstream business and includes Scope 1 (direct emissions), Scope 2 (indirect emissions from imported e...",
+            "fragments": [
+              "The 2028 GHG emissions intensity targets on an equity ownership basis include:\r\n36 | Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations | Financial Table of Contents | \u2022Oil production GHG intensity of 24 kilograms (kg) carbon dioxide equivalent per barrel of oil-equivalent (CO2e/boe), \r\n\u2022Gas production GHG intensity of 24 kg CO2e/boe, \r\n\u2022Methane intensity of 2 kg CO2e/boe, and \r\n\u2022Flaring GHG intensity of 3 kg CO2e/boe.   The company also targets zero routine flaring by 2030 as outlined in the World Bank\u2019s \u201cZero Routine Flaring by 2030\u201d initiative.",
+              "The company\u2019s PCI target is 71 grams (g) carbon dioxide equivalent (CO2e) per megajoule (MJ) by 2028."
+            ]
+          },
+          {
+            "company": "ConocoPhillips",
+            "category": "Decarbonization",
+            "ref_text": "ted Risk Strategy, which describes our strategic flexibility, approach to reducing Scope 1 and 2 emissions intensity, technology choices and engagement efforts. Among other things, we have set near- and medium-term GHG intensity reduction t...",
+            "fragments": [
+              "Our ability to successfully execute on our plans to reduce operational GHG emissions intensity is subject to a number of risks and uncertainties and such reductions may be costly and challenging to achieve.",
+              "we have set near- and medium-term GHG intensity reduction targets, as well as targets around flaring and methane."
+            ]
+          },
+          {
+            "company": "Exxon Mobile Corp",
+            "category": "Decarbonization",
+            "ref_text": "ty and ExxonMobil. Our net-zero ambition is backed by a comprehensive approach centered on detailed emission-reduction roadmaps for our major operated assets that were completed in 2022. The roadmaps build on the Company\u2019s 2030 emission-int...",
+            "fragments": [
+              "In 2022, we announced our ambition to achieve net-zero Scope 1 and 2 greenhouse gas emissions in our operated assets by 2050, with advancements in technology and clear, consistent, stable, and effective government policies.",
+              "Our net-zero ambition is backed by a comprehensive approach centered on detailed emission-reduction roadmaps for our major operated assets that were completed in 2022. The roadmaps build on the Company\u2019s 2030 emission-intensity reduction plans."
+            ]
+          },
+          {
+            "company": "GE Vernova",
+            "category": "Decarbonization",
+            "ref_text": "2025 FORM 10-K 24\n\nRESULTS OF OPERATIONS \nSummary of Results. RPO was $150.2 billion and $119.0 billion as of December 31, 2025 and 2024, respectively. For the year ended \nDecember 31, 2025, total revenues were $38.1 billion, an increase of...",
+            "fragments": [
+              "The urgency to combat climate change is fueling technology advancements that improve the economic viability and \r\nefficiency of renewable energy alternatives and facilitate the transition to a more sustainable power sector.    Evolving generation mix \u2013 The power industry is shifting from coal generation to more electricity generated from zero- or low-carbon \r\nenergy sources, and an evolving balance of generation sources will be necessary to maintain a reliable, resilient, and affordable \r\nsystem.",
+              "Regulatory and policy changes \u2013 Government policies and regulations, such as carbon pricing, renewable energy mandates, and \r\nsubsidies for renewable energy technologies, can significantly impact the power generation landscape. Staying ahead of regulatory \r\nchanges and adapting to new compliance requirements is crucial for maintaining a competitive advantage."
+            ]
+          },
+          {
+            "company": "Goldman Sachs",
+            "category": "Decarbonization",
+            "ref_text": "sure and track our clients\u2019 progress in these sectors. They were not developed to restrict our financing activities, and we are committed to supporting all our clients by providing them with financial solutions to help them accomplish their...",
+            "fragments": [
+              "we have physical emissions intensity\u2013based sectoral targets related to our financing activities in Energy, Power, and Auto Manufacturing.",
+              "We have offset unabated emissions in our operations and business travel since 2015 through a combination of emissions reduction efforts and the procurement of Energy Attribute Certificates and third-party-verified carbon credits. We have since expanded our operational carbon commitment to include our supply chain, prioritizing emissions reductions."
+            ]
+          },
+          {
+            "company": "Lowe's",
+            "category": "Decarbonization",
+            "ref_text": "its with high efficiency models, installing and updating building management systems, deploying material handling automation such as pallet grinders, and completing indoor LED lighting upgrades. \n\nAs a global home improvement retailer, Lowe...",
+            "fragments": [
+              "To reach these targets, Lowe\u2019s continues to focus on increasing operational efficiency and reducing emissions across Lowe's value chain. We are making further investments in energy efficiency and renewable energy within our operations, while | 6 | Table of Contents\r\n\r\nexploring emerging technologies to reduce emissions associated with our vehicle fleet and facilities. Over the past three years, we have invested more than $400 million across multiple projects, including replacing stores\u2019 aging HVAC units with high efficiency models, installing and updating building management systems, deploying material handling automation such as pallet grinders, and completing indoor LED lighting upgrades.",
+              "Lowe\u2019s was recently recognized as a Supplier Engagement Leader for our outstanding work in 2025. This engagement supports supplier efforts to identify efficiency opportunities, adopt renewable energy and implement lower-carbon solutions.",
+              "Lowe\u2019s is a member of the Clean Energy Buyers Association to evaluate emerging renewable energy opportunities and technologies, including community solar and power purchase agreements, and continues to implement on-site solar generation across our stores and supply chain network.     We collaborate with the Environmental Protection Agency\u2019s (EPA) SmartWay program to reduce transportation emissions by managing and reducing fuel usage through incentives for freight contractors to improve efficiency."
+            ]
+          },
+          {
+            "company": "RTX Corporation",
+            "category": "Decarbonization",
+            "ref_text": "materials, digital trajectory optimizers, highly efficient cooling systems, and numerous other technologies that provide lower weight, improved drag, and carbon footprint solutions on aircraft. Collins is also investing in higher efficiency...",
+            "fragments": [
+              "Collins continues to invest in sustainable technologies, such as electrical power architectures, advanced composite materials, digital trajectory optimizers, highly efficient cooling systems, and numerous other technologies that provide lower weight, improved drag, and carbon footprint solutions on aircraft.",
+              "Collins\u2019 thermoplastic and carbon structural technologies support optimization of the design of aircraft components and equipment to minimize weight, maximize energy efficiency, reduce fuel burn, and extend brake life. Collins works closely with numerous other industry organizations and airframers to explore alternative energy solutions such as sustainable aviation fuel, hydrogen, and hybrid electric power sources."
+            ]
+          },
+          {
+            "company": "Southern Company",
+            "category": "Decarbonization",
+            "ref_text": "ons, natural gas prices, customer demand for carbon-free energy, and the development and deployment of low- to no-GHG energy technologies. The strategy to achieve these goals also relies on continuing to economically transition the Southern...",
+            "fragments": [
+              "Since 2018, Southern Company system management established GHG emissions reductions goals including an intermediate goal of 50% from 2007 levels by 2030 and a long-term goal of net zero by 2050. Due primarily to the projected electric load growth, current projections indicate it will be extremely challenging to meet the 2030 goal.",
+              "The strategy to achieve these goals also relies on continuing to economically transition the Southern Company system's generating fleet through a diverse portfolio of resources including low-carbon and carbon-free resources; making the necessary related investments in transmission and distribution systems; continuing to implement effective energy efficiency and demand response programs; implementing initiatives to reduce natural gas distribution emissions; continuing research and development with a focus on technologies that lower GHG emissions; and constructively engaging with policymakers, regulators, investors, customers, and other stakeholders to support outcomes leading to a net zero future."
+            ]
+          }
+        ]
+      },
+      "Transition Risk": {
+        "counts": {
+          "bucket_1_persistent_fp": 43,
+          "bucket_2_newly_induced_fp": 140,
+          "bucket_3_new_fn_regressions": 34,
+          "bucket_3_persistent_fn": 295,
+          "bucket_4_split_warnings": 3
+        },
+        "bucket_1_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 169952,
+            "end": 170160,
+            "text": "Evolving expectations from governments, investors, customers and other stakeholders regarding corporate responsibility matters could result in additional costs, harm to our reputation and a loss of customers.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Express",
+            "cik": "0000004962",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 191730,
+            "end": 192504,
+            "text": "We also may face risks related to the transition to a low-carbon economy, such as changes in consumer preferences, travel patterns and legal requirements, which could impact our revenues or expenses or otherwise adversely affect our busines...",
+            "ungrounded": false,
+            "max_ref_iou": 0.3488
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 121033,
+            "end": 121390,
+            "text": "These circumstances, among others, may result in pressure from activists on production; unfavorable reputational impacts, including inaccurate perceptions or a misrepresentation of our actual ESG policies, practices and performance; diversi...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Citigroup",
+            "cik": "0000831001",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 180143,
+            "end": 180814,
+            "text": "Transition risks may arise from changes in regulations or market preferences toward low-carbon industries or sectors, which in turn could have negative impacts on asset values, results of operations or the reputations of Citi and its custom...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4948
+          },
+          {
+            "company": "Coca-Cola Company  (The)",
+            "cik": "0000021344",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 148684,
+            "end": 149260,
+            "text": "Increasing concerns about the environmental impact of plastic bottles and other packaging materials could result in reduced demand for our beverage products and increased production and distribution costs.   There are increasing concerns am...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "CVS Health",
+            "cik": "0000064803",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 225515,
+            "end": 225597,
+            "text": "We may be unable to achieve our corporate responsibility and sustainability goals.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 22431,
+            "end": 22615,
+            "text": "Changing or conflicting investor, customer and other stakeholder expectations and demands, particularly regarding environmental, social and governance matters and costs related thereto",
+            "ungrounded": false,
+            "max_ref_iou": 0.3915
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 115767,
+            "end": 115956,
+            "text": "As a consequence, Duke Energy may not be able to fully implement or realize the anticipated results of its energy modernization, which may have an adverse effect on its financial condition.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 58632,
+            "end": 59257,
+            "text": "Tariffs and other trade restrictions may also: increase the cost of raw materials and components imported from other countries, leading to higher production costs and product pricing to the extent those increased costs are offset through pr...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 59394,
+            "end": 59976,
+            "text": "The Company\u2019s growth objectives are largely dependent on the timing and market acceptance of its new product offerings, including its ability to continually renew its pipeline of new products and to bring those products to market.   The abi...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 57120,
+            "end": 57407,
+            "text": "manufacturing and supply of servers and network equipment for our technical infrastructure, particularly for specialized AI chips, is limited to a small number of qualified suppliers. Extended or unforeseen disruptions at these suppliers co...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 85108,
+            "end": 85216,
+            "text": "Disruption and uncertainty in the credit and capital markets could materially adversely affect our business.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 23743,
+            "end": 24535,
+            "text": "Competition continues to intensify, including with the development of new business models and the entry of new and well-funded competitors, and as our competitors enter into business combinations or alliances and established companies in ot...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Tower",
+            "cik": "0001053507",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 110374,
+            "end": 110939,
+            "text": "Although in the United States, the current administration has taken steps to reconsider many greenhouse gas initiatives (including reporting and disclosure requirements), there is an increased focus by many foreign (including the European U...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Tower",
+            "cik": "0001053507",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 121343,
+            "end": 121939,
+            "text": "Such pressure could lead to federal, state or municipal governments imposing more stringent regulations and requirements to control the growth and development of data centers in their communities. New builds and further expansion of data ce...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "AT&T",
+            "cik": "0000732717",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 54588,
+            "end": 54802,
+            "text": "Improvements in these services depend on many factors, including continued access to and deployment of adequate spectrum and the capital needed to expand our wireline network to support transport of these services.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 87129,
+            "end": 88116,
+            "text": "to environmental, social and governance matters, has resulted in investor demand for measurement of corporate responsibility performance. The criteria by which third-party providers of assessments and ratings measure such performance may va..."
+          },
+          {
+            "company": "Boeing",
+            "cik": "0000012927",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 73935,
+            "end": 74344,
+            "text": "ts, the resulting negative publicity could adversely affect our reputation and/or our access to capital.\nRisks Related to Financing and Liquidity\nWe may be unable to effectively manage our liquidity, which could adversely affect our busines..."
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 118660,
+            "end": 119364,
+            "text": "ced demand for our products, reduced profits, increased investigations and litigation or threats thereof, negative impacts on our stock price and access to capital markets, impaired participation in public discourse and debate by the compan..."
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 120128,
+            "end": 120719,
+            "text": "t may limit the ability of certain sectors, including the oil and gas sector, from accessing capital, and may result in exclusion of the company\u2019s equity or debt from being included as an investment option in portfolios. In addition, some s..."
+          },
+          {
+            "company": "Citigroup",
+            "cik": "0000831001",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 181336,
+            "end": 181749,
+            "text": "erating losses, foreign tax credit and general business credit carry-forwards, with $3.1 billion related to temporary differences in excess of the 10%/15% regulatory limitations, reduced by $0.8 billion of deferred tax liabilities, primaril..."
+          },
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 190131,
+            "end": 191087,
+            "text": "ents, changes in sea levels and changes in temperature); and\n\u2022Whether, and the extent to which, increased compliance costs are ultimately reflected in the prices of our products and services.\nSee Item 1A. Risk Factors\u2014Existing and future la..."
+          },
+          {
+            "company": "Costco",
+            "cik": "0000909832",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 69439,
+            "end": 69683,
+            "text": "t for the business, our members, employees, and shareholders over the long-term. Costco has set public targets and disclosed intentions for future action regarding sustainability. There are dependencies outside of our control impacting our ..."
+          },
+          {
+            "company": "CVS Health",
+            "cik": "0000064803",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 225601,
+            "end": 227007,
+            "text": "anges or additions to, global and regional regulations, taxes, charges, mandates or requirements relating to climate-related goals; labor-related regulations and requirements that restrict or prohibit our ability to impose requirements on t..."
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 138260,
+            "end": 138513,
+            "text": "ocesses and materials selections. The additional compliance costs incurred by our suppliers may be passed on to us and result in greater indirect costs to us. These costs and restrictions could materially harm our business and results of op..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 56744,
+            "end": 57105,
+            "text": "for and limited availability of energy to power AI compute. Securing this capacity involves entering into complex, long-lead-time arrangements. Additionally, manufacturing and supply of servers and network equipment for our technical infras..."
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 25897,
+            "end": 26170,
+            "text": "es or if we do not successfully plan or execute new strategies, which could harm our business or damage our reputation.\nOur International Operations Expose Us to a Number of Risks\nOur international activities are significant to our revenues..."
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 46094,
+            "end": 46182,
+            "text": "global regulations and third-party requirements; and reputational damage resulting from"
+          },
+          {
+            "company": "American Express",
+            "cik": "0000004962",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 191730,
+            "end": 192000,
+            "text": "e of our climate-related initiatives and goals. There can be no assurance that we will achieve these goals, which depend in part on third-party performance, data that is outside of our control and methodologies that may evolve over time. We..."
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Transition Risk",
+            "start": 272269,
+            "end": 272903,
+            "text": "iorities could result in a material adverse effect on our reputation, business and stock price. \nThe effects of global climate change and related natural disasters could negatively affect our business and operations.\nMany of our operations ..."
+          },
+          {
+            "company": "Apple Inc.",
+            "cik": "0000320193",
+            "period": "25",
+            "category": "Transition Risk",
+            "start": 74443,
+            "end": 75608,
+            "text": "mental and other goals and initiatives that involve risks and uncertainties, require investments, and depend in part on third-party performance or data that is outside the Company\u2019s control, and the Company may not be able to fully a hieve ..."
+          },
+          {
+            "company": "Applied Materials",
+            "cik": "0000006951",
+            "period": "25",
+            "category": "Transition Risk",
+            "start": 66260,
+            "end": 66463,
+            "text": "ctively address these factors, accurately forecast and allocate appropriate resources and investment towards addressing key technology changes and inflections, successfully develop and commercialize prod"
+          }
+        ],
+        "bucket_4_split_samples": [
+          {
+            "company": "GE Vernova",
+            "category": "Transition Risk",
+            "ref_text": "additions and generation, depending on pace and timing, could materially affect our \nPower segment and consolidated results. Key uncertainties include the level and timing of government subsidies and credits (including the \nimplementation o...",
+            "fragments": [
+              "Risks Related to the Energy Transition\r\nWe are subject to decarbonization and energy-transition dynamics, including shifting policies, market economics, and \r\ntechnology trajectories.",
+              "For example, increased policy support for fossil fuels or the rollback or \r\nsuspension of renewable-supportive policies could reduce demand for our renewable and other decarbonization products and services."
+            ]
+          },
+          {
+            "company": "GE Vernova",
+            "category": "Transition Risk",
+            "ref_text": "stock price, and our cost of capital. Regulatory \nrequirements are frequently changing, including EU CSRD, EU Taxonomy, and EU CSDDD, and U.S. state-level requirements. Given our \nextensive disclosures about our sustainability framework and...",
+            "fragments": [
+              "Failure to meet expectations, standards, or our goals for sustainability could harm our business and reputation.",
+              "our ability to accomplish them presents \r\nnumerous operational, regulatory, financial, legal, and other challenges, several of which are outside of our control. Perceived deficiencies \r\nin our sustainability policies or performance, or unfavorable ESG ratings of our voluntary disclosures (e.g., under the Global Reporting \r\nInitiative, the Sustainability Accounting Standards Board, and recommendations issued by the Financial Stability Board\u2019s Task Force for \r\nClimate-related Financial Disclosures), could negatively affect investor sentiment, our stock price, and our cost of capital. Regulatory \r\nrequirements are frequently changing, including EU CSRD, EU Taxonomy, and EU CSDDD, and U.S. state-level requirements. Given our \r\nextensive disclosures about our sustainability framework and goals and notwithstanding efforts we undertake to manage those disclosures \r\nappropriately, we also face increasing risks of allegations of inaccurate or misleading ESG statements. Failure to meet our goals or comply \r\nwith evolving requirements could lead to penalties, supply chain disruption, operational restrictions, product redesign investments, carbon \r\noffset purchases, competitive disadvantages, reputational harm, talent attraction and retention challenges, and heightened scrutiny or \r\nenforcement."
+            ]
+          },
+          {
+            "company": "General Motors",
+            "category": "Transition Risk",
+            "ref_text": "egotiations with our supply base. We expect such charges will be significantly less than the EV-related charges incurred in 2025. In addition, should the EPA remove GHG regulations, we expect that $1.1 billion of the total $1.4 billion carr...",
+            "fragments": [
+              "Following recent U.S. Government policy changes, including the termination of certain consumer tax incentives for EV purchases and the reduction in the stringency of emissions regulations, industry-wide consumer demand for EVs in North America began to slow in 2025.",
+              "We expect such charges will be significantly less than the EV-related charges incurred in 2025."
+            ]
+          }
+        ]
+      },
+      "Physical Risk": {
+        "counts": {
+          "bucket_1_persistent_fp": 68,
+          "bucket_2_newly_induced_fp": 206,
+          "bucket_3_new_fn_regressions": 9,
+          "bucket_3_persistent_fn": 302,
+          "bucket_4_split_warnings": 8
+        },
+        "bucket_1_samples": [
+          {
+            "company": "Adobe Inc.",
+            "cik": "0000796343",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 139211,
+            "end": 139377,
+            "text": "Catastrophic events, including events associated with climate change, may disrupt our business and adversely affect our financial condition and results of operations.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 137139,
+            "end": 137275,
+            "text": "Supply chain delays resulting from climate change related disruptions may lead to contractual disputes, litigation and increasing costs.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 45242,
+            "end": 45856,
+            "text": "disruptions from natural or human-caused disasters (including public health crises) or extreme weather (including as a result of climate change), geopolitical events and security issues (including terrorist attacks, armed hostilities, and p...",
+            "ungrounded": false,
+            "max_ref_iou": 0.2345
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 48941,
+            "end": 49304,
+            "text": "our ability to receive inbound inventory efficiently and ship completed orders to customers also may be negatively affected by natural or human-caused disasters (including public health crises) or extreme weather (including as a result of c...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Tower",
+            "cik": "0001053507",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 132984,
+            "end": 133255,
+            "text": "environmental liabilities, such as contamination, asbestos-containing building materials, lead or lead-based paint and mold or other air quality issues at some of our data centers, could arise and have a material adverse effect on our finan...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4972
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 273856,
+            "end": 274684,
+            "text": "The severity and frequency of weather-related natural disasters has been amplified, and is expected to continue to be amplified by, global climate change.              in January 2025, Los Angeles county experienced unprecedented wildfires,...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bank of America",
+            "cik": "0000070858",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 161131,
+            "end": 161413,
+            "text": "Climate-related matters present short-, medium- and long-term risks. This includes physical risks such as extreme weather events and natural disasters, including floods, wildfires, hurricanes and tornados, and chronic risks such as rising a...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4111
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 467915,
+            "end": 468218,
+            "text": "In September 2020, a severe weather event with high winds, low humidity and warm temperatures contributed to several major wildfires, which resulted in real and personal property and natural resource damage, personal injuries, loss of life ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4864
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 61180,
+            "end": 61682,
+            "text": "Any sustained interruption in the Company\u2019s receipt of adequate supplies, supply chain disruptions impacting the distribution of products, or disruption to key manufacturing sites\u2019 operations due to natural and other disasters or events, su...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 167265,
+            "end": 167538,
+            "text": "Our supply chain manufacturing suppliers may be exposed to increased cost of doing business should they be affected by new climate-related regulations, for example, affecting abatement equipment, renewable energy, and/or alter production pr...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 199787,
+            "end": 199791,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 56554,
+            "end": 56868,
+            "text": "A significant supply interruption that affects us or our vendors could delay critical data center or network infrastructure upgrades or expansions and delay consumer product availability.   Our ability to scale our technical infrastructure ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 58684,
+            "end": 58859,
+            "text": "quality issues with equipment used in our technical infrastructure could constrain our capacity to support the delivery and continued development of our products and services.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 45891,
+            "end": 46456,
+            "text": "potential negative impacts of climate change, including: increased operating costs due to more frequent extreme weather events or climate-related changes, such as rising temperatures and water scarcity; increased investment requirements ass...",
+            "ungrounded": false,
+            "max_ref_iou": 0.2549
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 47157,
+            "end": 47239,
+            "text": "There can be no assurance that we will be able to operate our networks effectively",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 48052,
+            "end": 48467,
+            "text": "Our failure to adequately predict seller demand for storage or to properly handle such inventory or the inability of the other businesses on whose behalf we perform inventory fulfillment services to accurately forecast product demand may re...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 63464,
+            "end": 64095,
+            "text": "il, bitumen, LNG, natural gas and NGLs for transport. The facilities, equipment and diluents we rely on may be temporarily unavailable to us due to market conditions, extreme weather events, permitting delays and other regulatory matters, m..."
+          },
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 190797,
+            "end": 190955,
+            "text": "ate-related risk, optimize opportunities and equip the company to respond to changes in key uncertainties, including government policies around the world, emi"
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 231289,
+            "end": 232197,
+            "text": "e the number served by this innovative technology just three years ago.\n\nInvestments in integrity management of our natural gas infrastructure continue to be important to ensure reliable, safe and increasingly clean delivery of natural gas ..."
+          },
+          {
+            "company": "Duke Energy",
+            "cik": "0001326160",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 360927,
+            "end": 361497,
+            "text": "and Qualitative Disclosures About Market Risk.\u201d\n69 | FINANCIAL STATEMENTS | ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA | Duke Energy | Report of Independent Registered Public Accounting Firm | 72 | Consolidated Statements of Operat..."
+          },
+          {
+            "company": "Merck & Co.",
+            "cik": "0000310158",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 165247,
+            "end": 166107,
+            "text": "e product development. These risks could disrupt the Company\u2019s operations and its supply chain, which may result in increased costs.\nNew legal and regulatory requirements with respect to climate-related matters, which may differ across juri..."
+          },
+          {
+            "company": "Mondelez  International",
+            "cik": "0001103982",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 104713,
+            "end": 106161,
+            "text": "re we live, work and source our ingredients, and could further decrease food security for communities around the world. Decreased    cultural productivity caused by such physical risks has limited and in the future may continue to limit the..."
+          },
+          {
+            "company": "Sandisk",
+            "cik": "0002023554",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 66371,
+            "end": 66702,
+            "text": "any of these problems.\nWe may incur losses beyond the limits of, or outside the scope of, the coverage of our insurance policies. There can be no assurance that in the future we will be able to maintain existing insurance coverage or that p..."
+          },
+          {
+            "company": "Starbucks",
+            "cik": "0000829224",
+            "period": "25",
+            "category": "Physical Risk",
+            "start": 11764,
+            "end": 11914,
+            "text": "ificant increases in logistics costs;\n\u2022 a worsening in the terms and conditions upon which we engage with our manufacturers and source suppliers;\n\u2022 th"
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 28882,
+            "end": 29471,
+            "text": "ol, including inflation; recession; military conflicts; trade restrictions such as sanctions, tariffs, reciprocal and retaliatory tariffs, and other tariff-related measures; regulatory requirements, legal actions, or enforcement; and natura..."
+          },
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 37357,
+            "end": 37800,
+            "text": "ly of energy, product demand and manufacturing, compliance costs, and the health and well-being of individuals and communities in which we or our suppliers or customers operate.\n* Foreign currency exchange rates and fluctuations in those ra..."
+          },
+          {
+            "company": "Abbott Laboratories",
+            "cik": "0000001800",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 69423,
+            "end": 69515,
+            "text": "facturing standards, source and use laws, and environmental laws;\n\u2022differences between the f"
+          },
+          {
+            "company": "Abbott Laboratories",
+            "cik": "0000001800",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 70669,
+            "end": 70935,
+            "text": "s, strikes, slow-downs, or other forms of labor or union activity, and pressure from third-party interest groups;\n\u2022changes in Abbott\u2019s business units and investments and changes in the relative and absolute contribution of each to earnings ..."
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 191865,
+            "end": 192700,
+            "text": "experienced extreme weather such as prolonged heat waves, wildfires and freezing. Extreme weather events and natural disasters can also disrupt the ability of our suppliers to deliver expected manufacturing parts and/or services for periods..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 55645,
+            "end": 56314,
+            "text": "ring capacity, labor shortages, industry allocations, logistics capacity, inflation, foreign currency exchange rates, tariffs, sanctions and export controls, trade disputes and barriers, forced labor concerns, sourcing requirements, geopoli..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 60319,
+            "end": 60904,
+            "text": "rt controls and sanctions, tariffs and non-tariff trade barriers, the effects of climate change, power and transmission availability challenges, utility outages, telecommunications failures, computer viruses, software bugs, cyber attacks, s..."
+          },
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Physical Risk",
+            "start": 52476,
+            "end": 53302,
+            "text": "ffs, international trade disruptions, labor disruptions, inflation, geopolitical instability, climate and environmental changes and disruptions due to man-made or natural disasters may increase the cost or reduce the supply or quality of to..."
+          }
+        ],
+        "bucket_4_split_samples": [
+          {
+            "company": "Arista Networks",
+            "category": "Physical Risk",
+            "ref_text": "d or other similar event, could have a material adverse effect on our or their business, which could in turn materially affect our financial condition, results of operations and prospects. These events could result in manufacturing and supp...",
+            "fragments": [
+              "Our business is subject to the risks of natural disasters, social unrest, violent conflicts, systemic failures and other catastrophic events.         Our corporate headquarters and the operations of our key manufacturing vendors, logistics providers and partners, as well as many of our customers, are located in areas, such as the San Francisco Bay Area, Japan and Taiwan, that are exposed to risks of natural disasters and threats, such as fires, earthquakes, tsunamis, extreme precipitation or winds, high heat or outbreaks of disease, and systemic failures, or other catastrophic events, such as widespread power outages or transportation network malfunctions.",
+              "A significant natural disaster, epidemic or pandemic, systemic failure, flood or other similar event, could have a material adverse effect on our or their business, which could in turn materially affect our financial condition, results of operations and prospects. These events could result in manufacturing and supply chain disruptions, shipment delays, order cancellations, and sales delays which could result in missed financial targets. Any such disruption of our suppliers, our contract manufacturers or our service providers would likely impact our supply chain, sales and operating results."
+            ]
+          },
+          {
+            "company": "Capital One",
+            "category": "Physical Risk",
+            "ref_text": "50 | Capital One Financial Corporation (COF) | Table of Contents\n\nlead to financial losses or disrupt our operations or those of our customers or third parties on which we rely, includi  through direct damage to assets and indirect impacts ...",
+            "fragments": [
+              "Climate change manifesting as physical or transition risks could adversely affect our businesses, operations and customers and result in increased costs.",
+              "Physical risks are the risks from the effects of climate change arising from acute, climate-related events, such as hurricanes, flooding and wildfires, and chronic shifts in climate, such as sea level rise and higher average temperatures."
+            ]
+          },
+          {
+            "company": "Duke Energy",
+            "category": "Physical Risk",
+            "ref_text": "e the number served by this innovative technology just three years ago.\n\nInvestments in integrity management of our natural gas infrastructure continue to be important to ensure reliable, safe and increasingly clean delivery of natural gas ...",
+            "fragments": [
+              "Further modernization of the electric grid, including smart meters, storm hardening, self-healing and targeted undergrounding, also helps to ensure the system is better prepared for severe weather, improves the system's reliability and flexibility, and provides better information and services for our customers.",
+              "As of December 31, 2025, nearly 75% of our electric customers now benefit from self-healing technology on main power distribution lines \u2013 more than double the number served by this innovative technology just three years ago."
+            ]
+          },
+          {
+            "company": "Duke Energy",
+            "category": "Physical Risk",
+            "ref_text": "and Qualitative Disclosures About Market Risk.\u201d\n69 | FINANCIAL STATEMENTS | ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA | Duke Energy | Report of Independent Registered Public Accounting Firm | 72 | Consolidated Statements of Operat...",
+            "fragments": [
+              "Additionally, the Duke Energy Registrants would plan to continue to seek recovery of storm costs through the appropriate regulatory mechanisms. For more information on storm securitization and storm cost recovery, see Note 4 to the Consolidated Financial Statements, \"Regulatory Matters.\"  The Duke Energy Registrants routinely take steps to assess and reduce the potential impact of severe weather events on their electric transmission and distribution systems and natural gas facilities.",
+              "The Duke Energy Registrants\u2019 electric generating facilities and natural gas facilities are designed to withstand extreme weather events without significant damage. The Duke Energy Registrants maintain inventories of coal, oil and liquified natural gas to mitigate the effects of any potential short-term disruption in fuel supply so they can continue to provide customers with an uninterrupted supply of electricity and/or natural gas."
+            ]
+          },
+          {
+            "company": "Merck & Co.",
+            "category": "Physical Risk",
+            "ref_text": "e product development. These risks could disrupt the Company\u2019s operations and its supply chain, which may result in increased costs.\nNew legal and regulatory requirements with respect to climate-related matters, which may differ across juri...",
+            "fragments": [
+              "These risks can be either acute (short-term) or chronic (long-term).  The adverse impacts of climate change include increased frequency and severity of natural disasters and extreme weather events such as hurricanes, tornados, wildfires (exacerbated by drought), flooding, and extreme heat. Extreme weather, inland flooding and sea-level rise pose physical risks to the Company\u2019s facilities as well as those of its suppliers.",
+              "Other potential physical impacts due to climate change include reduced access to high-quality water in certain regions and the loss of biodiversity, which could impact future product development. These risks could disrupt the Company\u2019s operations and its supply chain, which may result in increased costs."
+            ]
+          },
+          {
+            "company": "Mondelez  International",
+            "category": "Physical Risk",
+            "ref_text": "re we live, work and source our ingredients, and could further decrease food security for communities around the world. Decreased    cultural productivity caused by such physical risks has limited and in the future may continue to limit the...",
+            "fragments": [
+              "Changes in weather patterns around the globe, including as a result of climate change, expose us to physical and transition risks.    Physical risks include the increasing frequency of extreme weather events and natural disasters and effects on water availability and quality and biodiversity loss.",
+              "Decreased agricultural productivity caused by such physical risks has limited and in the future may continue to limit the availability of the commodities we purchase and use and increase the costs of such products.",
+              "Weather events such as floods, severe storms or water shortages, including those partially caused or exacerbated by climate change might disrupt our business operations or those of our suppliers, their suppliers, our external manufacturing partners, distributors or other business partners and could increase our insurance and other operating costs."
+            ]
+          },
+          {
+            "company": "NextEra Energy",
+            "category": "Physical Risk",
+            "ref_text": "er risk of damage should there be unusual variations in temperature and weather patterns, resulting in more intense, frequent and extreme weather events, abnormal levels of precipitation and, particularly relevant to FPL, a change in sea le...",
+            "fragments": [
+              "severe weather and natural disasters, such as hurricanes, floods, tornadoes, droughts, extreme temperatures, icing events, wildfires, severe convective storms and earthquakes, can be destructive and cause power outages, personal injury and property damage, reduce revenue, affect the availability of fuel and water, and require NEE and FPL to incur additional costs, for example, to restore service and repair damaged facilities, to obtain replacement power, to access available financing sources, to obtain insurance, to pay for any associated injuries and damages and to fund any associated legal matters and compliance penalties.",
+              "For example, FPL operates in the east and lower west coasts of Florida and in northwest Florida, areas that historically have been prone to severe weather events, such as hurricanes."
+            ]
+          },
+          {
+            "company": "Qualcomm",
+            "category": "Physical Risk",
+            "ref_text": "ation of such facilities, and could increase or decrease temperatures resulting in increased operating costs and/or business disruption.\nWe have manufacturing facilities in Asia and Europe, and the primary warehouses where we store finished...",
+            "fragments": [
+              "Climate change concerns and the potential resulting environmental impact may result in new environmental, health and safety laws and regulations that may affect us, our suppliers and our customers. Such laws or regulations could cause us to incur additional direct costs for compliance, including costs associated with changes to manufacturing processes or the procurement of raw materials used in manufacturing processes, as well as increased indirect costs resulting from our customers, suppliers or both incurring additional compliance costs that are passed on to us. These costs may adversely impact our results of operations and financial condition.              climate change could cause certain natural disasters, such as drought, wildfires, storms, flooding or rising sea levels, to occur more frequently or with greater intensity, which could pose physical risks to our manufacturing facilities or our suppliers\u2019 facilities, could disrupt the availability of water necessary for the operation of such facilities, and could increase or decrease temperatures resulting in increased operating costs and/or business disruption.",
+              "If tsunamis, flooding, earthquakes, volcanic eruptions, drought or other natural disasters, effects of climate change, acts of war or other geopolitical conflicts were to damage, destroy or disrupt any of these facilities, it could disrupt our operations, cease or delay production and shipments of inventory and result in costly repairs, replacements or other costs and lost business.              natural disasters, effects of climate change, acts of war or other geopolitical conflicts may result in disruptions in transportation, distribution channels and supply chains and significant increases in the prices of raw materials. Further, health crises, including epidemics or pandemics, and government and business responses thereto, could affect our manufacturing facilities, including by resulting in quarantines and/or closures, which could result in disruptions to and potential closures of our manufacturing operations. Our manufacturing operations could also be disrupted by cyber-attacks on our IT systems, as described in the Risk Factor below titled \u201cOur business and operations could suffer in the event of security breaches of our IT systems, or other misappropriation of our technology, intellectual property or other proprietary or confidential information.\u201d"
+            ]
+          }
+        ]
+      },
+      "Green Financing": {
+        "counts": {
+          "bucket_1_persistent_fp": 10,
+          "bucket_2_newly_induced_fp": 49,
+          "bucket_3_new_fn_regressions": 2,
+          "bucket_3_persistent_fn": 115,
+          "bucket_4_split_warnings": 0
+        },
+        "bucket_1_samples": [
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 493069,
+            "end": 493073,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "GE Vernova",
+            "cik": "0001996810",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 136021,
+            "end": 136025,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Southern Company",
+            "cik": "0000092122",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 407409,
+            "end": 407817,
+            "text": "The IRA extends, expands, and increases ITCs and PTCs for clean energy projects, allows PTCs for solar projects, adds ITCs for stand-alone energy storage projects with an option to elect out of the tax normalization requirement, and allows ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Southern Company",
+            "cik": "0000092122",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 408876,
+            "end": 409082,
+            "text": "The OBBB added new restrictions to tax credits for renewable facilities that are controlled or influenced by a prohibited foreign entity or that receive material assistance from a prohibited foreign entity.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Southern Company",
+            "cik": "0000092122",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 411284,
+            "end": 411675,
+            "text": "Southern Power's ITCs relate to its investment in new solar facilities and battery energy storage facilities (co-located with existing solar facilities) that are acquired or constructed and its PTCs relate to the first 10 years of energy pr...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Southern Company",
+            "cik": "0000092122",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 411923,
+            "end": 412141,
+            "text": "Since 2018, Southern Power has utilized tax equity partnerships for certain wind, solar, and battery energy storage projects, where the tax equity partner takes significantly all of the respective federal tax benefits.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Southern Company",
+            "cik": "0000092122",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 412322,
+            "end": 412728,
+            "text": "On December 31, 2025, Southern Power purchased 100% of the noncontrolling Class A membership interests in the SP Wind tax equity partnership and became the sole owner of SP Wind, and the partnership was dissolved. Beginning in 2026, Souther...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Tesla, Inc.",
+            "cik": "0001318605",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 35828,
+            "end": 36215,
+            "text": "Pursuant to the IRA, as modified by the OBBBA, under Sections 48, 48E and 25D of the Internal Revenue Code (\u201dIRC\u201d), standalone energy storage technology is eligible for a tax credit between 6% and 50% of qualified expenditures, regardless o...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 199787,
+            "end": 199791,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 85961,
+            "end": 86167,
+            "text": "A downgrade or potential downgrade of our credit ratings could adversely impact our borrowing costs and access to credit and capital markets, which could materially adversely affect our financial condition.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amazon",
+            "cik": "0001018724",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 82190,
+            "end": 82194,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bank of America",
+            "cik": "0000070858",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 795758,
+            "end": 795762,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bristol Myers Squibb",
+            "cik": "0000014272",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 148682,
+            "end": 148817,
+            "text": "Moreover, from time to time we establish and publicly announce environmental, social and governance aspirational goals and commitments.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 128343,
+            "end": 128347,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 233779,
+            "end": 233985,
+            "text": "Using definitions and guidelines established by the American Petroleum Institute, Chevron estimated its worldwide environmental spending in 2025 at approximately $2.8 billion for its consolidated companies.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Coca-Cola Company  (The)",
+            "cik": "0000021344",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 150476,
+            "end": 150622,
+            "text": "and take other actions and participate in other programs and initiatives organized or sponsored by nongovernmental organizations and other groups.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "FedEx",
+            "cik": "0001048911",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 177374,
+            "end": 177724,
+            "text": "ed by regulators, could be viewed by some third parties as not sufficiently reflecting real, verifiable, and additional GHG reductions, leading to reputational harm.\nThere is no assurance that we will be able to successfully execute our str..."
+          },
+          {
+            "company": "Goldman Sachs",
+            "cik": "0000886982",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 45905,
+            "end": 46483,
+            "text": "s across our businesses to advance their sustainability objectives, including by developing new sustainability-linked financing solutions, offering strategic advice, and co-investing alongside our clients in energy companies. In 2019, we an..."
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 273605,
+            "end": 273888,
+            "text": "t carrying value plus future funding commitments. As of December 31, 2024 and 2025, future funding commitments were $1.5 billion and $1.1 billion, respectively.\n70. | Table of Contents | Alphabet Inc. | Leases with data center leasing VIEs ..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 274141,
+            "end": 274316,
+            "text": "t commenced. See Note 4 for further details on leases.\nCredit backstops we have provided to data center VIEs are accounted for as credit derivatives. The maximum exposure aris"
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 274605,
+            "end": 274715,
+            "text": "s are accounted for as financial guarantees. The maximum exposure to these VIEs is limited to the potential am"
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 61947,
+            "end": 63347,
+            "text": "ility in North Carolina has equipment that is portable and smaller, which provides greater flexibility and speed in the manufacture of different medicines simultaneously, allowing us to respond to changing demands for our medicines with inc..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 50762,
+            "end": 50926,
+            "text": "t to comprehensive regulation by various federal, state and local agencies. The Federal Energy Regulatory Commission (\u201cFERC\u201d) is an independent agency with broad au"
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 222463,
+            "end": 222704,
+            "text": "state brokerage business continues to be negatively impacted by the limited availability of homes for sale and high home prices. \nCorporate interest and other net earnings include BHE corporate interest expense and unallocated general and a..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 223717,
+            "end": 223981,
+            "text": "23, primarily due to increases in customer usage and the average number of customers, partially offset by an overall unfavorable impact of weather. The increase in other energy operating expenses was primarily due to higher vegetation manag..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Green Financing",
+            "start": 452370,
+            "end": 452674,
+            "text": "824 | $ | 785 | $ | 1,851 | $ | 9,460 | $ | 15,261 | $ | 24,721 | 2024 | Insurance | GEICO | BH Primary | BHRG | Total Underwriting | Investment Income | Total | Premiums earned and investment income | $ | 42,252 | $ | 18,733 | $ | 27,272 |..."
+          }
+        ],
+        "bucket_4_split_samples": []
+      },
+      "Governance": {
+        "counts": {
+          "bucket_1_persistent_fp": 7,
+          "bucket_2_newly_induced_fp": 50,
+          "bucket_3_new_fn_regressions": 2,
+          "bucket_3_persistent_fn": 138,
+          "bucket_4_split_warnings": 2
+        },
+        "bucket_1_samples": [
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Governance",
+            "start": 271463,
+            "end": 272207,
+            "text": "Our sustainability report is made available on our website and describes our current sustainability goals and the progress we have made on the sustainability issues that we believe our external and internal stakeholders consider to be impor...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "FedEx",
+            "cik": "0001048911",
+            "period": "26",
+            "category": "Governance",
+            "start": 102498,
+            "end": 102675,
+            "text": "The FedEx Board of Directors is comprised of a majority of independent directors and is committed to the highest quality corporate governance and accountability to stockholders.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "GE Vernova",
+            "cik": "0001996810",
+            "period": "26",
+            "category": "Governance",
+            "start": 12585,
+            "end": 12654,
+            "text": "Our ability to meet sustainability expectations, standards, and goals",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Goldman Sachs",
+            "cik": "0000886982",
+            "period": "26",
+            "category": "Governance",
+            "start": 44753,
+            "end": 45069,
+            "text": "We have integrated oversight of climate-related risks into our risk management governance structure, from board-level oversight at the firmwide and legal entity levels, as well as internal governance structures and responsibilities across o...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4432
+          },
+          {
+            "company": "Goldman Sachs",
+            "cik": "0000886982",
+            "period": "26",
+            "category": "Governance",
+            "start": 45286,
+            "end": 45466,
+            "text": "Relevant employees also receive training with respect to environmental and social risks, including for sectors and industries that we believe have higher potential for these risks.",
+            "ungrounded": false,
+            "max_ref_iou": 0.2525
+          },
+          {
+            "company": "Intel",
+            "cik": "0000050863",
+            "period": "26",
+            "category": "Governance",
+            "start": 98646,
+            "end": 98797,
+            "text": "Our integrated approach involves multiple teams, senior management and board-level oversight through the Corporate Governance and Nominating Committee.",
+            "ungrounded": false,
+            "max_ref_iou": 0.2157
+          },
+          {
+            "company": "McDonald's",
+            "cik": "0000063908",
+            "period": "26",
+            "category": "Governance",
+            "start": 147086,
+            "end": 147722,
+            "text": "Our Board of Directors (the \u201cBoard\u201d) is responsible for overseeing our ERM framework and exercises this oversight both as a full Board and through its standing committees. Our Board\u2019s Audit & Finance Committee (\u201cA&F Committee\u201d) has oversigh...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Governance",
+            "start": 172977,
+            "end": 173422,
+            "text": "Our progress towards some goals receives third-party limited assurance and not reasonable assurance, or may rely on receipt of others\u2019 information and data that may not be subject to either third-party limited or reasonable assurance. Any f...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Governance",
+            "start": 86543,
+            "end": 87045,
+            "text": "Any downgrade or announcement that we are under review for a potential downgrade of our credit ratings, as occurred following our former investment in JUUL, especially any downgrade to below investment grade, could increase our future borro...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Governance",
+            "start": 272904,
+            "end": 273069,
+            "text": "Any failure or perceived failure to meet our sustainability program priorities could result in a material adverse effect on our reputation, business and stock price.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Bank of America",
+            "cik": "0000070858",
+            "period": "26",
+            "category": "Governance",
+            "start": 795758,
+            "end": 795762,
+            "text": "None",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Governance",
+            "start": 118575,
+            "end": 119364,
+            "text": "Attention to environmental, social, and governance (ESG) matters impacts our company Attention to ESG matters, including those related to climate change and sustainability, evolving societal, investor and governmental pressure on companies ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Governance",
+            "start": 124872,
+            "end": 125290,
+            "text": "Our existing processes and controls may not align with evolving voluntary and mandatory standards for identifying, measuring, and reporting ESG metrics. Our interpretation of reporting standards may differ from those of others, and such sta...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4982
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Governance",
+            "start": 160281,
+            "end": 160618,
+            "text": "Chevron integrates climate change-related issues and the regulatory and other responses to these issues into its strategy and planning, capital investment reviews and risk management tools and processes, where it believes they are applicabl...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4399
+          },
+          {
+            "company": "Citigroup",
+            "cik": "0000831001",
+            "period": "26",
+            "category": "Governance",
+            "start": 462064,
+            "end": 462440,
+            "text": "Citi continues to develop globally consistent principles and approaches for managing climate risk across the Company through its Climate Risk Management Framework (Climate RMF). The Climate RMF provides information on the governance, roles ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.39
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "Danaher Corporation",
+            "cik": "0000313616",
+            "period": "26",
+            "category": "Governance",
+            "start": 74639,
+            "end": 74972,
+            "text": "as well as key UN Sustainable Development Goals under the United \n14\n\nNations 2030 Agenda for Sustainable Development. Our sustainability strategy is informed by and grounded in the eedback we continually solicit from our stakeholders. With..."
+          },
+          {
+            "company": "Sandisk",
+            "cik": "0002023554",
+            "period": "26",
+            "category": "Governance",
+            "start": 46871,
+            "end": 47100,
+            "text": "ials risks.\n\u2022We seek to minimize our impact on the environment and strengthen operational resiliency through emissions reduction targets, climate risk assessments and mitigation, and other initiatives.\n11\n\nTable of Contents\n\n\u2022We"
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Governance",
+            "start": 271160,
+            "end": 271460,
+            "text": "d, coordinated activity, and we may be required to incur additional costs or allocate additional resources towards monitoring, reporting and implementing our sustainability programs. Further, we may fail to accurately assess our stakeholder..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Governance",
+            "start": 61638,
+            "end": 61808,
+            "text": "y from its power plants that are fueled by coal or natural gas. In managing its electricity generation, BHE\u2019s subsidiaries work with their regulators to protect the energ"
+          },
+          {
+            "company": "BlackRock",
+            "cik": "0002012383",
+            "period": "26",
+            "category": "Governance",
+            "start": 217861,
+            "end": 218222,
+            "text": "BlackRock\u2019s reputation is critical to its relationships with its clients, employees, shareholders and business partners. BlackRock\u2019s reputation may be harmed by, among other factors, regulatory, enforcement or other governmental actions, te..."
+          },
+          {
+            "company": "Booking Holdings",
+            "cik": "0001075531",
+            "period": "26",
+            "category": "Governance",
+            "start": 15349,
+            "end": 15359,
+            "text": "s and valu"
+          },
+          {
+            "company": "Booking Holdings",
+            "cik": "0001075531",
+            "period": "26",
+            "category": "Governance",
+            "start": 15760,
+            "end": 15867,
+            "text": "bookings will generally continue to grow while shifting from traditional offline methods to online channel"
+          },
+          {
+            "company": "Bristol Myers Squibb",
+            "cik": "0000014272",
+            "period": "26",
+            "category": "Governance",
+            "start": 100103,
+            "end": 100338,
+            "text": "civil or criminal fines or penalties, clean-up costs or third-party claims for property damage or personal injury, for violations or liabilities under these laws.\n\nMany of our current and former facilities have been in operation for m"
+          },
+          {
+            "company": "Capital One",
+            "cik": "0000927628",
+            "period": "26",
+            "category": "Governance",
+            "start": 257032,
+            "end": 257384,
+            "text": "to vary significantly over time or actual risks to vary from our assessments. \nWe face risks from the use of or changes to assumptions or estimates in our financial statements.\nPursuant to generally accepted accounting principles in the Uni..."
+          },
+          {
+            "company": "Caterpillar Inc.",
+            "cik": "0000018230",
+            "period": "26",
+            "category": "Governance",
+            "start": 8870,
+            "end": 9045,
+            "text": "team and engage with customers, dealers and suppliers. The refreshed strategy establishes three profitable growth pillars focused on addressing customers' needs; Commercial Ex"
+          }
+        ],
+        "bucket_4_split_samples": [
+          {
+            "company": "Goldman Sachs",
+            "category": "Governance",
+            "ref_text": "ance structures and responsibilities across our management teams and various firmwide groups that support our businesses. We have also implemented Environmental & Social Due Diligence Guidelines to guide our overall risk-based due diligence...",
+            "fragments": [
+              "We have integrated oversight of climate-related risks into our risk management governance structure, from board-level oversight at the firmwide and legal entity levels, as well as internal governance structures and responsibilities across our management teams and various firmwide groups that support our businesses.",
+              "Relevant employees also receive training with respect to environmental and social risks, including for sectors and industries that we believe have higher potential for these risks."
+            ]
+          },
+          {
+            "company": "Mondelez  International",
+            "category": "Governance",
+            "ref_text": "and are also embedded across our organization and within our annual incentive compensation program for our leadership. Business leadership teams and our Board of Directors regularly review progress toward these programs and priorities.\n\nWe ...",
+            "fragments": [
+              "Our ESG goals are part of our risk and strategic planning processes and are also embedded across our organization and within our annual incentive compensation program for our leadership. Business leadership teams and our Board of Directors regularly review progress toward these programs and priorities.",
+              "We also publish an ESG disclosure data sheet and are aligned with the Sustainability Accounting Standards Board and Task Force on Climate-related Financial Disclosures reporting frameworks."
+            ]
+          }
+        ]
+      },
+      "Regulatory Risk": {
+        "counts": {
+          "bucket_1_persistent_fp": 163,
+          "bucket_2_newly_induced_fp": 259,
+          "bucket_3_new_fn_regressions": 21,
+          "bucket_3_persistent_fn": 302,
+          "bucket_4_split_warnings": 20
+        },
+        "bucket_1_samples": [
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 164515,
+            "end": 164849,
+            "text": "Future environmental legal requirements may become more stringent or costly. As such, the costs of complying with current and future environmental and health and safety laws, and our liabilities arising from past and future releases of, or ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 169045,
+            "end": 169195,
+            "text": "Such laws and regulations may impede our ability to offer certain products and services in certain jurisdictions if we are unable to comply with them.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 171398,
+            "end": 171952,
+            "text": "For example, the state of California has passed reporting requirements that will require corporations to report on climate data and risks, and these laws include data assurance requirements that entail third-party verifications. Our failure...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 86169,
+            "end": 87045,
+            "text": "Rating agencies routinely evaluate us, and their ratings are based on a number of factors, including our cash generating capability, levels of indebtedness, policies with respect to shareholder distributions, the impact of strategic transac...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "American Express",
+            "cik": "0000004962",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 192505,
+            "end": 192887,
+            "text": "We could be required to change our business, management practices and partnerships, incur expenses from changes to our technology, operations, products and services and experience reputational harm as a result of negative public sentiment, ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 269949,
+            "end": 271460,
+            "text": "the passage of such legislation could result in foreign governments enacting retaliatory legislation or regulatory actions, which may have an adverse effect on our product sales, business and results of operations.  Our business and operati...",
+            "ungrounded": false,
+            "max_ref_iou": 0.4864
+          },
+          {
+            "company": "Applied Materials",
+            "cik": "0000006951",
+            "period": "25",
+            "category": "Regulatory Risk",
+            "start": 102500,
+            "end": 103432,
+            "text": "We are exposed to risks related to the global regulatory environment.  We are subject to the laws of the United States and multiple foreign jurisdictions and the rules and regulations of various governing bodies, including those related to ...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Applied Materials",
+            "cik": "0000006951",
+            "period": "25",
+            "category": "Regulatory Risk",
+            "start": 105515,
+            "end": 105731,
+            "text": "Compliance with such laws and regulations, as well as increased scrutiny from regulators, customers and other stakeholders on our sustainability practices, could result in additional costs and expose us to new risks.",
+            "ungrounded": false,
+            "max_ref_iou": 0.2538
+          }
+        ],
+        "bucket_2_samples": [
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 61683,
+            "end": 61948,
+            "text": "The Company could incur contractual penalties, experience a deterioration in customer relationships, or suffer harm to its reputation if the Company is unable to fulfill its obligations to customers, any of which could have a material adver...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Adobe Inc.",
+            "cik": "0000796343",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 139034,
+            "end": 139187,
+            "text": "Downgrades in our credit ratings could also restrict our ability to obtain additional financing in the future and affect the terms of any such financing.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 59874,
+            "end": 60037,
+            "text": "These laws and regulations require our suppliers to obtain permits for operations in making our products, including the discharge of air pollutants and wastewater.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 60162,
+            "end": 60917,
+            "text": "Certain environmental laws, including the United States Comprehensive, Environmental Response, Compensation and Liability Act of 1980, or the Superfund Act, impose strict and, under certain circumstances, joint and several liability on curr...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 61032,
+            "end": 61165,
+            "text": "We have been named as a responsible party at three Superfund Sites in Sunnyvale, California that are on the National Priorities List.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 61507,
+            "end": 61653,
+            "text": "In 1991, we received Final Site Clean-up Requirements Orders from the California Regional Water Quality Control Board relating to the three sites.",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 62065,
+            "end": 62335,
+            "text": "To address anticipated future remediation costs under the orders, we have computed and recorded an estimated environmental liability of approximately $5.9 million and have not recorded any potential insurance recoveries in determining the e...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 62442,
+            "end": 63250,
+            "text": "We believe that any amount in addition to what has already been accrued would not be material.  Additional environmental regulations on materials, chemicals, energy and waste apply directly or indirectly to the design, manufacturing, use an...",
+            "ungrounded": false,
+            "max_ref_iou": 0.0
+          }
+        ],
+        "bucket_3_new_fn_samples": [
+          {
+            "company": "Altria",
+            "cik": "0000764180",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 83797,
+            "end": 85069,
+            "text": "l legal and regulatory requirements intended to reduce or mitigate environmental issues. Furthermore, as our operating companies do business in new international markets and expand their product portfolios, we may become subject to new lega..."
+          },
+          {
+            "company": "American Tower",
+            "cik": "0001053507",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 110029,
+            "end": 110939,
+            "text": "tration has taken steps to reconsider many greenhouse gas initiatives (including reporting and disclosure requirements), there is an increased focus by many foreign (including the European Union), state (including California and New York) a..."
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 270725,
+            "end": 271460,
+            "text": "d, ultimately, our stock price. \nOur sustainability report is made available on our website and describes our current sustainability goals and the progress we have made on the sustainability issues that we believe our external and internal ..."
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "cik": "0001067983",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 147096,
+            "end": 147614,
+            "text": "t adverse effect on our financial results.\n\nK-26\n\nRisks unique to our regulated businesses \nOur tolerance for underwriting risk assumed in our various insurance businesses may result in significant underwriting losses. \nWhen properly paid f..."
+          },
+          {
+            "company": "Chevron Corporation",
+            "cik": "0000093410",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 95043,
+            "end": 95202,
+            "text": "obal prices of crude oil, natural gas, and natural gas liquids.\nExtended periods of low prices or demand for crude oil, natural gas, and natural gas liquids ha"
+          },
+          {
+            "company": "Citigroup",
+            "cik": "0000831001",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 180478,
+            "end": 180814,
+            "text": "posure to carbon-intensive activity and increased reputation risks from stakeholders with divergent points of view. Additionally, if Citi is unable to achieve some of its objectives or commitments relating to climate change, its businesses,..."
+          },
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 70531,
+            "end": 70694,
+            "text": "yer is unable to satisfy these obligations. Any actual or perceived failure by us to comply with existing or future laws, regulations and other requirements could"
+          },
+          {
+            "company": "ConocoPhillips",
+            "cik": "0001163165",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 74948,
+            "end": 75550,
+            "text": "e emission credits or reduce emissions of GHGs from our operations. As a result, we may incur substantial capital expenditures and compliance, operating, maintenance and remediation costs, any of which may have an adverse effect on our busi..."
+          }
+        ],
+        "bucket_3_persistent_fn_samples": [
+          {
+            "company": "3M",
+            "cik": "0000066740",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 61180,
+            "end": 61682,
+            "text": "strikes or other labor disruptions, or other legal or regulatory requirements, could have a material adverse effect on the Company and its ability to fulfill supply obligations to its customers. The Company could incur contractual penalties..."
+          },
+          {
+            "company": "Accenture",
+            "cik": "0001467373",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 123359,
+            "end": 123848,
+            "text": "d and continue to evolve and may change over time, which could result in significant revisions to our current ambitions, reported progress in achieving such ambitions, or ability to achieve such ambitions in the future.\nIf we are unable to ..."
+          },
+          {
+            "company": "Advanced Micro Devices",
+            "cik": "0000002488",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 166925,
+            "end": 167538,
+            "text": "ewable energy, and/or alter production processes and materials selections.\nIn addition to our Company, customers, governments and authorities continue to focus on eliminating risks of forced labor in supply chains which may increase the cos..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 32184,
+            "end": 32653,
+            "text": "erty; news publications; and sustainability and other social matters, we have seen an increase in new and evolving laws and regulations, as well as related enforcement actions and investigations, being proposed and implemented in recent yea..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 32986,
+            "end": 33508,
+            "text": "s less useful, limit our ability to pursue certain business practices or offer certain products and services (either in certain geographies or at all), cause us to change our business models and operations, affect our competitive position r..."
+          },
+          {
+            "company": "Alphabet Inc. (Class A)",
+            "cik": "0001652044",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 92483,
+            "end": 93204,
+            "text": "d robust programs and initiatives and adopted reporting frameworks and principles that may require considerable investments. For instance, AI's energy and water demands have made efforts to reduce our emissions more complex and challenging ..."
+          },
+          {
+            "company": "Amgen",
+            "cik": "0000318154",
+            "period": "26",
+            "category": "Regulatory Risk",
+            "start": 268228,
+            "end": 268824,
+            "text": "r research, development, and manufacture, or without adequate time to research and develop or otherwise identify alternative materials or suppliers, may cause significant disruptions to our ability to manufacture and supply products to the ..."
+          },
+          {
+            "company": "Apple Inc.",
+            "cik": "0000320193",
+            "period": "25",
+            "category": "Regulatory Risk",
+            "start": 71016,
+            "end": 72014,
+            "text": "nd e-commerce; financial services and technology; product liability; intellectual property ownership and infringement; digital platforms; machine learning and artificial intelligence; internet, telecommunications and mobile communications; ..."
+          }
+        ],
+        "bucket_4_split_samples": [
+          {
+            "company": "Altria",
+            "category": "Regulatory Risk",
+            "ref_text": "l legal and regulatory requirements intended to reduce or mitigate environmental issues. Furthermore, as our operating companies do business in new international markets and expand their product portfolios, we may become subject to new lega...",
+            "fragments": [
+              "Concern over climate change and other sustainability matters is likely to result in new or additional legal and regulatory requirements intended to reduce or mitigate environmental issues.",
+              "New or additional requirements may relate to, among other things, greenhouse gas emissions, alternative energy policy, single-use plastics, the disposal of nicotine products or nicotine product components and additional disclosure obligations with respect to climate change and environmental sustainability matters. These additional laws and regulations could materially adversely affect our business, results of operations, cash flows and financial condition by increasing our compliance and manufacturing costs and creating legal and reputational risk if we are unable to, or are perceived not to, satisfy such requirements."
+            ]
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "category": "Regulatory Risk",
+            "ref_text": "tters that have the potential to impact current and future operations. In addition to imposing continuing compliance obligations, these laws and regulations, such as the Federal Clean Air Act, provide regulators with the authority to levy s...",
+            "fragments": [
+              "BHE and its energy businesses are subject to federal, state, local and foreign laws and regulations regarding air quality, climate change, emissions performance standards, water quality, coal ash disposal and other environmental matters that have the potential to impact current and future operations.",
+              "The Federal Clean Air Act, as well as state laws and regulations impacting air emissions, provides a framework for protecting and improving air quality and controlling sources of air emissions. The implementation of these laws and regulations may impact the operation of BHE\u2019s generating facilities, including requiring reductions in emissions at those facilities to comply with the requirements.              the potential adoption of state or federal clean energy standards, which include low-carbon, non-carbon and renewable electricity generating resources, may also impact electricity generators and natural gas providers.            In December 2015, an international agreement was negotiated by 195 nations to create a universal framework for coordinated action on climate change in what is referred to as the Paris Agreement. The Paris Agreement reaffirms the goal of limiting global temperature increase well below 2 degrees Celsius, while urging efforts to limit the increase to 1.5 degrees Celsius and reaching a global peak of GHG emissions as soon as possible to achieve climate neutrality by mid-century; establishes commitments by all parties to make nationally determined contributions and pursue domestic measures aimed at achieving the commitments; commits all countries to submit emissions inventories and report regularly on their emissions and progress made in implementing and achieving their nationally determined commitments; and commits all countries to submit new commitments every five years, with the expectation that the commitments will be more aggressive in reducing GHG emissions. The Paris Agreement formally became effective on November 4, 2016; however, the U.S. completed its withdrawal from the Paris Agreement in November 2020. The U.S. accepted the terms of the Paris Agreement following the inauguration of President Biden on January 20, 2021, and completed its reentry on February 19, 2021. Following President Trump\u2019s inauguration on January 20, 2025, the U.S. announced its second departure from the Paris Agreement, which was finalized in January 2026.  In July 2025, the EPA proposed a rule that would repeal the EPA\u2019s 2009 Endangerment Finding, a determination that greenhouse gas emissions qualify as air pollution that endangers human health or the environment. The EPA finalized the Endangerment Finding Rescission on February 11, 2026. The EPA said that Section 202(a) of the Clean Air Act does not allow the agency to enact emissions regulations for vehicles in a way that addresses climate change, so there is no legal basis to issue the endangerment finding and any resulting regulations. The EPA further argues that the Clean Air Act was never intended to allow for regulation of greenhouse gases because climate change is a global phenomenon. The final rule is expected to be challenged in the U.S. Court of Appeals for the District of Columbia Circuit and ultimately appealed to the U.S. Supreme Court for final adjudication. The legal process could take several years. The EPA has indicated it intends to address greenhouse gas rules for individual industry sectors in separate and subsequent actions.  In April 2024, the EPA finalized new rules addressing GHG emissions for the power sector. The requirements are scheduled to take effect January 1, 2030. New natural gas-fueled combustion turbines are expected to utilize lower-emitting fuels and operate as highly efficient generation. Additionally, new baseload combustion turbines exceeding a 40% annual capacity factor must meet an emission limit equivalent to operating with carbon capture and sequestration beginning January 1, 2032. The EPA also identified carbon capture and sequestration as the technology basis for the emissions standards for coal units. Coal-fueled units that will operate after December 31, 2038, must meet emission limits equivalent to operating with carbon capture and sequestration beginning January 1, 2032. Other units are anticipated to co-fire with natural gas and retire prior to January 1, 2039, or convert to natural gas operations and meet emission limits corresponding to capacity factors. The EPA deferred action on standards for existing natural gas-fueled combustion turbines. In June 2025, the EPA proposed to rescind the 2024 rules, reflecting a change in federal policy."
+            ]
+          },
+          {
+            "company": "Berkshire Hathaway",
+            "category": "Regulatory Risk",
+            "ref_text": "ure and sequestration as the technology basis for the emissions standards for coal units. Coal-fueled units that will operate after December 31, 2038, must meet emission limits equivalent to operating with carbon capture and sequestration b...",
+            "fragments": [
+              "The Federal Clean Air Act, as well as state laws and regulations impacting air emissions, provides a framework for protecting and improving air quality and controlling sources of air emissions. The implementation of these laws and regulations may impact the operation of BHE\u2019s generating facilities, including requiring reductions in emissions at those facilities to comply with the requirements.              the potential adoption of state or federal clean energy standards, which include low-carbon, non-carbon and renewable electricity generating resources, may also impact electricity generators and natural gas providers.            In December 2015, an international agreement was negotiated by 195 nations to create a universal framework for coordinated action on climate change in what is referred to as the Paris Agreement. The Paris Agreement reaffirms the goal of limiting global temperature increase well below 2 degrees Celsius, while urging efforts to limit the increase to 1.5 degrees Celsius and reaching a global peak of GHG emissions as soon as possible to achieve climate neutrality by mid-century; establishes commitments by all parties to make nationally determined contributions and pursue domestic measures aimed at achieving the commitments; commits all countries to submit emissions inventories and report regularly on their emissions and progress made in implementing and achieving their nationally determined commitments; and commits all countries to submit new commitments every five years, with the expectation that the commitments will be more aggressive in reducing GHG emissions. The Paris Agreement formally became effective on November 4, 2016; however, the U.S. completed its withdrawal from the Paris Agreement in November 2020. The U.S. accepted the terms of the Paris Agreement following the inauguration of President Biden on January 20, 2021, and completed its reentry on February 19, 2021. Following President Trump\u2019s inauguration on January 20, 2025, the U.S. announced its second departure from the Paris Agreement, which was finalized in January 2026.  In July 2025, the EPA proposed a rule that would repeal the EPA\u2019s 2009 Endangerment Finding, a determination that greenhouse gas emissions qualify as air pollution that endangers human health or the environment. The EPA finalized the Endangerment Finding Rescission on February 11, 2026. The EPA said that Section 202(a) of the Clean Air Act does not allow the agency to enact emissions regulations for vehicles in a way that addresses climate change, so there is no legal basis to issue the endangerment finding and any resulting regulations. The EPA further argues that the Clean Air Act was never intended to allow for regulation of greenhouse gases because climate change is a global phenomenon. The final rule is expected to be challenged in the U.S. Court of Appeals for the District of Columbia Circuit and ultimately appealed to the U.S. Supreme Court for final adjudication. The legal process could take several years. The EPA has indicated it intends to address greenhouse gas rules for individual industry sectors in separate and subsequent actions.  In April 2024, the EPA finalized new rules addressing GHG emissions for the power sector. The requirements are scheduled to take effect January 1, 2030. New natural gas-fueled combustion turbines are expected to utilize lower-emitting fuels and operate as highly efficient generation. Additionally, new baseload combustion turbines exceeding a 40% annual capacity factor must meet an emission limit equivalent to operating with carbon capture and sequestration beginning January 1, 2032. The EPA also identified carbon capture and sequestration as the technology basis for the emissions standards for coal units. Coal-fueled units that will operate after December 31, 2038, must meet emission limits equivalent to operating with carbon capture and sequestration beginning January 1, 2032. Other units are anticipated to co-fire with natural gas and retire prior to January 1, 2039, or convert to natural gas operations and meet emission limits corresponding to capacity factors. The EPA deferred action on standards for existing natural gas-fueled combustion turbines. In June 2025, the EPA proposed to rescind the 2024 rules, reflecting a change in federal policy.",
+              "In November 2021, the EPA proposed rules that would reduce methane emissions from both new and existing sources in the oil and natural gas industry. The proposals would expand and strengthen emission reduction requirements for new, modified and reconstructed oil and natural gas sources and would require states to reduce methane emissions from existing sources nationwide. The EPA issued a supplemental proposal in November 2022 to further strengthen emission requirements. The rule was finalized in December 2023. Affected sources may have up to five years from the rule\u2019s effective date to comply with requirements identified in state implementation plans. The rule has been challenged in the D.C. Circuit Court of Appeals. In July 2025, the EPA extended several compliance deadlines in the methane rule while it reconsiders the substantive requirements of the rule."
+            ]
+          },
+          {
+            "company": "Chevron Corporation",
+            "category": "Regulatory Risk",
+            "ref_text": "nable aviation fuel. Requirements for these and other similar policies and programs are complex, ever changing, program specific and encompass: (1) the blending of renewable fuels into transportation fuels; (2) the purchasing, selling, util...",
+            "fragments": [
+              "International initiatives and national, regional and state legislation and regulations that aim to directly or indirectly reduce GHG emissions are in various stages of design, adoption and implementation.",
+              "Requirements for these and other similar policies and programs are complex, ever changing, program specific and encompass: (1) the blending of renewable fuels into transportation fuels; (2) the purchasing, selling, utilizing and retiring of allowances and carbon credits; and (3) other emissions reduction measures including efficiency improvements and capturing GHG emissions"
+            ]
+          },
+          {
+            "company": "Chevron Corporation",
+            "category": "Regulatory Risk",
+            "ref_text": "ment, violations of consumer and environmental protection statutes, violations of unfair competition statutes, violations of a federal antitrust statute, and violations of federal and state RICO statutes, based upon, among other things, the...",
+            "fragments": [
+              "Governmental and other plaintiffs in various jurisdictions across the United States have brought lawsuits against fossil fuel producing companies, including Chevron entities, purporting to seek legal and equitable relief to address alleged impacts of climate change.",
+              "The lawsuits have asserted various causes of action, including public nuisance, private nuisance, failure to warn, fraud, conspiracy to commit fraud, design defect, product defect, trespass, negligence, impairment of public trust, equitable relief for pollution, impairment and destruction of natural resources, unjust enrichment, violations of consumer and environmental protection statutes, violations of unfair competition statutes, violations of a federal antitrust statute, and violations of federal and state RICO statutes, based upon, among other things, the company\u2019s production of oil and gas products and alleged misrepresentations or omissions relating to climate change risks associated with those products. Further such lawsuits are likely to be brought by other parties. While defendants have sought to remove cases filed in state court to federal court, most of those cases have been remanded to state court and the U.S. Supreme Court has denied petitions for certiorari on the question of whether federal courts have jurisdiction over those cases. The U.S. Supreme Court has also denied certiorari to review a decision from the Hawaii Supreme Court allowing claims brought by the City and County of Honolulu to proceed past the pleadings. On February 23, 2026, the U.S. Supreme Court granted certiorari in Suncor Energy (U.S.A.) Inc., et. al. v. County Commissioners of Boulder County, et. al. (No. 25\u2011170), a case in which no Chevron entity is a party, to address the questions of whether federal law precludes state\u2011law claims seeking relief for injuries allegedly caused by the effects of interstate and international greenhouse gas emissions on the global climate and whether the U.S. Supreme Court has statutory and Article III jurisdiction to hear that case."
+            ]
+          },
+          {
+            "company": "ConocoPhillips",
+            "category": "Regulatory Risk",
+            "ref_text": "natural gas otherwise trapped in lower permeability rock formations. A range of local, state, federal, or national laws and regulations currently govern hydraulic fracturing operations, with hydraulic fracturing currently prohibited in some...",
+            "fragments": [
+              "The ultimate financial impact arising from environmental laws and regulations is neither clearly known nor easily determinable as new standards, such as air emission standards and water quality standards, continue to evolve.",
+              "Notable areas of potential impacts include air emission compliance and remediation obligations in the U.S. and Canada."
+            ]
+          },
+          {
+            "company": "ConocoPhillips",
+            "category": "Regulatory Risk",
+            "ref_text": "Examples of legislation and precursors for possible regulation that do or could affect our operations include:\n\nEmissions trading schemes.\n\u2022EU ETS is the program through which many of the EU member states aim to reduce emissions. Our cost o...",
+            "fragments": [
+              "Continuing political and social attention to the issue of global climate change has resulted in a broad range of proposed or promulgated state, national and international laws focusing on GHG emissions reduction.",
+              "Laws in this field continue to evolve and while it is not possible to accurately estimate either a timetable for implementation or our future compliance costs relating to implementation, such laws, if enacted, could have a material impact on our operational results and financial condition. Examples of legislation and precursors for possible regulation that do or could affect our operations include:    Emissions trading schemes.  \u2022EU ETS is the program through which many of the EU member states aim to reduce emissions. Our cost of compliance with the EU ETS in 2025 was approximately $21 million (net share before-tax)."
+            ]
+          },
+          {
+            "company": "Duke Energy",
+            "category": "Regulatory Risk",
+            "ref_text": "Matters.\"\n43 | MD&A | DUKE ENERGY | Supply Chain\nThe Company continues to monitor the ongoing stability of markets for key materials and supplies, including potential restrictions on the trade of certain rare earth materials and technologie...",
+            "fragments": [
+              "Compliance with EPA Rule 111 as issued would have a material impact on the timing, nature and magnitude of future generation investments in our service territories.",
+              "Duke Energy is participating in legal challenges to the final rules. In June 2025, the EPA published a proposed rule to repeal EPA Rule 111 as well as an alternative proposal to repeal a narrower set of requirements."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "proposal": {
+    "capacity_boundary_reached": false,
+    "capacity_boundary_reason": "",
+    "bucket_1_persistent_fp_fixes": [
+      "Added explicit exclusion for standalone income-tax credit accounting notes and general environmental compliance spending in Green Financing to eliminate persistent IRA ITC/PTC tax-credit accounting false positives (e.g., Southern Company, Tesla).",
+      "Removed placeholder terminology and instructed the model to leave any empty category with zero entries to eliminate persistent literal None extractions in Green Financing (ConocoPhillips, GE Vernova).",
+      "Added explicit cross-category guardrails keeping climate mandates out of Decarbonization (Chevron GHG cap policies) and keeping generic corporate responsibility or ESG reputational/goal-failure risks out of Decarbonization and Governance (AMD, CVS Health, GE Vernova, Amgen).",
+      "Tightened Physical Risk and Regulatory Risk exclusions against non-climate contamination, asbestos, lead, mold, generic environmental health and safety laws, and rating agency boilerplate (American Tower, AMD, Applied Materials, Altria).",
+      "Tightened Governance exclusions against generic board independence and generic audit or ERM oversight lacking an explicit climate link (FedEx, McDonald's)."
+    ],
+    "bucket_2_newly_induced_fp_fixes": [
+      "Eliminated literal None insertions newly induced across Decarbonization, Physical Risk, Green Financing, and Governance by removing the negative-priming word placeholders from the prompt.",
+      "Removed the overly broad Financial Statement Notes (Debt, Income Taxes, Leases, VIEs, Commitments) broadcast from the Objective, which induced routine debt and credit-rating downgrade false positives across Green Financing, Transition Risk, Governance, and Regulatory Risk (Altria, Adobe).",
+      "Removed the Physical Risk clause inviting extraction from broader operational or supply-chain risk paragraphs, which triggered 206 newly induced FPs on generic supply-chain, equipment quality, network, and inventory risks (Alphabet, Amazon, 3M).",
+      "Removed the Transition Risk AI compute/data center trigger and the literal telecom token list (5G, fiber, spectrum) that caused pink-elephant attention backfire in Qwen 2.5 7B (AT&T 5G/spectrum, Alphabet AI chips/servers, 3M tariffs and product acceptance, Amazon competition).",
+      "Compressed overall prompt length by over 25 percent and positioned a strict precision-first climate gate before category routing to prevent attention saturation that let explicit Superfund/CERCLA, wastewater permit, and remediation passages flood Regulatory Risk (AMD, raising Regulatory Risk SER to 1.7048).",
+      "Sharpened inter-category routing boundaries to stop GHG regulatory passages from leaking into Decarbonization, Transition Risk, and Physical Risk (American Tower, AMD) and stop ESG pressure and goal-failure risks from leaking into Decarbonization and Governance (Bank of America, Chevron, Amgen)."
+    ],
+    "bucket_3_fn_recall_fixes": [
+      "Expanded Transition Risk cues to explicitly capture sector divestment, restricted access to capital, ESG rating and stakeholder assessment scrutiny, and aspirational qualifiers linking climate goal failure to third-party data, emerging technology, or evolving methodologies (addressing 34 new FN regressions including Chevron, Altria, Costco, CVS Health, American Express, and Apple).",
+      "Recaptured Regulatory Risk disclosures that were misrouted into Decarbonization, Transition Risk, and Physical Risk by directing all climate laws, mandates, and policy reconsiderations exclusively to Regulatory Risk (American Tower, ConocoPhillips, AMD).",
+      "Preserved Iter 1 Governance recall cues (board/committee climate oversight, executive pay incentives, climate risk management frameworks, scenario analysis, due diligence/training, TCFD/SASB/GRI/ISSB alignment, third-party assurance) that more than doubled Governance IoU Recall (2.68% to 6.04%, Byte Recall 12.27%) while stripping noise.",
+      "Refocused Green Financing recall cues on genuine sustainable-finance disclosures (green/sustainability/transition bonds, sustainability-linked credit facilities, sustainable-finance client offerings and transition co-investments such as Goldman Sachs, climate funds, and dedicated clean-energy project financing) rather than routine tax-credit notes."
+    ],
+    "bucket_4_boundary_split_notes": [
+      "Dual-granularity metrics reveal a persistent +13.9pp gap between Bidirectional Micro Byte F1 (0.3469) / Span F1 (0.3246) and strict 1-to-1 Hungarian Micro IoU F1 (0.2075), alongside very high Positional Agreement (0.9754), confirming that boundary fragmentation explains a substantial share of strict IoU penalties.",
+      "Regulatory Risk exhibits the largest fragmentation gap (Byte F1 0.4195 vs IoU F1 0.2343, +18.5pp, 20 split warnings across Berkshire Hathaway, Chevron, ConocoPhillips, Altria, and Duke Energy), followed by Decarbonization (Byte F1 0.3493 vs IoU F1 0.2235, 9 split warnings) and Physical Risk (Byte F1 0.3837 vs IoU F1 0.2586, 8 split warnings).",
+      "Governance shows a +9.9pp gap (Byte F1 0.1822 vs IoU F1 0.0837) with multiple near-miss IoU matches in the 0.39 to 0.50 range (Chevron 0.4982 and 0.4399, Goldman Sachs 0.4432, Citigroup 0.3900), indicating genuine semantic retrieval that fails strict 0.50 IoU due to sentence slicing.",
+      "Retained a concise cohesion directive to keep risk headings and consecutive sentences or bullets on the same climate topic together while prioritizing true FP suppression (lowering SER from 1.4427) and fixing cross-category misrouting rather than over-tuning span boundaries."
+    ],
+    "rationale_summary": "Round 3 Iteration 2 diagnoses and corrects the precision regression from Iteration 1 (Micro IoU F0.5 0.2459 to 0.2206; SER 1.2292 to 1.4427) while preserving and extending its semantic retrieval gains (Micro Span F1 0.3128 to 0.3246; Micro Byte F1 0.3305 to 0.3469). Four-bucket error analysis showed that Iteration 1 did not hit a 7B model capacity ceiling; instead, a long dense prompt, broad Financial Statement Note and supply-chain triggers, placeholder wording, and cross-category ambiguity induced 849 newly induced FPs (including literal None outputs, Superfund/CERCLA remediation, routine credit-rating downgrades, generic operational/telecom capex, and standalone IRA tax-credit accounting notes). Iteration 2 compresses the prompt by over 25 percent, institutes a precision-first climate gate with zero-entry empty-category guidance, removes negative-priming and pink-elephant trigger phrases, sharpens routing boundaries among Decarbonization, Transition Risk, Regulatory Risk, Green Financing, and Governance, and restores Transition Risk recall cues for capital-access, divestment, ESG-rating, and goal-dependency risks.",
+    "revised_analyst_domain_prompt": "You are an experienced, discriminating and rigorous financial research analyst with a particular background in climate risk examining SEC Form 10-K corporate filings. OBJECTIVE: Extract distinct, explicitly climate-related corporate claims, risks, financing commitments, governance structures, and aspirational greenwashing qualifiers across the filing. STRICT CLIMATE GATE: Every extracted passage must explicitly reference climate change, greenhouse gas or carbon emissions, decarbonization or net-zero goals, renewable or low-carbon energy, climate-driven extreme weather, climate laws or litigation, climate governance, or dedicated green financing. When a category has no qualifying passage in the text, leave that category empty with zero entries. COHESION AND SINGLE ROUTING: Assign each qualifying passage once to its single most specific category. Keep consecutive sentences, bullets, and a risk heading with its immediate explanatory paragraph on the same climate topic together as one passage, stopping cleanly before unrelated topics. CATEGORY ROUTING: (1) Decarbonization: Company operational actions, R&D, investments, or targets to cut GHG emissions, including net-zero roadmaps, methane or flaring abatement, renewable power generation or procurement (wind, solar, hydro, geothermal, PPAs), EV or clean-energy fleets, alternative fuels, energy efficiency, and carbon capture. Route climate mandates to Regulatory Risk and goal-failure or reputational risks to Transition Risk. (2) Transition Risk: Market, financial, competitive, capital-access, or reputational risks from the low-carbon transition, including shifting customer or investor demand, ESG rating or activist scrutiny, sector divestment or restricted capital access, stranded-asset or carbon-credit cost risks, clean-energy cost pressures, and risks or qualifiers that climate goals may fail due to third-party data, emerging technology, or evolving methodologies. (3) Physical Risk: Operational, asset, insurance, utility, or supply-chain disruptions explicitly attributed to climate change, extreme weather (hurricanes, wildfires, floods, storms, heat waves, freezing), drought, water scarcity, or sea-level rise. (4) Regulatory Risk: Strictly climate-anchored laws, regulations, mandates, carbon pricing or ETS, emissions standards, climate disclosure rules (SEC, California, CSRD, ISSB), climate policy shifts (EPA GHG rules, Paris Agreement), or climate-change litigation. (5) Green Financing: Strictly dedicated climate or sustainable financial instruments and commitments, including green, sustainability, or transition bonds, sustainability-linked loans or credit facilities, sustainable-finance client offerings or energy-transition co-investments, climate investment funds, and dedicated clean-energy project financing or grants. (6) Governance: Climate-specific board or committee oversight, executive climate accountability or pay incentives, climate risk management frameworks, scenario analysis, climate due diligence or training, climate reporting framework alignment (TCFD, SASB, GRI, ISSB), and third-party climate assurance. EXCLUSION RULES: (A) Exclude non-climate laws, permits, and liabilities such as Superfund or CERCLA, hazardous materials or waste, site remediation, wastewater or non-GHG permits, PFAS, asbestos, mold, tariffs, export controls, sanctions, antitrust, data privacy, conflict minerals, forced labor, and FDA or tobacco rules, unless explicitly linked to greenhouse gas emissions or climate change in the text. (B) Exclude non-climate business, financial, and operational boilerplate such as generic competition, product acceptance, routine corporate debt or credit-rating downgrades, routine capital spending (telecom, network, or general infrastructure capex), general environmental compliance spending, standalone income-tax credit accounting notes, generic supply-chain or equipment disruptions, routine IT or AI operations, cybersecurity, geopolitical conflict, earthquakes, generic board independence or audit or ERM oversight, and bare website URLs, unless explicitly linked to greenhouse gas emissions, climate-driven weather, climate change, or dedicated green financing in the text."
+  }
+}

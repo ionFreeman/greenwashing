@@ -497,6 +497,458 @@
         "pos_agreement": 0.9598
       }
     ],
+    "tp_spans": [
+      {
+        "company": "Berkshire Hathaway",
+        "cik": "0001067983",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 62322,
+        "end": 62787,
+        "text": "BHE has ceased coal operations at 22 generation units. As a result, as of December 31, 2025, BHE has reduced its annual GHG emissions by 30% as compared to 2005 levels. To the extent it is beneficial for customers and consistent with regulatory provisions, BHE plans to continue investing in renewable and other low-carbon generation and storage in the future and to cease coal operations at additional coal generation units in a reliable and cost-effective manner.",
+        "iou": 0.7323
+      },
+      {
+        "company": "Coca-Cola Company  (The)",
+        "cik": "0000021344",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 156895,
+        "end": 157336,
+        "text": "In addition, we and our bottling partners have taken, and continue to take, actions to reduce the Coca-Cola system\u2019s carbon footprint, for example, by increasing our use of recycled packaging materials, expanding our renewable energy usage, and participating in environmental and sustainability programs and initiatives organized or sponsored by nongovernmental organizations and other groups to reduce greenhouse gas emissions industrywide.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 192247,
+        "end": 192553,
+        "text": "First, meeting global energy demand requires a focus on delivering production that will best compete in any energy demand scenario. This production will be delivered from resources with a competitive cost of supply and low operational GHG intensity, as well as portfolio diversity by market and asset type.",
+        "iou": 0.5851
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 192913,
+        "end": 192991,
+        "text": "we are progressing toward our Scope 1 and Scope 2 emissions intensity targets.",
+        "iou": 0.5166
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 195419,
+        "end": 195694,
+        "text": "Completed our 2025 scope 1 and 2 emissions reduction projects within the allotted capital and cost budget. These projects will support our GHG emissions intensity reduction target of 50-60 percent by 2030 from a 2016 baseline for both gross operated and net equity emissions.",
+        "iou": 1.0
+      },
+      {
+        "company": "Deere & Company",
+        "cik": "0000315189",
+        "period": "25",
+        "category": "Decarbonization",
+        "start": 117818,
+        "end": 118191,
+        "text": "Climate change considerations have led to new international, national, regional, and local legislative and regulatory responses. Various stakeholders, including legislators and regulators, shareholders, and non-governmental organizations, as well as companies in many business sectors, including us, are continuing to look for ways to reduce greenhouse gas (GHG) emissions.",
+        "iou": 0.6542
+      },
+      {
+        "company": "Dell Technologies",
+        "cik": "0001571996",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 40727,
+        "end": 41167,
+        "text": "We are committed to understanding the impact our business has on the environment. We are taking action to mitigate climate-related risks, and we offer innovative products and solutions to customers to help them reduce their emissions, reach their reduction targets and operate more efficiently. We are actively addressing climate-related risks by managing greenhouse gas emissions across our operations, supply chain, and product lifecycle.",
+        "iou": 1.0
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 114011,
+        "end": 115017,
+        "text": "The Company may be constrained by the ability to procure resources or labor needed to build new generation at a reasonable price as well as to construct projects on time.              new technologies that are not yet commercially available or are unproven at utility scale will likely be needed, including carbon capture and sequestration and supporting infrastructure as well as new resources capable of following electric load over long durations such as advanced nuclear, hydrogen and long-duration storage. If these technologies are not developed or are not available at reasonable prices, or if we invest in early stage technologies that are then supplanted by technological breakthroughs, Duke Energy\u2019s ability to achieve net-zero carbon emissions from electricity generation by 2050 at a cost-effective price could be at risk.  Meeting the evolving and growing energy needs of our customers will require continued operation of our existing carbon-free technologies including nuclear and renewables.",
+        "iou": 0.659
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 115382,
+        "end": 115580,
+        "text": "We are continuing our work to renew the operating licenses of the 11 reactors we operate at six nuclear stations for an additional 20 years, extending their operating lives to and beyond midcentury.",
+        "iou": 0.517
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 230224,
+        "end": 230501,
+        "text": "We will advocate and be actively involved in the research and development of new technologies to advance the deployment of new carbon-free dispatchable resources. This includes advanced nuclear technologies, longer-duration energy storage, carbon capture and zero-carbon fuels.",
+        "iou": 0.7066
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 348599,
+        "end": 348686,
+        "text": "Duke Energy is targeting net-zero carbon emissions from electricity generation by 2050.",
+        "iou": 1.0
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 358413,
+        "end": 358790,
+        "text": "The Duke Energy Registrants have taken actions that have resulted in methane emission reductions, including the replacement of cast iron and bare steel pipelines and associated services with plastic or coated steel, advanced methane leak detection efforts, reducing time to repair nonhazardous leaks and operational releases of methane, and investment in renewable natural gas.",
+        "iou": 0.5661
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 31783,
+        "end": 32317,
+        "text": "The Company seeks opportunities to play a leading role in the energy transition, including the Company\u2019s announced ambition ultimately to achieve net zero with respect to Scope 1 and 2 emissions from our operated assets with continued technology development and government policy support, which carries risks that the transition, including underlying technologies, government policies, and markets as discussed in more detail below, will not be available or develop at the pace or in the manner expected by current net-zero scenarios.",
+        "iou": 0.7479
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 133131,
+        "end": 133633,
+        "text": "ambitions to reach Scope 1 and Scope 2 net zero from operated assets by 2050, to reach Scope 1 and 2 net zero in integrated Upstream Permian Basin unconventional operated assets by 2035, to eliminate routine flaring in-line with World Bank Zero Routine Flaring, to reach near-zero methane emissions from operated assets and other methane initiatives, and to meet ExxonMobil\u2019s emission reduction plans and goals, divestment and start-up plans, and associated project plans as well as technology advances",
+        "iou": 0.592
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 139875,
+        "end": 140450,
+        "text": "Actions needed to advance ExxonMobil\u2019s 2030 greenhouse gas emission-reductions plans are incorporated into its medium-term business plans, which are updated annually. The reference case for planning beyond 2030 is based on ExxonMobil\u2019s Global Outlook (Outlook) research and publication. The Outlook is reflective of the existing global policy environment and an assumption of increasing policy stringency and technology improvement to 2050. Current trends for policy stringency and development of lower-emission solutions are not yet on a pathway to achieve net-zero by 2050.",
+        "iou": 0.7687
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 143331,
+        "end": 143608,
+        "text": "ExxonMobil, with its resource base, financial strength, disciplined investment approach, and technology portfolio, is well-positioned to participate in substantial investments to develop new supplies of reliable and affordable lower-emission energy and other critical products.",
+        "iou": 1.0
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 156709,
+        "end": 157015,
+        "text": "Decarbonization of industrial activities will require a suite of lower-carbon technologies supported by stable policies. Lower-emission fuels, hydrogen-based fuels, and carbon capture and storage are three key lower-carbon solutions needed to support a lower-emission future, in addition to wind and solar.",
+        "iou": 1.0
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 162524,
+        "end": 162747,
+        "text": "In 2022, we announced our ambition to achieve net-zero Scope 1 and 2 greenhouse gas emissions in our operated assets by 2050, with advancements in technology and clear, consistent, stable, and effective government policies.",
+        "iou": 0.552
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 163369,
+        "end": 164321,
+        "text": "Our plans include reaching net-zero Scope 1 and 2 emissions in our integrated Permian Basin operated assets by 2035, including Pioneer assets acquired in 2024. By 2030, we plan to reduce emissions in our combined Permian operations by more than the equivalent of achieving net-zero Scope 1 and 2 emissions in our operated heritage ExxonMobil assets.   Compared to 2016 levels, our 2030 plans are expected to drive the following reductions:\r\n\u202220-30 percent reduction in corporate-wide greenhouse gas intensity;\r\n\u202270-80 percent reduction in corporate-wide methane intensity;\r\n\u202240-50 percent reduction in upstream greenhouse gas intensity; and\r\n\u202260-70 percent reduction in corporate-wide flaring intensity.  As of year-end 2025, we are exceeding our 2030 plans across the portfolio, having already achieved our plans for reducing Corporate greenhouse gas and flaring intensity. We expect to reach the plan for methane intensity reductions later this year.",
+        "iou": 0.8947
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 164832,
+        "end": 165217,
+        "text": "ExxonMobil\u2019s Low Carbon Solutions business is working with the Product Solutions and Upstream businesses to grow a pipeline of emission-reduction opportunities in carbon capture and storage, hydrogen and ammonia, lower-emission fuels, ProxximaTM resin systems, carbon materials, and low-carbon data centers, as well as lithium to supply the global battery and electric vehicle markets.",
+        "iou": 1.0
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 241949,
+        "end": 242222,
+        "text": "Notably, when assessing future cash flows, the Corporation includes the estimated costs in support of reaching its greenhouse gas emission-reduction plans, including its goal of net-zero Scope 1 and 2 greenhouse gas emissions from its Permian Basin operated assets by 2035.",
+        "iou": 1.0
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 296454,
+        "end": 296734,
+        "text": "Notably, when assessing future cash flows, the Corporation includes the estimated costs in support of reaching its greenhouse gas emission-reduction plans, including its goal of net-zero Scope 1 and 2 greenhouse gas emissions from its operated assets in the Permian Basin by 2035.",
+        "iou": 1.0
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 95441,
+        "end": 95692,
+        "text": "FedEx continues its phased approach to fleet electrification. During this time, 50% of all purchase orders issued for our owned PUD fleet were for electric vehicles (\u201cEVs\u201d). FedEx now operates nearly 9,500 on- and off-road EVs across our global fleet.",
+        "iou": 0.753
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 174516,
+        "end": 174890,
+        "text": "In 2021, we set an ambitious goal to achieve carbon neutrality for our global operations by calendar 2040 and have also set interim targets across our main decarbonization levers, such as electric pickup-and-delivery vehicle purchases, aviation fleet emissions intensity and fleet retirement, and sustainable energy and fuel procurement, to help us progress toward the goal.",
+        "iou": 0.5763
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 19547,
+        "end": 19883,
+        "text": "Invent, deploy, and service technology to help decarbonize and electrify the world. We seek to advance both \r\nthe near-term impact by improving the trajectory on carbon intensity and the long-term impact by deploying products that are \r\nincreasingly capable of lower carbon emissions once supporting infrastructure is deployed at scale.",
+        "iou": 0.9628
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 19929,
+        "end": 20105,
+        "text": "We are working to reduce both our direct and indirect greenhouse gas emissions \r\nand have set a goal to achieve carbon neutrality for our Scope 1 and Scope 2 emissions by 2030.",
+        "iou": 1.0
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 20248,
+        "end": 20384,
+        "text": "We are working to \r\ntrack 90% of our top products as part of our circularity framework by 2030, including principles such as eco-design.",
+        "iou": 1.0
+      },
+      {
+        "company": "Intel",
+        "cik": "0000050863",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 94019,
+        "end": 94290,
+        "text": "We invest in environmental projects and set company-wide ambitions to cut greenhouse gas emissions, energy and water use and waste to landfills. Our products are designed with energy efficiency in mind, to help customers lower their own emissions, energy usage and costs.",
+        "iou": 1.0
+      },
+      {
+        "company": "Intel",
+        "cik": "0000050863",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 97048,
+        "end": 97634,
+        "text": "In 2025, we reinforced accountability by tying a portion of executive and employee performance bonuses to achieving our target of 95% global renewable electricity use as of December 31, 2025. We continue to pursue emissions abatement and invest in renewable electricity, process and equipment optimization and energy conservation. Beyond our operations, we focus on addressing climate impacts upstream and downstream in the value chain by improving the energy efficiency of our products and leveraging Intel technologies to help other sectors reduce their climate and energy footprints.",
+        "iou": 0.6724
+      },
+      {
+        "company": "Linde plc",
+        "cik": "0001707925",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 89662,
+        "end": 89933,
+        "text": "Linde continuously seeks opportunities to optimize energy use and reduce GHG emissions through research and development in customer applications and operational energy efficiency, sourcing low-carbon energy, and purchasing hydrogen as a chemical byproduct where feasible.",
+        "iou": 1.0
+      },
+      {
+        "company": "Lowe's",
+        "cik": "0000060667",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 36139,
+        "end": 36427,
+        "text": "We are committed to mitigating climate change by reducing the environmental impact of our operations and supply chain through targeted investments in energy efficiency, renewable energy, environmentally friendly transportation practices, and innovative water and waste management systems.",
+        "iou": 1.0
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 125436,
+        "end": 126259,
+        "text": "The Company has adopted a set of climate goals to help position it to succeed in an increasingly resource-constrained world. These goals address the rising expectations of the Company\u2019s customers, investors, external stakeholders, and employees regarding the environmental impact of its operations and supply chain. The Company\u2019s climate goals include reducing Scope 1 and 2 operational GHG emissions 46% by 2030 (from a 2019 baseline), continuing to source 100% of its purchased electricity from renewable sources, and reducing Scope 3 GHG emissions 30% by 2030 (from a 2019 baseline). In 2024, the Company committed to a net-zero target for its GHG emissions across its global operations (Scopes 1, 2, and 3) by 2045, aligned with the guidelines of the Science Based Targets initiative (SBTi), a third-party organization.",
+        "iou": 0.616
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 126391,
+        "end": 126833,
+        "text": "The Company is working to reduce its Scope 3 emissions through a robust supplier engagement approach to reinforce the Company\u2019s expectations, drive partnerships, and raise awareness of the Company\u2019s climate change objectives to accelerate GHG reduction activities. The Company launched the Sustainability Partner Exchange, an education and partnership series to facilitate dialogue and knowledge-sharing between the Company and its suppliers.",
+        "iou": 0.5973
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 127031,
+        "end": 127222,
+        "text": "The Company continues to improve upon the accuracy of its Scope 3 GHG data through close collaboration with suppliers to enhance Scope 3 data calculation, collection, and reporting processes.",
+        "iou": 1.0
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 127402,
+        "end": 127622,
+        "text": "The Low Carbon Transition Playbook provides a common platform and gap assessment to evaluate energy management program maturity, set short- and long-term plans to reduce carbon intensity, and build a pathway to net zero.",
+        "iou": 1.0
+      },
+      {
+        "company": "Microsoft",
+        "cik": "0000789019",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 112580,
+        "end": 112805,
+        "text": "in 2020 we announced goals to become carbon negative, water positive, and zero waste by 2030. AI development and deployment has and will likely continue to raise energy use and emissions, making it harder to meet these goals.",
+        "iou": 0.9454
+      },
+      {
+        "company": "Mondelez  International",
+        "cik": "0001103982",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 108628,
+        "end": 109073,
+        "text": "In 2021, we announced our goal of net zero greenhouse gas emissions by 2050. Achieving this goal will require significant transformation of our business, capital investment and the development of technology that might not currently exist. We might incur significant additional expenses or be required to recognize impairment charges in connection with our efforts, and we might be unable to achieve, or be perceived to fail to achieve, our goal.",
+        "iou": 1.0
+      },
+      {
+        "company": "Morgan Stanley",
+        "cik": "0000895421",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 135150,
+        "end": 135716,
+        "text": "Our ability to achieve our climate-related objectives and the way we go about this are subject to risks and uncertainties, many of which are outside our control, such as the pace and success of client transition, energy demand and usage, the implementation of public policy and technological advances, and could also result in reputational harm as a result of public sentiment, legislative and regulatory scrutiny (including from U.S. federal and state governments and foreign policymakers and regulators), litigation and reduced investor and stakeholder confidence.",
+        "iou": 1.0
+      },
+      {
+        "company": "Palo Alto Networks",
+        "cik": "0001327567",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 81609,
+        "end": 82448,
+        "text": "Palo Alto Networks remains committed to reducing the adverse environmental impacts of our operations and value chain and supporting customers' sustainability objectives. Our decarbonization pathway includes implementing operational efficiencies, procuring renewable electricity to run our managed sites, targeting greenhouse gas emissions reductions across our value chain, and making progress on our science-based targets. In fiscal 2026, we continued to strengthen the data, systems, and processes that support our environmental strategy, including expanding carbon emissions lifecycle assessments of select firewall products to better understand product-related emissions. We also enhanced our renewable electricity strategy by procuring high-quality Energy Attribute Certificates in key operating regions, where available and feasible.",
+        "iou": 0.7248
+      },
+      {
+        "company": "Pfizer",
+        "cik": "0000078003",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 127790,
+        "end": 128346,
+        "text": "In 2022, we announced a goal to further reduce greenhouse gas (GHG) emissions and achieve the Science Based Target Initiative\u2019s voluntary Net-Zero Standard by 2040. As part of this goal, Pfizer aims to decrease its GHG emissions by 95% and its value chain emissions by 90% from 2019 levels by 2040. To support our goal, we are developing and implementing our emission reduction plans, including strategies to achieve reductions throughout our value chain and setting expectations for our suppliers to establish science-aligned GHG emission reduction goals.",
+        "iou": 0.525
+      },
+      {
+        "company": "Procter & Gamble",
+        "cik": "0000080424",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 21686,
+        "end": 22326,
+        "text": "In 2021, the Company announced a 2040 net zero ambition. Our Climate Transition Action Plan outlines the Company\u2019s ongoing efforts toward reducing greenhouse gas emissions across scopes 1 and 2 and elements of scope 3. The Company has also declared ambitions towards purchasing renewable electricity for our operations, reducing intensity of virgin petroleum-based plastic in packaging, designing more consumer packaging to be recyclable or reusable, responsible sourcing of key forest-based commodities, improving efficiency of water usage in our operations and driving a global portfolio of water restoration projects in key water basins.",
+        "iou": 0.7306
+      },
+      {
+        "company": "Sandisk",
+        "cik": "0002023554",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 47103,
+        "end": 47291,
+        "text": "We seek to minimize our impact on the environment and strengthen operational resiliency through emissions reduction targets, climate risk assessments and mitigation, and other initiatives.",
+        "iou": 1.0
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 392306,
+        "end": 392601,
+        "text": "In addition, Southern Company Gas has replaced over 6,000 miles of pipe material that was more prone to fugitive emissions (unprotected steel and cast-iron pipe), resulting in mitigation of more than 3.3 million metric tons of CO2 equivalents from its natural gas distribution system since 1998.",
+        "iou": 1.0
+      },
+      {
+        "company": "T-Mobile US",
+        "cik": "0001283699",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 34953,
+        "end": 35475,
+        "text": "Pursuing a science-based net-zero emissions target for 2040, covering Scope 1, 2 and 3 emissions    Investing in renewable energy, meeting our RE100 pledge since 2021, through initiatives such as Virtual Power Purchasing Agreements and clean energy projects expected to produce over 3.4 million megawatt hours annually    Enhancing energy efficiency in our network and facilities, including retail stores, data centers, and cell sites        Promoting a circular economy through a robust device reuse and recycling program",
+        "iou": 0.8208
+      },
+      {
+        "company": "Uber",
+        "cik": "0001543151",
+        "period": "26",
+        "category": "Decarbonization",
+        "start": 158508,
+        "end": 159101,
+        "text": "Our ability to meet our electrification and waste reduction related goals is dependent on many external factors, including such factors as rapidly changing regulatory developments, governmental or political shifts, policies and related interpretation, action from policymakers and the wider industry, advances in technology such as battery storage, industry-wide investment, sufficient packaging \r\n26\r\n\r\nalternatives, as well as the availability, cost and accessibility of EVs to Drivers, and the availability of critical EV charging infrastructure that can be efficiently accessed by Drivers.",
+        "iou": 0.6661
+      }
+    ],
     "fp_spans": [
       {
         "company": "Advanced Micro Devices",
@@ -6605,6 +7057,378 @@
         "end": 65398,
         "iou": 1.0,
         "pos_agreement": 1.0
+      }
+    ],
+    "tp_spans": [
+      {
+        "company": "Capital One",
+        "cik": "0000927628",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 255860,
+        "end": 256295,
+        "text": "Transition risks are the risks resulting from the shift toward a lower-carbon economy arising from the changes in policy, consumer and business sentiment or technologies associated with changes to limit climate change. Transition risks, including changes in consumer preferences and additional regulatory requirements or taxes, could increase our expenses, affect credit performance and impact our strategies or those of our customers.",
+        "iou": 0.5191
+      },
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 94116,
+        "end": 95202,
+        "text": "Chevron is exposed to the effects of changing commodity prices Chevron is primarily in a commodities business that has a history of price volatility. The most significant factor that affects the company\u2019s results of operations are the prices of crude oil, natural gas, and natural gas liquids, which can be influenced by general economic conditions and level of economic growth, including low or negative growth; industry production and inventory levels; technology advancements, including those in pursuit of a lower carbon economy; production quotas or other actions that might be imposed by the Organization of Petroleum Exporting Countries or other producers; weather-related damage and disruptions due to other natural or human causes beyond our control; competing fuel prices; geopolitical risks; the pace of energy transition; customer and \r\n21 | Table of Contents | consumer preferences and the use of substitutes; and governmental regulations, policies and other actions regarding the development of oil and gas reserves, as well as greenhouse gas emissions and climate change.",
+        "iou": 0.6409
+      },
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 96245,
+        "end": 96537,
+        "text": "The company may be unable to realize anticipated cost savings, expenditure reductions and asset sales that are intended to compensate for such downturns, and such downturns may also slow the pace and scale at which we are able to invest in our business, including our New Energies businesses.",
+        "iou": 1.0
+      },
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 120128,
+        "end": 120719,
+        "text": "Some stakeholders, including but not limited to sovereign wealth, pension, and endowment funds, have been divesting and promoting divestment of, or screening out, fossil fuel equities and urging lenders to limit funding to companies engaged in the extraction of fossil fuel reserves. Further, voluntary carbon-related and target-setting frameworks have been developed that may limit the ability of certain sectors, including the oil and gas sector, from accessing capital, and may result in exclusion of the company\u2019s equity or debt from being included as an investment option in portfolios.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 60188,
+        "end": 60587,
+        "text": "The success of any such investment will depend in part upon the cooperation of government agencies, the support of stakeholders, the development of relevant markets for low carbon fuels, our ability to research and forecast potential investments, willingness of industry partners to collaborate and our ability to apply our existing strengths and expertise to new technologies, projects and markets.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 71456,
+        "end": 71784,
+        "text": "Existing and future laws, regulations and internal initiatives relating to global climate change, such as limitations on GHG emissions or provisions aimed at reducing such emissions, may impact or limit our business plans, result in significant expenditures, promote alternative uses of energy or reduce demand for our products.",
+        "iou": 0.5093
+      },
+      {
+        "company": "Costco",
+        "cik": "0000909832",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 69439,
+        "end": 69683,
+        "text": "Failure or perceived failure to meet our environmental, social or governance (ESG) goals or expectations set by changing public interest and government regulation of ESG topics could result in reputational harm or adversely affect our business.",
+        "iou": 1.0
+      },
+      {
+        "company": "Deere & Company",
+        "cik": "0000315189",
+        "period": "25",
+        "category": "Transition Risk",
+        "start": 72574,
+        "end": 72914,
+        "text": "Changing worldwide demand for farm outputs to meet the world\u2019s growing food and renewable energy demands, driven in part by government policies, including those related to climate change, and a growing world population, is likely to result in fluctuating agricultural commodity prices, which directly affect sales of agricultural equipment.",
+        "iou": 0.5574
+      },
+      {
+        "company": "Dell Technologies",
+        "cik": "0001571996",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 109700,
+        "end": 110167,
+        "text": "Transition risks, such as shifting customer preferences or regulatory changes, may also result in increased demands regarding our solutions, products, and services, including the use of packaging materials and other components in our products and their environmental impact on sustainability. These demands may cause us to incur additional costs or make other changes to other operations to respond to such demands, which could adversely affect our financial results.",
+        "iou": 1.0
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 143579,
+        "end": 144310,
+        "text": "As it relates to electric generation, a diversified fleet with increasingly clean generation resources may facilitate more efficient financing and lower costs. Conversely, jurisdictions utilizing more carbon-intensive generation such as coal may experience difficulty attracting certain investors and obtaining the most economical financing terms available. Furthermore, with a heightened emphasis on environmental, social, and governance concerns, and climate change in particular, there is an increased risk of litigation, activism, and legislation from groups both in support of and opposed to various environmental, social and governance initiatives, which could cause delays and increase the costs of our energy modernization.",
+        "iou": 1.0
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 160882,
+        "end": 161161,
+        "text": "For purposes of the Outlook, a proxy cost on energy-related CO2 emissions is assumed, based on regional considerations and relative levels of economic development, and by 2050, reaches up to $150 per metric ton for OECD nations and up to $100 per metric ton for non-OECD nations.",
+        "iou": 0.5776
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 240596,
+        "end": 240941,
+        "text": "the Outlook does not attempt to project the degree of necessary future policy and technology advancement and deployment for the world, or the Corporation, to meet net zero by 2050. As future policies and technology advancements emerge, they will be incorporated into the Outlook, and the Corporation\u2019s business plans will be updated accordingly.",
+        "iou": 0.8647
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 65873,
+        "end": 66521,
+        "text": "We expect compliance with CORSIA and the ETS to increase FedEx operating expenses. The amount of such increase will ultimately depend on a number of factors, including CORSIA and ETS program elements still under development or reconsideration, the number of our flights subject to CORSIA and the ETS, the fuel efficiency of our fleet, the average growth of the aviation sector, our ability to utilize SAF in the future and the price of such fuels, the availability of free allowances (which will be eliminated entirely by the end of calendar 2026), and the price of eligible emission units, offsets, or allowances required to be purchased by FedEx.",
+        "iou": 1.0
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 94750,
+        "end": 94893,
+        "text": "Concerted support must be part of global policy frameworks, including incentives to increase production to achieve requisite SAF market growth.",
+        "iou": 1.0
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 175166,
+        "end": 175356,
+        "text": "Execution of these strategies, as well as demonstrable progress on and achievement of our calendar 2040 goal, is subject to risks and uncertainties, many of which are outside of our control.",
+        "iou": 1.0
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 20746,
+        "end": 20968,
+        "text": "The global shift towards a variety of energy sources, evolving and increased environmental regulations and requirements, and climate \r\nchange effects, present both challenges and opportunities that may impact our business.",
+        "iou": 1.0
+      },
+      {
+        "company": "Gilead Sciences",
+        "cik": "0000882095",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 67921,
+        "end": 68642,
+        "text": "The evolving legal and regulatory landscape around climate change has resulted in new requirements enacted to prevent, mitigate or adapt to the implications of climate change. These regulations, which can differ across jurisdictions, subject us to many transition risks, including, for example, new or expanded carbon pricing or taxes, increased compliance costs, restrictions on greenhouse gas emissions, investment in new technologies, increased carbon disclosure and transparency, investments in data gathering and reporting systems, upgrades of facilities to meet new building codes and the redesign of utility systems, which could increase the company\u2019s operating costs, including the cost of electricity and energy.",
+        "iou": 1.0
+      },
+      {
+        "company": "Gilead Sciences",
+        "cik": "0000882095",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 138694,
+        "end": 139133,
+        "text": "Failure to sufficiently decarbonize or comply with climate-related requirements may impede our ability to operate in certain geographies and negatively affect our business. Regulatory efforts, both internationally and in the U.S., are evolving, including the international alignment of such efforts, and we cannot determine what final regulations will be enacted, modified or reversed or what their ultimate impact on our business will be.",
+        "iou": 0.6672
+      },
+      {
+        "company": "Goldman Sachs",
+        "cik": "0000886982",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 169713,
+        "end": 170257,
+        "text": "Climate-related physical and transition risks could disrupt our businesses and adversely affect client activity levels and the creditworthiness of our clients and counterparties, and we are at increased risk of being subject to conflicting legal and regulatory requirements and stakeholder expectations regarding climate-related matters.    Our business, financial condition, liquidity and results of operations have been adversely affected by disruptions in the global economy caused by conflicts, and related sanctions and other developments.",
+        "iou": 0.6195
+      },
+      {
+        "company": "Intuitive Surgical",
+        "cik": "0001035267",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 257285,
+        "end": 257648,
+        "text": "These laws are not always consistent, and, in some instances, other policymakers have taken actions to constrain companies\u2019 consideration of such matters, which increases the complexity and cost of compliance. Advocates and opponents of various ESG matters are increasingly turning to activism, including litigation or media campaigns, to advance their positions.",
+        "iou": 0.5091
+      },
+      {
+        "company": "Intuit",
+        "cik": "0000896878",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 127095,
+        "end": 127498,
+        "text": "Changing market dynamics, global policy developments and the increasing frequency and impact of extreme weather events on critical infrastructure in the U.S. and elsewhere have the potential to disrupt our business, the business of our third-party suppliers and the business of our customers, and may cause us to experience higher attrition, losses and additional costs to maintain or resume operations.",
+        "iou": 1.0
+      },
+      {
+        "company": "JPMorgan Chase",
+        "cik": "0000019617",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 150255,
+        "end": 150586,
+        "text": "Transition risks, including evolving regulatory requirements, carbon taxes and the adoption of new technologies to support lower-carbon operations, may increase compliance and operational costs, contribute to commodity price volatility and impact the profitability of clients and customers that are adapting to a low-carbon economy",
+        "iou": 0.5164
+      },
+      {
+        "company": "Mastercard",
+        "cik": "0001141391",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 170303,
+        "end": 170713,
+        "text": "Moreover, as governments, investors and other stakeholders face pressure to address climate change and other environmental, social and governance matters, these stakeholders may express new expectations and focus investments in ways that could cause significant shifts in commerce and consumption behaviors. The impact of and uncertainty that could result from such shifts could ultimately impact our business.",
+        "iou": 1.0
+      },
+      {
+        "company": "McDonald's",
+        "cik": "0000063908",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 141039,
+        "end": 141495,
+        "text": "A failure, whether real or perceived, to address environmental and social impact matters or to achieve progress on our environmental and social impact initiatives as intended, could adversely affect our business, including by heightening other risks disclosed in these Risk Factors, such as those related to consumer behavior, brand perception, labor availability and costs, supply chain interruptions, commodity costs, and legal and regulatory complexity.",
+        "iou": 0.6609
+      },
+      {
+        "company": "Morgan Stanley",
+        "cik": "0000895421",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 134035,
+        "end": 134391,
+        "text": "Climate-related transition risks include policy, legal, technology and market changes. Examples of these transition risks include changes in consumer and business sentiment, related technologies, shareholder preferences and any additional regulatory and legislative requirements, including increased disclosure requirements or taxation of carbon emissions.",
+        "iou": 0.5993
+      },
+      {
+        "company": "Nvidia",
+        "cik": "0001045810",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 111144,
+        "end": 111635,
+        "text": "Stakeholder groups may find us insufficiently responsive to the implications of climate change, and therefore we may face legal action or reputational harm. We may not achieve our stated sustainability-related goals, which could harm our reputation, or we may incur additional, unexpected costs to achieve such goals. We may also experience contractual disputes due to supply chain delays arising from climate change-related disruptions, which could result in increased litigation and costs.",
+        "iou": 0.6456
+      },
+      {
+        "company": "Pfizer",
+        "cik": "0000078003",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 37576,
+        "end": 37704,
+        "text": "the ability to successfully achieve our climate-related goals and progress our environmental and other sustainability priorities",
+        "iou": 0.9846
+      },
+      {
+        "company": "Pfizer",
+        "cik": "0000078003",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 213190,
+        "end": 213733,
+        "text": "Transitional risks include, for example, a disorderly global transition away from fossil fuels that may result in increased energy prices; customer preference for low or no-carbon products; stakeholder pressure to decarbonize assets; or new legal or regulatory requirements that result in new or expanded carbon pricing, taxes, restrictions on GHG emissions, and increased GHG disclosure and transparency. These risks could increase operating costs, including the cost of our electricity and energy use, or otherwise increase compliance costs.",
+        "iou": 0.8716
+      },
+      {
+        "company": "Salesforce",
+        "cik": "0001108524",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 167557,
+        "end": 168018,
+        "text": "Changing market dynamics, global policy developments and the increasing frequency and impact of extreme weather events on critical infrastructure in the United States and elsewhere have the potential to disrupt our business, as well as the business of the companies we invest in, third-party providers or suppliers that we rely on, and our customers, and may cause us to experience higher attrition, losses and additional costs to maintain or resume operations.",
+        "iou": 1.0
+      },
+      {
+        "company": "ServiceNow",
+        "cik": "0001373715",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 123447,
+        "end": 124015,
+        "text": "Our ability to achieve published corporate sustainability goals and commitments is subject to numerous factors both within and outside of our control. Our failure or perceived failure to achieve our corporate sustainability goals or maintain corporate sustainability practices that meet stakeholder expectations or regulatory requirements could harm our reputation, adversely impact our ability to attract and retain employees or customers and expose us to increased scrutiny from the investment community, regulatory authorities and others or subject us to liability.",
+        "iou": 1.0
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 29616,
+        "end": 29843,
+        "text": "advances in technology, including the pace and extent of development of low- to no-carbon energy and battery energy storage technologies and the impact of advancing technology on data center and other large load customer demand",
+        "iou": 0.6837
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 145695,
+        "end": 146534,
+        "text": "New technologies such as distributed energy resources and microgrids and increased customer and stakeholder demand for sustainable assets could change the type of assets constructed and/or the methods for cost recovery. Advances in these technologies or changes in laws or regulations could reduce the cost of distributed generation storage technologies or other alternative methods of producing power to a level that is competitive with that of most power generation production or result in smaller-scale, more fuel efficient, and/or more cost effective distributed generation that allows for increased self-generation by customers. Broader use of distributed generation by energy customers may also result from customers' changing perceptions of the merits of utilizing existing generation technology or tax or other economic incentives.",
+        "iou": 0.6492
+      },
+      {
+        "company": "Thermo Fisher  Scientific",
+        "cik": "0000097745",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 66534,
+        "end": 66651,
+        "text": "Increasing attention to sustainability matters may impact our business, financial results, stock price or reputation.",
+        "iou": 0.5318
+      },
+      {
+        "company": "Thermo Fisher  Scientific",
+        "cik": "0000097745",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 67412,
+        "end": 67658,
+        "text": "A failure to adequately meet evolving stakeholder expectations may result in noncompliance, the loss of business, reputational impacts, diluted market valuation, an inability to attract customers and an inability to attract and retain top talent.",
+        "iou": 1.0
+      },
+      {
+        "company": "Uber",
+        "cik": "0001543151",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 153617,
+        "end": 154508,
+        "text": "We face climate-related physical and transition risks, which include risks associated with market shifts toward more sustainable or renewable forms of energy and energy conservation. In the context of our business, this includes market shifts toward electric vehicles (\u201cEVs\u201d), investing in the transition to operating high-power fast-charging infrastructure for autonomous vehicles, and lower carbon business models, which carry a potential of increasing energy costs and emissions, despite advancing fleet electrification. If we fail, or are perceived to fail, to keep up with these market shifts, including changes in consumer preferences and evolving stakeholder expectations, we may lose customers or face criticism or public scrutiny, from the media, or our stakeholders or others, and our business, reputation, financial condition and results of operations could be adversely affected.",
+        "iou": 0.587
+      },
+      {
+        "company": "Uber",
+        "cik": "0001543151",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 158013,
+        "end": 158305,
+        "text": "The increased focus on environmental and social initiatives and evolving stakeholder expectations may present operational, regulatory, reputational, financial, legal, and other risks and impacts, which could have an adverse impact on our business, including on our reputation and stock price.",
+        "iou": 0.5923
+      },
+      {
+        "company": "United Parcel Service",
+        "cik": "0001090727",
+        "period": "26",
+        "category": "Transition Risk",
+        "start": 65228,
+        "end": 65398,
+        "text": "Changes in regulation or technology impacting our business could require us to write down the carrying value of assets, which could result in material impairment charges.",
+        "iou": 1.0
       }
     ],
     "fp_spans": [
@@ -14169,6 +14993,608 @@
         "pos_agreement": 0.9691
       }
     ],
+    "tp_spans": [
+      {
+        "company": "AT&T",
+        "cik": "0000732717",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 52438,
+        "end": 53133,
+        "text": "Extreme weather events and other potential effects of climate change may impose risk of damage to our infrastructure, our ability to provide services, and may cause changes in federal, state and foreign government regulation, all of which may result in potential adverse impact to our financial results.    The potential physical effects of extreme weather events and other potential effects of climate change, such as increased frequency and severity of storms, floods, fires, freezing conditions, sea-level rise and other climate-related events, could damage our networks and cause disruptions in our services, which could adversely affect our operations, infrastructure and financial results.",
+        "iou": 0.5835
+      },
+      {
+        "company": "Berkshire Hathaway",
+        "cik": "0001067983",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 146446,
+        "end": 146812,
+        "text": "Climate-related events, including hurricanes, floods, wildfires, and other extreme weather events may increase the physical risks and impacts to our operations. An increase in the frequency or intensity of extreme weather events and storms could negatively impact the physical assets of our non-insurance operations and could produce losses affecting our businesses.",
+        "iou": 0.5657
+      },
+      {
+        "company": "BlackRock",
+        "cik": "0002012383",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 140074,
+        "end": 140433,
+        "text": "Climate-related physical risks may include acute impacts such as more extreme weather and climate events, or chronic impacts representing longer-term shifts in the climate such as temperature increases and sea level rises. This may result in impairment of infrastructure and facilities, including BlackRock\u2019s physical assets, as well as disrupt supply chains.",
+        "iou": 1.0
+      },
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 97937,
+        "end": 98834,
+        "text": "The company\u2019s operations could be disrupted by natural or human causes beyond its control Chevron operates in both urban areas and remote and sometimes inhospitable regions. The company\u2019s operations are therefore subject to disruption from natural or human causes beyond its control, including risks from hurricanes, severe storms, floods, heat waves, and other forms of severe weather; wildfires; ambient temperature increases; sea level rise; war or other military conflicts such as the conflict between Russia and Ukraine and in the Middle East; accidents; civil unrest; political events such as current geopolitical tensions in Venezuela; fires; earthquakes; system failures; cyber threats; terrorist acts; and epidemic or pandemic diseases, some of which may be impacted by climate change and any of which could result in suspension of operations or harm to people or the natural environment.",
+        "iou": 0.806
+      },
+      {
+        "company": "Cisco",
+        "cik": "0000858877",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 124618,
+        "end": 124793,
+        "text": "Our business and operations are especially subject to the risks of earthquakes, floods, and other natural catastrophic events (including as a result of global climate change).",
+        "iou": 1.0
+      },
+      {
+        "company": "Coca-Cola Company  (The)",
+        "cik": "0000021344",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 152670,
+        "end": 153161,
+        "text": "Water is a limited resource in many parts of the world, facing unprecedented challenges from overexploitation; increasing agricultural demand and other consumer and industrial products whose manufacturing processes require water; increasing pollution and emerging awareness of potential contaminants; poor management; lack of physical or financial access to water; sociopolitical tensions due to lack of public infrastructure in certain areas of the world; and the effects of climate change.",
+        "iou": 0.6153
+      },
+      {
+        "company": "Coca-Cola Company  (The)",
+        "cik": "0000021344",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 155767,
+        "end": 156181,
+        "text": "Climate change may also exacerbate extreme weather, resulting in water scarcity or flooding, and cause a further deterioration of water quality in affected regions, which could limit water availability for the Coca-Cola system\u2019s bottling operations. Increased frequency or duration of extreme weather conditions could also impair production capabilities, disrupt our supply chain or impact demand for our products.",
+        "iou": 0.5169
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 190798,
+        "end": 190950,
+        "text": "Any potential significant physical effects of climate change (such as increased severe weather events, changes in sea levels and changes in temperature)",
+        "iou": 0.962
+      },
+      {
+        "company": "Costco",
+        "cik": "0000909832",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 59583,
+        "end": 60247,
+        "text": "Natural disasters, extreme weather conditions, or other catastrophic events could negatively affect our business, financial condition, and results of operations.  Natural disasters, extreme weather conditions, and other catastrophic events, including those impacted by climate change, such as extreme temperatures, hurricanes, typhoons, floods, earthquakes, wildfires, droughts; acts of terrorism or violence, including active shooter situations; and energy shortages; particularly in California or Washington state, where our centralized operating systems and administrative personnel are located, could negatively affect our operations and financial performance.",
+        "iou": 0.616
+      },
+      {
+        "company": "Danaher Corporation",
+        "cik": "0000313616",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 123513,
+        "end": 123804,
+        "text": "Physical risk resulting from acute changes (such as hurricane, tornado, wildfire or flooding) or chronic changes (such as droughts, heat waves or sea level changes) in climate patterns can adversely impact our facilities and operations and disrupt our supply chains and distribution systems.",
+        "iou": 0.6569
+      },
+      {
+        "company": "Deere & Company",
+        "cik": "0000315189",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 75797,
+        "end": 76150,
+        "text": "our manufacturing processes are dependent on water. Increasing competition for water resources, regulatory restrictions on water, and environmental changes can lead to water scarcity. Any significant reduction in water availability could disrupt our manufacturing processes, increase our operational costs, and limit our ability to meet customer demand.",
+        "iou": 0.9645
+      },
+      {
+        "company": "Dell Technologies",
+        "cik": "0001571996",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 108957,
+        "end": 109695,
+        "text": "Global climate-related risks, and legal, regulatory, or market measures related to climate, may negatively affect our business, operations, and financial results.    We are subject to climate-related risks that could impact the global economy and the IT industry in particular. The physical risks include the adverse effects of carbon dioxide and other greenhouse gases on global temperatures, weather patterns, and the frequency and severity of natural disasters. Extreme weather and natural disasters within or outside the United States could make it more difficult and costly for us to manufacture and deliver our products to our customers, obtain production materials from our suppliers, or perform other critical corporate functions.",
+        "iou": 0.6233
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 22146,
+        "end": 22427,
+        "text": "The influence of weather and other natural phenomena on operations, financial position, and cash flows, including the economic, operational and other effects of severe storms, hurricanes, droughts, earthquakes and tornadoes, including extreme weather associated with climate change",
+        "iou": 0.9965
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 145376,
+        "end": 146495,
+        "text": "Sustained severe drought conditions could impact generation by hydroelectric plants, as well as fossil and nuclear plant operations, as these facilities use water for cooling purposes and for the operation of environmental compliance equipment.              destruction caused by severe weather events, such as hurricanes, flooding, tornadoes, severe thunderstorms, snow and ice storms, droughts, extreme temperatures, and wild fires, including from climate change, can result in lost operating revenues due to outages, property damage or total loss, including downed transmission and distribution lines, personal injury, reputational harm, and additional unexpected expenses to mitigate storm damage, including incremental financing costs. The cost of storm restoration efforts may not be fully recoverable or recoverable on a timely basis through the regulatory process and may impact the results of operations, financial position or cash flows of the Duke Energy Registrants.  The Duke Energy Registrants\u2019 sales may decrease if they are unable to gain adequate, reliable and affordable access to transmission assets.",
+        "iou": 0.6241
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 174106,
+        "end": 174384,
+        "text": "Finally, given the broad and global scope of our operations and our susceptibility to global macroeconomic trends, we are particularly vulnerable to the physical risks of climate change that could affect all of humankind, such as shifts in weather patterns and world ecosystems.",
+        "iou": 1.0
+      },
+      {
+        "company": "GE Aerospace",
+        "cik": "0000040545",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 139156,
+        "end": 139521,
+        "text": "an increase in the frequency and severity of acute extreme weather events could damage our and our suppliers\u2019 facilities, products and other assets, and cause disruptions to our business and operations, supply chain and distribution networks, and could negatively impact the businesses of our partners, subcontractors, service providers, distributors and customers.",
+        "iou": 0.9786
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 12471,
+        "end": 12558,
+        "text": "Natural disasters, physical effects of climate change, pandemics, and other emergencies",
+        "iou": 0.9775
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 152941,
+        "end": 153191,
+        "text": "Threats and challenges from extreme weather events, cyber-attacks, and geopolitical tensions have \r\nincreased focus on the strength and resilience of power generation and transmission and reinforced the need for a diversified mix of \r\nenergy sources.",
+        "iou": 0.8865
+      },
+      {
+        "company": "General Motors",
+        "cik": "0001467858",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 80108,
+        "end": 80674,
+        "text": "increased intensity, frequency, or duration of storms, droughts, wildfires, or other severe weather events as a result of climate change may disrupt our production and the production, logistics, cost, and procurement of products from our suppliers, timely delivery of vehicles to customers and operations of our dealers, and could negatively impact working conditions at our plants and those of our suppliers and dealers. Such weather events may also adversely impact the financial condition of our customers, and thereby reduce demand for our products and services.",
+        "iou": 0.8191
+      },
+      {
+        "company": "Gilead Sciences",
+        "cik": "0000882095",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 69475,
+        "end": 69647,
+        "text": "Climate change and related natural disasters, as well as legal, regulatory, or market measures to address climate change, can negatively affect our business and operations.",
+        "iou": 0.7748
+      },
+      {
+        "company": "Gilead Sciences",
+        "cik": "0000882095",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 136081,
+        "end": 137773,
+        "text": "Climate change and related natural disasters, as well as legal, regulatory, or market measures to address climate change, can negatively affect our business and operations.  Many of our operations and facilities, including those essential to our manufacturing, R&D and commercialization/distribution activities, are located in regions subject to natural or man-made disasters, such as climate change, earthquakes, hurricanes, rising sea levels and flooding, fires, extreme heat, drought or other extreme weather conditions, or efforts taken by third parties to prevent or mitigate such disasters, such as public safety power shutoffs and facility shutdowns. The severity and frequency of weather-related events has been amplified, and is expected to continue to be amplified, by climate change. Such natural disasters have caused, and in the future may cause, damage to and/or disrupt our operations, which may result in a material adverse effect on our business and financial results.               our corporate headquarters in Foster City and certain R&D and manufacturing facilities are located in California, a region that is seismically active and prone to wildfires. Our business continuity plans and contingencies, including periodic assessments of our natural disaster risk as part of our overall enterprise risk management program, may be insufficient, and a major earthquake or other natural disaster can result in significant recovery time and a prolonged interruption to our operational and business activities. We may be required to incur significant costs to remedy the effects of such natural disasters and to resume or restore our operations, which could adversely impact us.",
+        "iou": 0.8972
+      },
+      {
+        "company": "Goldman Sachs",
+        "cik": "0000886982",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 169449,
+        "end": 169710,
+        "text": "Our businesses, financial condition, liquidity and results of operations have been and may in the future be adversely affected by unforeseen or catastrophic events, including pandemics, terrorist attacks, wars, extreme weather events or other natural disasters.",
+        "iou": 1.0
+      },
+      {
+        "company": "Goldman Sachs",
+        "cik": "0000886982",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 290266,
+        "end": 290950,
+        "text": "Climate-related physical and transition risks could disrupt our businesses and adversely affect client activity levels and the creditworthiness of our clients and counterparties, and we are at increased risk of being subject to conflicting legal and regulatory requirements and stakeholder expectations regarding climate-related matters.  Extreme weather events and the shifts in climate could disrupt operations at one or more of our primary locations, which may negatively affect our ability to service and interact with our clients, adversely affect the value of our investments, including our real estate investments, and reduce the availability or increase the cost of insurance.",
+        "iou": 0.5044
+      },
+      {
+        "company": "Intuit",
+        "cik": "0000896878",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 107630,
+        "end": 108023,
+        "text": "Our business operations, information technology and communications systems are vulnerable to damage or interruption from natural disasters, effects of climate change, human error, malicious attacks, fire, power loss, telecommunications failures, computer viruses and malware, computer denial of service attacks, terrorist attacks, public health emergencies and other events beyond our control.",
+        "iou": 1.0
+      },
+      {
+        "company": "Intuit",
+        "cik": "0000896878",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 126525,
+        "end": 126957,
+        "text": "Any of our primary workplace locations may be vulnerable to the adverse effects of climate change.              our offices globally have historically experienced, and are projected to continue to experience, climate-related events at an increasing frequency, including drought, water scarcity, heat waves, cold waves, extreme wind, wildfires and resultant air quality impacts and power shutoffs associated with wildfire prevention.",
+        "iou": 0.7592
+      },
+      {
+        "company": "Johnson & Johnson",
+        "cik": "0000200406",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 92245,
+        "end": 92952,
+        "text": "Climate change resulting from increased concentrations of carbon dioxide and other greenhouse gases in the atmosphere could present risks to our operations, including an adverse impact on global temperatures, weather patterns and the frequency and severity of extreme weather and natural disasters. Natural disasters and extreme weather conditions, such as a hurricane, tornado, earthquake, wildfire or flooding, may pose physical risks to our facilities and disrupt the operation of our supply chain. The impacts of the changing climate on water resources may result in water scarcity, limiting our ability to access sufficient high-quality water in certain locations, which may increase operational costs.",
+        "iou": 1.0
+      },
+      {
+        "company": "Lam Research",
+        "cik": "0000707549",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 131005,
+        "end": 131917,
+        "text": "our manufacturing and R&D facilities are concentrated in a limited number of locations. These locations are subject to disruption for a variety of reasons, such as natural or man-made disasters (including disasters resulting from climate change), including earthquakes, wildfires, hurricanes, flooding, and heat waves, epidemics, pandemics, outbreaks of diseases or other global health emergencies, force majeure events, war, terrorist activities, political or governmental unrest or instability, disruptions of our information technology resources, utility interruptions, international conflict, or other events beyond our control. Such disruptions may cause delays in developing or shipping our products, in engaging with customers on new product applications, or in supporting customers, which could result in the loss of business or customer trust, adversely affecting our business and results of operations.",
+        "iou": 0.953
+      },
+      {
+        "company": "Lowe's",
+        "cik": "0000060667",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 87504,
+        "end": 88079,
+        "text": "Natural disasters, such as hurricanes and tropical storms, fires, floods, tornadoes, and earthquakes; unseasonable, or unexpected or extreme weather conditions, such as major or extended winter storms or droughts, whether as a result of climate change or otherwise; severe changes in climate; pandemics and public health concerns; acts of terrorism or violence, including active shooter situations; civil unrest; or similar disruptions and catastrophic events could have, and in certain instances in the past had, an adverse effect on our operations or financial performance.",
+        "iou": 1.0
+      },
+      {
+        "company": "Medtronic",
+        "cik": "0001613103",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 126018,
+        "end": 126694,
+        "text": "Such severe weather events caused by or related to climate change or other conditions caused by natural disasters have in the past and could in the future increase our operational costs, pose physical risks to our facilities and adversely impact our supply chain, including: manufacturing and distribution networks, the availability and cost of raw materials and components, energy supply, transportation, or other inputs necessary for the operation of our business. The impacts of climate change on global water resources may result in water scarcity, which could impact our ability to access sufficient quantities of water in certain locations and result in increased costs.",
+        "iou": 0.6179
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 125015,
+        "end": 125265,
+        "text": "Some of the potential impacts of climate change to the Company\u2019s business include increased operating costs due to additional regulatory requirements, physical risks to the Company\u2019s facilities, water limitations, and disruptions to its supply chain.",
+        "iou": 1.0
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 165247,
+        "end": 166107,
+        "text": "The adverse impacts of climate change include increased frequency and severity of natural disasters and extreme weather events such as hurricanes, tornados, wildfires (exacerbated by drought), flooding, and extreme heat. Extreme weather, inland flooding and sea-level rise pose physical risks to the Company\u2019s facilities as well as those of its suppliers. Such risks include losses incurred as a result of physical damage to facilities, loss or spoilage of inventory, and business interruption caused by such natural disasters and extreme weather events. Other potential physical impacts due to climate change include reduced access to high-quality water in certain regions and the loss of biodiversity, which could impact future product development. These risks could disrupt the Company\u2019s operations and its supply chain, which may result in increased costs.",
+        "iou": 0.6442
+      },
+      {
+        "company": "Meta Platforms",
+        "cik": "0001326801",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 119538,
+        "end": 120133,
+        "text": "Global climate change could result in certain types of natural disasters occurring more frequently or with more intense effects. Any such events may result in users being subject to service disruptions or outages and we may not be able to recover our technical infrastructure and user data in a timely manner to restart or provide our services, which may adversely affect our financial results. We also have been, and may in the future be, subject to increased energy and/or other costs to maintain the availability or performance of our products and services in connection with any such events.",
+        "iou": 0.6685
+      },
+      {
+        "company": "Mondelez  International",
+        "cik": "0001103982",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 108524,
+        "end": 108624,
+        "text": "We have also experienced decreased demand for chocolate during periods when temperatures are warmer.",
+        "iou": 1.0
+      },
+      {
+        "company": "NextEra Energy",
+        "cik": "0000753308",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 114781,
+        "end": 114945,
+        "text": "risks associated with potential harm to wildlife     lack of availability of adequate water resources and ability to satisfy water intake and discharge requirements",
+        "iou": 0.6788
+      },
+      {
+        "company": "NextEra Energy",
+        "cik": "0000753308",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 125449,
+        "end": 125926,
+        "text": "Insurance coverage may not continue to be available or may not be available at rates or on terms similar to those presently available to NEE and FPL. The ability of NEE and FPL to obtain insurance and the terms of any available insurance coverage could be materially adversely affected by international, national, state or local events and company-specific events, including impacts of actual or perceived climate-related events, as well as the financial condition of insurers.",
+        "iou": 0.6855
+      },
+      {
+        "company": "Nvidia",
+        "cik": "0001045810",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 106083,
+        "end": 106610,
+        "text": "Our operations could be harmed and our costs could increase if manufacturing, logistics, or other operations are disrupted for any reason, including natural disasters, high heat events, water shortages, power shortages, information technology system failures or cyber-attacks, military actions or economic, and business, labor, environmental, public health, or political issues. The ultimate impact on us, our third-party foundries and other suppliers of being located and consolidated in certain geographical areas is unknown.",
+        "iou": 0.7173
+      },
+      {
+        "company": "Nvidia",
+        "cik": "0001045810",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 108749,
+        "end": 109752,
+        "text": "Climate change may have a long-term impact on our business.  Climate change may have an increasingly adverse impact on our business and on our customers, partners and vendors. Water and energy availability and reliability in the regions where we conduct business is critical, and certain of our facilities may be vulnerable to the impacts of extreme weather events. Extreme heat and wind coupled with dry conditions in Northern California may lead to power safety shut offs due to wildfire risk, which can have adverse implications for our Santa Clara, California headquarter offices and data centers, including impairing the ability of our employees to work effectively. Climate change, its impact on our supply chain and critical infrastructure worldwide and its potential to increase political instability in regions where we, our customers, partners and our vendors do business, may disrupt our business and cause us to experience higher attrition, losses and costs to maintain or resume operations.",
+        "iou": 0.7364
+      },
+      {
+        "company": "Palantir  Technologies",
+        "cik": "0001321655",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 341529,
+        "end": 342482,
+        "text": "Natural disasters, including climate change, and other catastrophic events beyond our control could harm our business.   Natural disasters, including climate change, or other catastrophic events may cause damage or disruption to our operations, non-U.S. commerce and the global economy, and thus could have a negative effect on us. Our business operations have been, and could in the future be, subject to interruption by natural disasters, earthquakes, flooding, fire, power shortages, pandemics, terrorism, such as Hamas\u2019 attack against Israel in 2023 and the ensuing conflict, political unrest, cyberattacks including as may be exacerbated by the ongoing Russia-Ukraine and Middle East conflicts, geopolitical tensions including those related to the invasion of Ukraine, the effects of climate change such as drought, wildfires, increased storm severity, and sea level rise, telecommunications failure, vandalism, and other events beyond our control.",
+        "iou": 0.6516
+      },
+      {
+        "company": "Palantir  Technologies",
+        "cik": "0001321655",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 343799,
+        "end": 344052,
+        "text": "For example, our Colorado headquarters has experienced climate-related events and may continue to at an increasing frequency in the future, including drought, water scarcity, heat waves, and wildfires resulting in air quality impacts and power shutoffs.",
+        "iou": 0.5142
+      },
+      {
+        "company": "Palo Alto Networks",
+        "cik": "0001327567",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 209163,
+        "end": 209366,
+        "text": "Our business is subject to the risks of earthquakes, fire, power outages, floods, health risks, climate change, and other catastrophic events, and to interruption by man-made problems, such as terrorism.",
+        "iou": 1.0
+      },
+      {
+        "company": "Palo Alto Networks",
+        "cik": "0001327567",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 209475,
+        "end": 209975,
+        "text": "In addition, climate-related events, including drought, flooding, heat waves, wildfires, increased storm severity, and sea level rise, may increase in frequency and intensity and could disrupt our business operations and damage our facilities. In addition, the data centers and cloud infrastructure we and our third-party providers use to deliver our products, subscriptions, and support offerings are subject to risks from extreme weather events and power disruptions associated with climate change.",
+        "iou": 1.0
+      },
+      {
+        "company": "PepsiCo",
+        "cik": "0000077476",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 147169,
+        "end": 147458,
+        "text": "A number of external factors, including volatile geopolitical conditions, the inflationary cost environment, import/export restrictions and tariffs, adverse weather conditions and supply chain disruptions, have impacted and may continue to impact commodity, transportation and labor costs.",
+        "iou": 1.0
+      },
+      {
+        "company": "Pfizer",
+        "cik": "0000078003",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 213734,
+        "end": 213984,
+        "text": "Physical risks to our operations include water stress and drought; flooding and storm surge; wildfires; extreme temperatures and storms, which could impact pharmaceutical production, increase costs, or disrupt supply chains of medicines for patients.",
+        "iou": 0.6596
+      },
+      {
+        "company": "Philip Morris  International",
+        "cik": "0001413329",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 71456,
+        "end": 71854,
+        "text": "For example, increased frequency and intensity of extreme droughts, floods, and/or heatwaves could negatively affect our manufacturing operations, tobacco-growing areas, third-party operators and third-party manufacturers sites, and supply regions for products and raw materials, all of which may lead to disruption of our supply chain and of operations at factories, warehouses and other premises.",
+        "iou": 0.5598
+      },
+      {
+        "company": "Salesforce",
+        "cik": "0001108524",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 166955,
+        "end": 167297,
+        "text": "Any of our primary locations may be vulnerable to the adverse effects of climate change. For example, our offices globally are projected to continue to experience climate-related events at increased frequency, including drought, water scarcity, heat waves, cold waves, flooding, wildfires and resultant air quality impacts and power shutoffs.",
+        "iou": 0.5691
+      },
+      {
+        "company": "Sandisk",
+        "cik": "0002023554",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 65210,
+        "end": 65887,
+        "text": "If a fire (including a climate change-related fire), flood, earthquake, tsunami or other natural disaster, condition or event such as power outage, contamination event, water scarcity, terrorist attack, cybersecurity incident, physical security breach, political instability, act of war, civil unrest, localized labor unrest, or a public health crisis or epidemic negatively affects any of these facilities or regions, it could significantly disrupt the supply of wafers, components, equipment or services; impair customer demand; significantly affect our ability to manufacture or sell our products; or otherwise materially adversely affect our business and financial results.",
+        "iou": 1.0
+      },
+      {
+        "company": "Sandisk",
+        "cik": "0002023554",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 66371,
+        "end": 66557,
+        "text": "Climate change has in the past increased and is expected to continue to increase, the incidence and severity of certain natural disasters, including wildfires and adverse weather events.",
+        "iou": 0.5619
+      },
+      {
+        "company": "ServiceNow",
+        "cik": "0001373715",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 124726,
+        "end": 125281,
+        "text": "Natural disasters or other catastrophic events may damage or disrupt our operations, international commerce and the global economy, and thus could have a negative effect on our business. Our business operations are subject to interruption by natural disasters, flooding, fire, extreme heat, power shortages, pandemics, terrorism, political | 2025 Annual Report | 35 | Table of Contents\r\nPart I\r\n\r\nunrest, telecommunications failure, vandalism, cyberattacks, geopolitical instability, war, the effects of climate change and other events beyond our control.",
+        "iou": 0.6108
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 125148,
+        "end": 126494,
+        "text": "There are many risks that could affect these matters, including operator error or failure of equipment or processes, accidents, operating limitations that may be imposed by environmental or other regulatory requirements or in connection with joint owner or joint venture arrangements, failure of performance by counterparties, labor disputes, physical attacks, fuel or material supply interruptions and/or shortages, transmission disruption or capacity constraints, including with respect to the Southern Company system's and third parties' transmission, storage, and transportation facilities, inability to maintain reliability consistent with customer expectations as the traditional electric operating companies add generation, transmission, and related infrastructure to meet projected electric demand growth, compliance with mandatory reliability standards, including mandatory cyber security standards, implementation of new technologies, technology system failures, cyber intrusions, environmental events, such as spills or releases, supply chain disruptions, inflation, and catastrophic events such as fires, including wildfires, land movement, earthquakes, explosions, floods, high winds, tornadoes, hurricanes and other storms, solar flares, droughts, future pandemic health events, wars, political unrest, or other similar occurrences.",
+        "iou": 1.0
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 142218,
+        "end": 142612,
+        "text": "the traditional electric operating companies and Southern Power also need adequate access to water, which is drawn from nearby sources, to aid in the production of electricity. Any impact to their water resources could also limit the ability of the traditional electric operating companies and Southern Power to operate certain facilities, which could result in higher fuel and operating costs.",
+        "iou": 0.5198
+      },
+      {
+        "company": "Starbucks",
+        "cik": "0000829224",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 11764,
+        "end": 11913,
+        "text": "the potential impact on our supply chain and operations of adverse weather conditions, natural disasters, or significant increases in logistics costs",
+        "iou": 0.9933
+      },
+      {
+        "company": "Starbucks",
+        "cik": "0000829224",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 80125,
+        "end": 80380,
+        "text": "Any material disruption to our supply chain\u2014such as the loss of a roasting plant, logistics interruptions, trade restrictions, pandemics, labor shortages, natural disasters, or geopolitical conflicts\u2014could materially impact our business and profitability.",
+        "iou": 1.0
+      },
+      {
+        "company": "Starbucks",
+        "cik": "0000829224",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 82437,
+        "end": 82511,
+        "text": "Climate change and extreme weather affecting input costs and availability;",
+        "iou": 0.9867
+      },
+      {
+        "company": "Starbucks",
+        "cik": "0000829224",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 82713,
+        "end": 82768,
+        "text": "Natural or man-made disasters disrupting major markets;",
+        "iou": 0.9821
+      },
+      {
+        "company": "Texas Instruments",
+        "cik": "0000097476",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 36412,
+        "end": 36981,
+        "text": "Our results of operations could be affected by natural events in the locations in which we operate.  We have manufacturing, data and design facilities and other operations in locations subject to natural occurrences such as severe weather, geological events or epidemics that could adversely affect manufacturing capacity, availability and cost of key materials, services, utilities and equipment or otherwise disrupt operations. Climate change might exacerbate these occurrences or cause natural disasters to occur with greater frequency and with more intense effects.",
+        "iou": 0.5799
+      },
+      {
+        "company": "Uber",
+        "cik": "0001543151",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 154509,
+        "end": 155204,
+        "text": "Physical climate risks include risks related to extreme weather events or natural disasters, and include extreme storms and temperatures, flooding, droughts, freezes, wildfires, earthquakes and tsunamis, as well as chronic changes such as sea-level rise. Climate-related events, including the increasing frequency, severity and duration of extreme weather events and their impact on critical infrastructure in the United States and elsewhere, have the potential to disrupt our business, our third-party suppliers, and the business of merchants, Shippers, Carriers and Drivers using our platform, and may cause us to experience higher losses and additional costs to maintain or resume operations.",
+        "iou": 0.6854
+      },
+      {
+        "company": "Union Pacific  Corporation",
+        "cik": "0000100885",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 66969,
+        "end": 67633,
+        "text": "Climate change may cause severe weather conditions and other natural phenomena, including earthquakes, hurricanes, fires, floods, mudslides or landslides, extreme temperatures, avalanches, and significant precipitation. Severe weather conditions and other natural phenomena has in the past and could in the future cause line outages and other interruptions to our infrastructure. Any of these factors, individually or in operation with one or more of the other factors, or other unpredictable impacts of climate change could reduce the amount of traffic we handle and have a material adverse effect on our results of operations, financial condition, and liquidity.",
+        "iou": 1.0
+      },
+      {
+        "company": "United Parcel Service",
+        "cik": "0001090727",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 65844,
+        "end": 66322,
+        "text": "Severe weather or other natural or man-made disasters could materially adversely affect us.  The increased severity or frequency of certain weather conditions (including as a result of climate change) or other natural or man-made disasters, including storms, floods, fires, wind gusts, earthquakes, rising temperatures, epidemics, pandemics, conflicts, civil or political unrest, safety failures or terrorist attacks, have in the past and may in the future disrupt our business.",
+        "iou": 1.0
+      },
+      {
+        "company": "Visa Inc.",
+        "cik": "0001403161",
+        "period": "25",
+        "category": "Physical Risk",
+        "start": 141742,
+        "end": 142208,
+        "text": "outbreaks of illnesses, pandemics like COVID-19, or other local or global health issues, political uncertainties, international hostilities, armed conflicts, wars, civil unrest, climate-related events, including the increasing frequency of extreme weather events, impacts on or failures of the power grid, and natural disasters have to varying degrees negatively impacted our operations, clients, third-party suppliers, activities, and cross-border travel and spend.",
+        "iou": 0.9729
+      },
+      {
+        "company": "Walmart",
+        "cik": "0000104169",
+        "period": "26",
+        "category": "Physical Risk",
+        "start": 72349,
+        "end": 72696,
+        "text": "Natural disasters and weather conditions, which may include hurricanes, tropical storms, typhoons, floods, wildfires, cyclones, tornadoes, winter storms, droughts, extreme temperatures, could have a material adverse effect on our operations and financial performance, and a changing climate could exacerbate certain of these events and conditions.",
+        "iou": 0.701
+      }
+    ],
     "fp_spans": [
       {
         "company": "Advanced Micro Devices",
@@ -20838,6 +22264,7 @@
   },
   "Green Financing": {
     "tp_pairs": [],
+    "tp_spans": [],
     "fp_spans": [
       {
         "company": "Altria",
@@ -23554,6 +24981,68 @@
         "end": 23118,
         "iou": 0.7013,
         "pos_agreement": 0.9692
+      }
+    ],
+    "tp_spans": [
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Governance",
+        "start": 160281,
+        "end": 160619,
+        "text": "Chevron integrates climate change-related issues and the regulatory and other responses to these issues into its strategy and planning, capital investment reviews and risk management tools and processes, where it believes they are applicable. They are also factored into the company\u2019s long-range supply, demand and energy price forecasts.",
+        "iou": 0.5889
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Governance",
+        "start": 191497,
+        "end": 191817,
+        "text": "The objective of our Climate-related Risk Strategy is to manage climate-related risk, optimize opportunities and equip the company to respond to changes in key uncertainties, including government policies around the world, emissions reduction technologies, alternative energy technologies and changes in consumer trends.",
+        "iou": 0.6049
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Governance",
+        "start": 91410,
+        "end": 92200,
+        "text": "We align our assessment and reporting approach with the recommendations from the Global Reporting Initiative, Sustainability Accounting Standards Board, the Task Force on Climate-related Financial Disclosures, and applicable mandatory disclosure requirements. Evaluation of climate-related physical and transition risk is integrated into our enterprise risk management process (\u201cERM\u201d), which identifies and reports top enterprise risks in the short-, medium-, and long-term through industry research, surveys, and workshops with business leaders.             FedEx has conducted a dedicated Climate Risk Assessment to further analyze climate-related impacts, risks, and opportunities. This assessment complements the ERM framework and informs ongoing risk management and strategic planning.",
+        "iou": 0.8658
+      },
+      {
+        "company": "Linde plc",
+        "cik": "0001707925",
+        "period": "26",
+        "category": "Governance",
+        "start": 90036,
+        "end": 90358,
+        "text": "the Sustainability Committee of Linde's Board of Directors. The Sustainability \r\n23\r\n\r\nTable of Contents\r\n\r\nCommittee is responsible for oversight of the company's programs and policies related to environmental matters, including climate change, greenhouse gas reduction goals and decarbonization and clean energy efforts.",
+        "iou": 0.6646
+      },
+      {
+        "company": "Palo Alto Networks",
+        "cik": "0001327567",
+        "period": "26",
+        "category": "Governance",
+        "start": 84119,
+        "end": 84356,
+        "text": "The Governance and Sustainability Committee of the board of directors provides primary oversight of corporate responsibility and the board of directors and applicable committees receive regular updates on corporate responsibility topics.",
+        "iou": 1.0
+      },
+      {
+        "company": "Procter & Gamble",
+        "cik": "0000080424",
+        "period": "26",
+        "category": "Governance",
+        "start": 22564,
+        "end": 23118,
+        "text": "Sustainability related disclosures included in this Annual Report, our Proxy Statement and our sustainability reports are informed by standards and guidelines such as the Global Reporting Initiative (GRI), the Task Force on Climate-related Financial Disclosures (TCFD) and the Task Force on Nature-related Financial Disclosures (TNFD). The \u201cmateriality\u201d thresholds in those standards and guidelines may differ from the concept of \u201cmateriality\u201d for purposes of the federal securities laws and disclosures required by the SEC's rules in this Annual Report.",
+        "iou": 0.7013
       }
     ],
     "fp_spans": [
@@ -26546,6 +28035,578 @@
         "end": 81027,
         "iou": 1.0,
         "pos_agreement": 1.0
+      }
+    ],
+    "tp_spans": [
+      {
+        "company": "Applied Materials",
+        "cik": "0000006951",
+        "period": "25",
+        "category": "Regulatory Risk",
+        "start": 105515,
+        "end": 106170,
+        "text": "Compliance with such laws and regulations, as well as increased scrutiny from regulators, customers and other stakeholders on our sustainability practices, could result in additional costs and expose us to new risks. Any scrutiny of our greenhouse gas emissions or other sustainability disclosures, our failure to achieve related strategies and targets, or our failure to disclose our sustainability measures consistent with applicable laws and regulations or to the satisfaction of regulators or our stakeholders could negatively impact our reputation or performance.  We are subject to risks associated with environmental, health and safety regulations.",
+        "iou": 0.6055
+      },
+      {
+        "company": "AT&T",
+        "cik": "0000732717",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 51844,
+        "end": 52023,
+        "text": "legislation at state, federal and foreign government levels to change or increase regulation on our operations, which could result in additional costs of compliance or litigation.",
+        "iou": 1.0
+      },
+      {
+        "company": "Berkshire Hathaway",
+        "cik": "0001067983",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 144773,
+        "end": 145566,
+        "text": "Regulatory changes may adversely impact our future operating results.   Over time, regulatory initiatives have been adopted in the United States and elsewhere for a variety of reasons, including as responses to financial markets crises, global economic recessions, and social and environmental issues. Such initiatives address, for example, the regulation of banks and other major financial institutions, the regulation of products and services and environmental and climate change matters and income tax policy. These initiatives impact each of our businesses, albeit in varying ways. Increased regulatory compliance costs could have a significant negative impact on our operating businesses, as well as on the businesses in which we have significant, but not controlling, economic interests.",
+        "iou": 0.7597
+      },
+      {
+        "company": "Boeing",
+        "cik": "0000012927",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 73047,
+        "end": 73677,
+        "text": "Increasingly stringent aircraft performance standards and requirements including but not limited to manufacturing and product air pollutant emissions, potential carbon pricing mechanisms, and sustainability disclosure requirements in the U.S. and other jurisdictions may result in increased costs or reputational risks and could limit our ability to manufacture and/or market certain of our products at acceptable costs, or at all. For example, certain jurisdictions including the State of California and the European Union have enacted legislation which require more stringent greenhouse gas emissions and climate risk reporting.",
+        "iou": 0.6319
+      },
+      {
+        "company": "Bristol Myers Squibb",
+        "cik": "0000014272",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 147734,
+        "end": 148502,
+        "text": "There is an increased focus by foreign, federal, state, and local regulatory and legislative bodies, investors and other stakeholders regarding environmental sustainability and social impact policies relating to climate change, regulating greenhouse gas emissions, carbon taxes, emissions trading schemes, sustainability, human rights, inclusion and other policy matters, and disclosure regarding the foregoing, many of which may be ambiguous, inconsistent, dynamic or conflicting. We expect to experience or be subject to increased restrictions, compliance and assurance costs, recurring investments in data gathering and reporting systems, and legal expenses related to such new or changing legal or regulatory requirements, which could increase our operating costs.",
+        "iou": 0.8144
+      },
+      {
+        "company": "Capital One",
+        "cik": "0000927628",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 256699,
+        "end": 257029,
+        "text": "Further, there may be increased scrutiny of climate change-related policies, goals and disclosures, which could result in litigation and regulatory investigations and actions. We may incur additional costs and require additional resources as we evolve our strategy, practices and related disclosures with respect to these matters.",
+        "iou": 1.0
+      },
+      {
+        "company": "Chevron Corporation",
+        "cik": "0000093410",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 157934,
+        "end": 158553,
+        "text": "Requirements for these and other similar policies and programs are complex, ever changing, program specific and encompass: (1) the blending of renewable fuels into transportation fuels; (2) the purchasing, selling, utilizing and retiring of allowances and carbon credits; and (3) other emissions reduction measures including efficiency improvements and capturing GHG emissions. These compliance policies and programs have had and may continue to have negative impacts on the company now and in the future including, but not limited to, the displacement of hydrocarbon and other products and/or the impairment of assets.",
+        "iou": 0.543
+      },
+      {
+        "company": "Citigroup",
+        "cik": "0000831001",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 180478,
+        "end": 180661,
+        "text": "Diverging legislative and regulatory changes and uncertainties regarding climate-related risk management and disclosures can increase Citi\u2019s regulatory and compliance risks and costs.",
+        "iou": 0.5446
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 74948,
+        "end": 75346,
+        "text": "The implementation of current agreements and regulatory or judicial measures, as well as any future agreements or measures addressing climate change and GHG emissions, may adversely increase our capital and operating expenses, impact the demand for our products, impose taxes on our products or operations, or require us to purchase emission credits or reduce emissions of GHGs from our operations.",
+        "iou": 0.6611
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 79352,
+        "end": 79751,
+        "text": "In addition, we may face regulatory changes in the U.S. including, but not limited to, the enactment of tax law changes that adversely affect the fossil fuel industry, new methane emissions standards, requirements restricting or prohibiting flaring and subsurface water disposal, more stringent environmental impact studies and reviews and policies inhibiting or curtailing LNG or crude oil exports.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 182556,
+        "end": 183283,
+        "text": "Continuing political and social attention to the issue of global climate change has resulted in a broad range of proposed or promulgated state, national and international laws focusing on GHG emissions reduction. These laws apply or could apply in countries where we have interests or may have interests in the future. Additionally, some laws have been rescinded or delayed, creating policy swings that result in compliance uncertainty. Laws in this field continue to evolve and while it is not possible to accurately estimate either a timetable for implementation or our future compliance costs relating to implementation, such laws, if enacted, could have a material impact on our operational results and financial condition.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 186669,
+        "end": 187634,
+        "text": "The White House Council on Environmental Quality (CEQ) issued final National Environmental Policy Act implementation regulations (NEPA Phase 2) in 2024. Since then, the DC Circuit Court has suggested that CEQ lacks authority to adopt any binding regulations, introducing potential uncertainty into the regulatory process.   Climate Superfund laws. In 2024, New York and Vermont passed legislation seeking to hold certain energy companies financially responsible for state climate change mitigation and adaptation measures, following the \u201cpolluter pays\u201d model of existing Superfund laws. This responsibility may include paying into a fund for infrastructure repairs and recovery from extreme weather events that would otherwise be covered by the government. While only two U.S. states have enacted such laws to date, it is likely that more states will consider a similar approach. Compliance with such legislation may expose us to significant additional liabilities.",
+        "iou": 0.6642
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 187724,
+        "end": 188170,
+        "text": "Climate Private Action laws. In 2025, California, New Hampshire, and Oregon introduced bills seeking to create a private right of action for individuals to bring strict liability claims for alleged damages related to climate change impacts (including non-economic, actual and punitive damages). These bills also authorize insurance companies to pursue subrogation claims to recover damages for amounts paid to insureds for climate change impacts.",
+        "iou": 1.0
+      },
+      {
+        "company": "ConocoPhillips",
+        "cik": "0001163165",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 188933,
+        "end": 189713,
+        "text": "Governments and financial regulators are developing new reporting rules requiring increased disclosure around a range of sustainability topics. The patchwork of reporting standards that is developing may require significant increases in disclosures, which may be costly to implement. In June 2023 the International Sustainability Standards Board issued inaugural sustainability reporting standards; in October 2023 in California multiple bills were signed into law requiring climate-related disclosures for companies that conduct business in the state; in September 2024, the Australian Government passed legislation which mandated a new standard for climate-related disclosures; and in the EU, the Corporate Sustainability Reporting Directive is expected to be finalized in 2026.",
+        "iou": 0.6516
+      },
+      {
+        "company": "Danaher Corporation",
+        "cik": "0000313616",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 123805,
+        "end": 124204,
+        "text": "Concern over climate change can also result in new or additional legal, regulatory or quasi-regulatory requirements designed to reduce greenhouse gas emissions, mitigate the effects of climate change on the environment and/or increase disclosures with respect thereto, such as California laws requiring certain companies to disclose greenhouse gas emissions data and climate-related financial risks.",
+        "iou": 0.5929
+      },
+      {
+        "company": "Deere & Company",
+        "cik": "0000315189",
+        "period": "25",
+        "category": "Regulatory Risk",
+        "start": 117584,
+        "end": 117815,
+        "text": "Governmental actions designed to address climate change based on the emergence of new technologies and business models in connection with the transition to a lower-carbon economy could adversely affect John Deere and our customers.",
+        "iou": 1.0
+      },
+      {
+        "company": "Dell Technologies",
+        "cik": "0001571996",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 107163,
+        "end": 107441,
+        "text": "Evolving and varied stakeholder expectations and regulatory requirements with respect to sustainability and environmental, social, and governance (\u201cESG\u201d) activities could harm our reputation, adversely affect our business, and expose us to regulatory proceedings and litigation.",
+        "iou": 1.0
+      },
+      {
+        "company": "Dell Technologies",
+        "cik": "0001571996",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 108584,
+        "end": 108952,
+        "text": "In recent periods, regulators in various jurisdictions have increasingly expressed or pursued conflicting views, legislation, and expectations with respect to sustainability initiatives. Conflicting regulations and a lack of harmonization of legal and regulatory environments across the jurisdictions in which we operate may create enhanced compliance risks and costs.",
+        "iou": 1.0
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 19413,
+        "end": 19813,
+        "text": "State, federal and foreign legislative and regulatory initiatives, including costs of compliance with existing and future environmental requirements and/or uncertainty of applicability or changes to such legislative and regulatory initiatives, including those related to climate change, as well as rulings that affect cost and investment recovery or have an impact on rate structures or market prices",
+        "iou": 0.9975
+      },
+      {
+        "company": "Duke Energy",
+        "cik": "0001326160",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 128515,
+        "end": 130037,
+        "text": "The Duke Energy Registrants' operations, capital expenditures and financial results may be affected by regulatory changes related to the impacts of global climate change.  There is continued concern, and increasing and conflicting activism, both nationally and internationally, about global climate change. The EPA and state regulators have, and may adopt and implement, additional regulations to restrict emissions of GHGs to address global climate change, as well as reporting requirements regarding such emissions and related climate-goal claims. Certain local and state jurisdictions have also enacted laws to restrict or prevent new natural gas infrastructure. Increased regulation of GHG emissions and reporting requirements could impose significant additional costs on the Duke Energy Registrants' electric and natural gas operations, their suppliers and customers and affect demand for energy conservation and renewable products, which could impact both our electric and natural gas businesses. Regulatory changes and/or uncertainty of applicability of such legislative and regulatory initiatives could also result in generation facilities to be retired earlier than planned to achieve net-zero carbon emissions from electricity generation by 2050. Though we would plan to seek cost recovery for investments related to GHG emission reductions through regulatory rate structures, changes in the regulatory climate could result in the delay or failure to fully recover costs and investments, including in generation.",
+        "iou": 0.7983
+      },
+      {
+        "company": "Exxon Mobile Corp",
+        "cik": "0000034088",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 134447,
+        "end": 135031,
+        "text": "developments or changes in local, national, or international laws, regulations, taxes, trade sanctions, trade tariffs, or policies affecting our business, such as government policies supporting lower-carbon and new market investment opportunities, the punitive European taxes on the oil and gas sector and unequal support for different technological methods of emissions reduction or evolving, ambiguous, and unharmonized voluntary and mandatory standards or extraterritorial laws and regulations imposed by various jurisdictions related to sustainability and greenhouse gas reporting",
+        "iou": 1.0
+      },
+      {
+        "company": "FedEx",
+        "cik": "0001048911",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 70964,
+        "end": 71648,
+        "text": "The Clean Air Act grants the EPA and, through the preemption waiver process, the state of California the authority to set vehicle emission standards. In October 2023, the California Air Resources Board\u2019s (\u201cCARB\u201d) Advanced Clean Fleets (\u201cACF\u201d) rule requiring subject companies to add an increasing percentage of medium and heavy duty zero emission trucks became effective. The U.S. president signed congressional resolutions preventing California from implementing its ACF rule and its stricter emission standards for heavy-duty vehicles in June 2025. In response, California filed a lawsuit challenging the president\u2019s authority to prevent implementation of the program and standards.",
+        "iou": 0.6658
+      },
+      {
+        "company": "GE Aerospace",
+        "cik": "0000040545",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 136714,
+        "end": 137458,
+        "text": "Climate and environmental factors - Our business and financial performance may be adversely affected by climate and environmental factors, including changes in regulations, customer demand, technologies and extreme weather. Environmental and climate-related laws or regulations, including regulations on greenhouse gas emissions caps, carbon pricing and taxes, energy taxes, product fuel efficiency standards and mandatory disclosure obligations, as well as industry actions in response, continue to evolve and reflect a range of views among global regulators and other stakeholders; these may present risks to our business and financial results and increase our operational and compliance expenditures and those of our customers and suppliers.",
+        "iou": 0.6989
+      },
+      {
+        "company": "GE Aerospace",
+        "cik": "0000040545",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 176550,
+        "end": 176972,
+        "text": "changes in environmental and climate laws, regulations or policies (including emissions pricing and taxes, emissions standards or sustainable finance, among others) affecting the aerospace and defense sector could lead to additional costs or compliance requirements, a need for additional investment in product designs, require carbon offset investments or otherwise negatively impact our business or competitive position.",
+        "iou": 0.9701
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 12313,
+        "end": 12372,
+        "text": "Changes in energy, environmental, and tax laws and policies",
+        "iou": 0.9672
+      },
+      {
+        "company": "GE Vernova",
+        "cik": "0001996810",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 153414,
+        "end": 153775,
+        "text": "Regulatory and policy changes \u2013 Government policies and regulations, such as carbon pricing, renewable energy mandates, and \r\nsubsidies for renewable energy technologies, can significantly impact the power generation landscape. Staying ahead of regulatory \r\nchanges and adapting to new compliance requirements is crucial for maintaining a competitive advantage.",
+        "iou": 0.9972
+      },
+      {
+        "company": "General Dynamics",
+        "cik": "0000040533",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 82156,
+        "end": 83007,
+        "text": "Global climate change could negatively affect our business. Increased public awareness and concern regarding global climate change may result in state, federal or international requirements to reduce or mitigate global warming, such as the imposition of carbon pricing mechanisms, stricter limits on greenhouse gas emissions, or other business restrictions or compliance requirements regarding reducing or mitigating global climate change. If environmental or climate-change laws or regulations are adopted or changed that directly or indirectly impose significant new costs, operational restrictions or compliance requirements on our business, products, customers or suppliers, they could increase our costs, require additional capital expenditures, reduce our margins and adversely affect our business, results of operations and financial condition.",
+        "iou": 1.0
+      },
+      {
+        "company": "General Motors",
+        "cik": "0001467858",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 49371,
+        "end": 50611,
+        "text": "In Brazil, the National Institute of Metrology, Quality, and Technology, in collaboration with relevant agencies, promulgates and enforces fuel efficiency standards that are comparable to the U.S.' CAFE standards for light-duty and mid-size trucks and SUVs, including diesel vehicles. In 2024, Brazil\u2019s Programa Nacional de Mobilidade Verde e Inova\u00e7\u00e3o (MOVER Program) introduced more stringent fuel efficiency and emission requirements between 2024 and 2028.    In Mexico, the Secretariat of Environment and Natural Resources (SEMARNAT) promulgates GHG regulations with the current Phase 1 rule covering vehicles through the 2027 model year. A Phase 2 rule covering 2028\u20132032 model years is under development and it is expected that SEMARNAT will release a draft by the end of the year.    We have several options to comply with existing and potential new and amended regulations that we have utilized and may continue to utilize, including increasing production and sale of certain vehicles, such as EVs, and curtailing production of others, which could include profitable ICE vehicles; technology changes, including fuel consumption efficiency, and engine upgrades; payment of penalties; and/or the purchase of credits from third parties.",
+        "iou": 0.6339
+      },
+      {
+        "company": "General Motors",
+        "cik": "0001467858",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 77975,
+        "end": 78825,
+        "text": "Despite recent actions taken by the U.S. federal government to reduce the stringency of emissions and fuel economy regulations, we expect such regulations at the federal, state, or local level or in international jurisdictions to continue to evolve and, in the future, such regulations could require us to further limit emissions associated with customer use of products we sell, change our manufacturing processes or product portfolio, or undertake other activities that may require us to incur additional expense, including the purchase of emissions credits or the payment of penalties, which may be material. In addition, the reduction in the stringency of emissions regulations has slowed and may continue to slow consumer demand for EVs in North America. These requirements may increase the cost of, and/or diminish demand for, our ICE vehicles.",
+        "iou": 0.7188
+      },
+      {
+        "company": "General Motors",
+        "cik": "0001467858",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 79205,
+        "end": 79541,
+        "text": "Such regulations may cause disclosure requirements to shift and may increase the risk of litigation or regulatory action, which would result in increased costs (in our operations and supply chain), as well as risks to our reputation or consumer demand for our products if we do not meet demanding stakeholder expectations and standards.",
+        "iou": 0.5609
+      },
+      {
+        "company": "Goldman Sachs",
+        "cik": "0000886982",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 292052,
+        "end": 292924,
+        "text": "In the E.U., certain of our entities are expected to be subject in varying degrees to sustainability-related laws being implemented, including directives, such as the CSRD and the CSDDD, which would significantly expand the scope of sustainability disclosure requirements applicable to us and impose stringent due diligence requirements with respect to adverse human rights and environmental impacts. These, as well as any additional or heightened laws, regulations, guidance and expectations, many of which may have broad and extraterritorial application, have in the past subjected and may in the future subject us to different and conflicting requirements and expectations in the various jurisdictions in which we operate, and have in the past resulted in and could in the future result in increased regulatory, compliance or other costs or higher capital requirements.",
+        "iou": 1.0
+      },
+      {
+        "company": "Intel",
+        "cik": "0000050863",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 99167,
+        "end": 99271,
+        "text": "We continue to be subject to evolving climate-related disclosure requirements in multiple jurisdictions.",
+        "iou": 1.0
+      },
+      {
+        "company": "Intuit",
+        "cik": "0000896878",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 127499,
+        "end": 127657,
+        "text": "We also expect to face increasing regulatory requirements and regulatory scrutiny related to climate matters, resulting in higher associated compliance costs.",
+        "iou": 1.0
+      },
+      {
+        "company": "Linde plc",
+        "cik": "0001707925",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 86214,
+        "end": 86434,
+        "text": "Linde operates in jurisdictions that have, or are developing, laws and/or regulations to reduce or mitigate the adverse effects of GHG emissions and therefore faces a highly uncertain regulatory environment in this area.",
+        "iou": 1.0
+      },
+      {
+        "company": "Lockheed Martin",
+        "cik": "0000936468",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 39867,
+        "end": 40778,
+        "text": "Various jurisdictions around the world in which we operate, including the U.S., the European Union, the United Kingdom, Australia and certain U.S. States, have adopted or proposed laws related to climate and sustainability reporting. These and future laws, regulations or policies in response to concerns over GHG emissions such as carbon taxes, mandatory reporting and disclosure obligations, including environmental requirements for certain federal contractors and subcontractors, and changes in procurement policies, including the use of environmental goals in proposal evaluation, could significantly increase our operational and compliance burdens and costs. We monitor developments in climate change-related regulation for their potential effect on us and also have a comprehensive sustainability program that seeks to mitigate our impact on the environment, including targets to reduce our GHG emissions.",
+        "iou": 0.6326
+      },
+      {
+        "company": "Lockheed Martin",
+        "cik": "0000936468",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 115840,
+        "end": 116009,
+        "text": "Environmental regulations, including in relation to climate change, could adversely affect our future earnings as well as the affordability of our products and services.",
+        "iou": 1.0
+      },
+      {
+        "company": "Lockheed Martin",
+        "cik": "0000936468",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 119239,
+        "end": 119856,
+        "text": "The increasing global regulatory focus on greenhouse gas (GHG) emissions and their potential impacts relating to climate change could result in laws, regulations or policies that significantly increase our direct and indirect operational and compliance burdens, which could adversely affect our financial condition and results of operations. These laws, regulations or policies could take many forms, including carbon taxes, cap and trade regimes, increased efficiency standards, GHG reduction commitments, incentives or mandates for particular types of energy, disclosure requirements or changes in procurement laws.",
+        "iou": 1.0
+      },
+      {
+        "company": "Mastercard",
+        "cik": "0001141391",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 169855,
+        "end": 170713,
+        "text": "In addition, various jurisdictions are increasingly adopting or considering laws, regulations and oversight expectations that have or would impact us pertaining to environmental, social and governance matters, including required corporate reporting and disclosures. These requirements have resulted in, and are likely to continue to result in, increased compliance costs for our business and supply chain, which may increase our operating costs.   Moreover, as governments, investors and other stakeholders face pressure to address climate change and other environmental, social and governance matters, these stakeholders may express new expectations and focus investments in ways that could cause significant shifts in commerce and consumption behaviors. The impact of and uncertainty that could result from such shifts could ultimately impact our business.",
+        "iou": 0.5186
+      },
+      {
+        "company": "McDonald's",
+        "cik": "0000063908",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 141724,
+        "end": 141950,
+        "text": "Increasing scrutiny of such initiatives, including via legislative, regulatory or administrative developments and enforcement priorities, may create compliance challenges, reputational risks, and potential litigation exposure.",
+        "iou": 1.0
+      },
+      {
+        "company": "Merck & Co.",
+        "cik": "0000310158",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 168833,
+        "end": 169372,
+        "text": "In addition, the Company is subject to evolving mandatory and voluntary reporting, diligence and disclosure requirements, including the EU\u2019s Corporate Sustainability Reporting Directive (CSRD) and potentially the SEC\u2019s climate-related reporting requirements (which are currently stayed), the legislation in California requiring reporting of GHG emissions (which is currently subject to legal challenge) and climate risk (which is currently stayed pending appeal), and similar regulatory requirements in other jurisdictions outside the U.S.",
+        "iou": 0.6679
+      },
+      {
+        "company": "Microsoft",
+        "cik": "0000789019",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 111999,
+        "end": 112426,
+        "text": "Laws, regulations, and policies relating to environmental, social, and governance matters are being developed and formalized in Europe, the U.S., and elsewhere, which may include greenhouse gas emissions and energy usage caps, permitting, reporting, procurement, operational, and infrastructure-siting requirements as well as specific, target-driven environmental, social, and governance frameworks and disclosure requirements.",
+        "iou": 0.7531
+      },
+      {
+        "company": "Mondelez  International",
+        "cik": "0001103982",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 75796,
+        "end": 76773,
+        "text": "Increasing and disparate legal or regulatory restrictions on our labeling, advertising and consumer promotions, or our response to those restrictions, could limit our efforts to maintain, extend and expand our brands. This includes regulations such as front-of-pack labeling and selective food taxes in multiple jurisdictions as well as age-based or location-based restrictions on sales of products with certain nutritional profiles. Moreover, adverse publicity, regulatory developments or legal action against us, our employees, licensees, or other actors in our supply chain related to product quality and safety, where and how we manufacture our products, environmental concerns including climate change and waste management, human and workplace rights across our supply chain, alleged health implications of certain food products or processing methods, labor relations, or antitrust, anti-bribery and anti-corruption compliance could damage our reputation and brand health.",
+        "iou": 0.5558
+      },
+      {
+        "company": "Morgan Stanley",
+        "cik": "0000895421",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 134881,
+        "end": 135148,
+        "text": "Moreover, legislative or regulatory change regarding climate-related risks, including inconsistent requirements and uncertainties, could result in loss of revenue, or increased credit, market, liquidity, regulatory, compliance, reputational and other risks and costs.",
+        "iou": 0.5164
+      },
+      {
+        "company": "Nvidia",
+        "cik": "0001045810",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 110185,
+        "end": 111114,
+        "text": "Our business and those of our suppliers and customers is subject to sustainability-related laws, regulations and lawsuits. New or proposed regulations relating to carbon taxes, fuel or energy taxes, pollution limits, sustainability-related disclosure and governance and supply chain governance could result in greater direct costs, including costs associated with changes to manufacturing processes or the procurement of raw materials used in manufacturing processes, increased capital expenditures to improve facilities and equipment, higher compliance and energy costs to reduce emissions, other compliance costs, and greater indirect costs resulting from our customers and/or suppliers incurring additional compliance costs that are passed on to us. These costs and restrictions could harm our business and results of operations by increasing our expenses or requiring us to alter our operations and product design activities.",
+        "iou": 1.0
+      },
+      {
+        "company": "Palo Alto Networks",
+        "cik": "0001327567",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 210340,
+        "end": 210597,
+        "text": "We may be subject to increased regulations, reporting requirements, standards, or stakeholder expectations regarding climate change that may impact our business, increase compliance costs, and require additional investment in our operations and disclosures.",
+        "iou": 1.0
+      },
+      {
+        "company": "PepsiCo",
+        "cik": "0000077476",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 86061,
+        "end": 86762,
+        "text": "Also, there is continued focus in many jurisdictions in which our products are made, manufactured, distributed or sold regarding environmental policies relating to climate change, biodiversity loss, deforestation, regulating greenhouse gas emissions, energy policies and sustainability, including single-use plastics. This increased focus may result in new or increased legal and regulatory requirements, such as potential carbon pricing programs or revised product labeling requirements or other regulatory measures, which could, along with initiatives to meet our sustainability goals, continue to result in significant increased costs and require additional investments in facilities and equipment.",
+        "iou": 1.0
+      },
+      {
+        "company": "PepsiCo",
+        "cik": "0000077476",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 147783,
+        "end": 148122,
+        "text": "Certain jurisdictions in which our products are made, manufactured, distributed or sold have either imposed, or are considering imposing, new or increased legal and regulatory requirements to reduce or mitigate the potential effects of climate change, including regulation of greenhouse gas emissions and potential carbon pricing programs.",
+        "iou": 1.0
+      },
+      {
+        "company": "RTX Corporation",
+        "cik": "0000101829",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 46746,
+        "end": 47528,
+        "text": "we could be affected by future foreign or domestic laws or regulations imposed in response to concerns over climate change, and we monitor developments in environmental and climate-related laws and regulations and their potential impact to our business and financial condition. Changes in environmental and climate-related laws or regulations, including regulations on greenhouse gas emissions, carbon pricing, energy taxes, product efficiency standards, global chemical regulations, and mandatory disclosure obligations could lead to new or additional investment in product designs and facility upgrades and could increase our operational and environmental compliance expenditures, including increased energy and raw materials costs and costs associated with manufacturing changes.",
+        "iou": 0.9836
+      },
+      {
+        "company": "Sandisk",
+        "cik": "0002023554",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 124578,
+        "end": 125477,
+        "text": "Legislation has been, and may in the future be, enacted in locations where we manufacture, ship or sell our products, which could impair our ability to conduct business in certain jurisdictions or with certain customers and harm our operating results.              climate change and financial reform legislation is a significant topic of discussion and has generated and may continue to generate federal, international or other regulatory responses in the near future, which could substantially increase the complexity of our disclosure requirements and our compliance and operating costs. If we or our suppliers, customers or partners fail to timely comply with applicable legislation, certain customers may refuse to purchase our products or we may face increased operating costs as a result of taxes, fines or penalties, or legal liability and reputational damage, which could harm our business.",
+        "iou": 0.7197
+      },
+      {
+        "company": "Southern Company",
+        "cik": "0000092122",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 121091,
+        "end": 121576,
+        "text": "Additional GHG policies, including legislation, may emerge requiring the United States to accelerate its transition to a lower GHG emitting economy. The ultimate impact will depend on various factors, such as state adoption and implementation of requirements, natural gas prices, the development, deployment, and advancement of relevant energy technologies, the ability to recover costs through existing ratemaking provisions, and the outcome of pending and/or future legal challenges.",
+        "iou": 1.0
+      },
+      {
+        "company": "Starbucks",
+        "cik": "0000829224",
+        "period": "25",
+        "category": "Regulatory Risk",
+        "start": 95277,
+        "end": 95952,
+        "text": "We are subject to evolving and increasingly complex laws and regulations from various authorities and regulatory bodies. These rules\u2014often inconsistent across jurisdictions\u2014can increase compliance uncertainty and administrative costs. Additionally, growing stakeholder focus on responsible business matters has led to heightened expectations and regulatory requirements, such as extended producer responsibility obligations that relate to our product packaging, the EU\u2019s Corporate Sustainability Reporting Directive, or the state of California\u2019s new climate change disclosure requirements. The evolving obligations may increase compliance costs and the risk of noncompliance.",
+        "iou": 0.6519
+      },
+      {
+        "company": "Tesla, Inc.",
+        "cik": "0001318605",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 121329,
+        "end": 121646,
+        "text": "New, or changes in, environmental and climate change laws, regulations or rules could also lead to increased costs of compliance, including remediations of any discovered issues, and changes to our operations, which may be significant, and any failures to comply could result in significant expenses, delays or fines.",
+        "iou": 1.0
+      },
+      {
+        "company": "Tesla, Inc.",
+        "cik": "0001318605",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 122054,
+        "end": 122561,
+        "text": "We are also subject to laws and regulations applicable to the supply, manufacture, import, sale, service and performance of our products both domestically and abroad. For example, in countries outside of the U.S., we are required to meet standards relating to vehicle safety, fuel economy and emissions that are often materially different from equivalent requirements in the U.S., thus resulting in additional investment into the vehicles and systems to aim to ensure regulatory compliance in all countries.",
+        "iou": 0.6706
+      },
+      {
+        "company": "Texas Instruments",
+        "cik": "0000097476",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 47408,
+        "end": 48180,
+        "text": "Some of these complex laws, rules and regulations \u2013 for example, those related to environmental, safety and health requirements \u2013 may particularly affect us in the jurisdictions in which we manufacture products, especially if such laws and regulations: require the use of abatement equipment beyond what we currently employ; require the addition or elimination of a material or process to or from our current manufacturing processes; or impose costs, fees or reporting requirements on the direct or indirect use of energy, natural resources, or materials or gases used or emitted into the environment in connection with the manufacture of our products. A substitute for a prohibited material or process might not be available, or might not be available at reasonable cost.",
+        "iou": 1.0
+      },
+      {
+        "company": "Thermo Fisher  Scientific",
+        "cik": "0000097745",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 67659,
+        "end": 68373,
+        "text": "In addition, if legislation or regulations are enacted or promulgated in the U.S. or in any other jurisdiction in which we do business that impose more stringent restrictions and requirements than our current legal or regulatory obligations, we and companies in our supply chain may experience increased compliance burdens and costs to meet the regulatory obligations, which could cause disruption in the sourcing, manufacturing and distribution of our products and adversely affect our business, financial condition or results of operations. In addition, our adoption of certain standards or mandated compliance to certain requirements could necessitate additional investments that could impact our profitability.",
+        "iou": 1.0
+      },
+      {
+        "company": "Union Pacific  Corporation",
+        "cik": "0000100885",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 66733,
+        "end": 66968,
+        "text": "Compliance with laws or regulations related to climate change, along with defending and resolving legal claims and other litigation, could have a material adverse effect on our results of operations, financial condition, and liquidity.",
+        "iou": 1.0
+      },
+      {
+        "company": "United Parcel Service",
+        "cik": "0001090727",
+        "period": "26",
+        "category": "Regulatory Risk",
+        "start": 80706,
+        "end": 81027,
+        "text": "Regulations related to climate change, including reporting obligations, could materially increase our operating costs.  Regulation and required disclosures of greenhouse gas (\"GHG\") emissions and related matters exposes us to potentially significant new taxes, fees, disclosure and compliance obligations and other costs.",
+        "iou": 1.0
       }
     ],
     "fp_spans": [

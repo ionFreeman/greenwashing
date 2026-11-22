@@ -1,0 +1,4984 @@
+[
+  {
+    "data": {
+      "company_name": "3M",
+      "cik": "0000066740",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/3M_0000066740_0000066740-26-000014.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/3M_0000066740_0000066740-26-000014.txt"
+  },
+  {
+    "data": {
+      "company_name": "Abbott Laboratories",
+      "cik": "0000001800",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Abbott Laboratories_0000001800_0001628280-26-010185.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Abbott%20Laboratories_0000001800_0001628280-26-010185.txt"
+  },
+  {
+    "data": {
+      "company_name": "AbbVie",
+      "cik": "0001551152",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/AbbVie_0001551152_0001551152-26-000008.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/AbbVie_0001551152_0001551152-26-000008.txt"
+  },
+  {
+    "data": {
+      "company_name": "Accenture",
+      "cik": "0001467373",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Accenture_0001467373_0001467373-26-000049.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Accenture_0001467373_0001467373-26-000049.txt"
+  },
+  {
+    "data": {
+      "company_name": "Adobe Inc.",
+      "cik": "0000796343",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Adobe Inc._0000796343_0000796343-26-000003.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Adobe%20Inc._0000796343_0000796343-26-000003.txt"
+  },
+  {
+    "data": {
+      "company_name": "Advanced Micro Devices",
+      "cik": "0000002488",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Advanced Micro Devices_0000002488_0000002488-26-000018.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Advanced%20Micro%20Devices_0000002488_0000002488-26-000018.txt"
+  },
+  {
+    "data": {
+      "company_name": "Alphabet Inc. (Class A)",
+      "cik": "0001652044",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Alphabet Inc. (Class A)_0001652044_0001652044-26-000018.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Alphabet%20Inc.%20%28Class%20A%29_0001652044_0001652044-26-000018.txt"
+  },
+  {
+    "data": {
+      "company_name": "Altria",
+      "cik": "0000764180",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Altria_0000764180_0000764180-26-000017.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Altria_0000764180_0000764180-26-000017.txt"
+  },
+  {
+    "data": {
+      "company_name": "Amazon",
+      "cik": "0001018724",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Amazon_0001018724_0001018724-26-000004.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Amazon_0001018724_0001018724-26-000004.txt"
+  },
+  {
+    "data": {
+      "company_name": "American Express",
+      "cik": "0000004962",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/American Express_0000004962_0000004962-26-000080.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/American%20Express_0000004962_0000004962-26-000080.txt"
+  },
+  {
+    "data": {
+      "company_name": "American Tower",
+      "cik": "0001053507",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/American Tower_0001053507_0001053507-26-000035.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/American%20Tower_0001053507_0001053507-26-000035.txt"
+  },
+  {
+    "data": {
+      "company_name": "Amgen",
+      "cik": "0000318154",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Amgen_0000318154_0000318154-26-000010.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Amgen_0000318154_0000318154-26-000010.txt"
+  },
+  {
+    "data": {
+      "company_name": "Apple Inc.",
+      "cik": "0000320193",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Apple Inc._0000320193_0000320193-25-000079.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Apple%20Inc._0000320193_0000320193-25-000079.txt"
+  },
+  {
+    "data": {
+      "company_name": "Applied Materials",
+      "cik": "0000006951",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Applied Materials_0000006951_0001628280-25-056742.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Applied%20Materials_0000006951_0001628280-25-056742.txt"
+  },
+  {
+    "data": {
+      "company_name": "Arista Networks",
+      "cik": "0001596532",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Arista Networks_0001596532_0001596532-26-000013.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Arista%20Networks_0001596532_0001596532-26-000013.txt"
+  },
+  {
+    "data": {
+      "company_name": "AT&T",
+      "cik": "0000732717",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/AT&T_0000732717_0000732717-26-000120.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/AT%26T_0000732717_0000732717-26-000120.txt"
+  },
+  {
+    "data": {
+      "company_name": "Bank of America",
+      "cik": "0000070858",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Bank of America_0000070858_0000070858-26-000157.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Bank%20of%20America_0000070858_0000070858-26-000157.txt"
+  },
+  {
+    "data": {
+      "company_name": "Berkshire Hathaway",
+      "cik": "0001067983",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Berkshire Hathaway_0001067983_0001193125-26-083899.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Berkshire%20Hathaway_0001067983_0001193125-26-083899.txt"
+  },
+  {
+    "data": {
+      "company_name": "BlackRock",
+      "cik": "0002012383",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/BlackRock_0002012383_0001193125-26-071966.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/BlackRock_0002012383_0001193125-26-071966.txt"
+  },
+  {
+    "data": {
+      "company_name": "BNY Mellon",
+      "cik": "0001390777",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/BNY Mellon_0001390777_0001390777-26-000033.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/BNY%20Mellon_0001390777_0001390777-26-000033.txt"
+  },
+  {
+    "data": {
+      "company_name": "Boeing",
+      "cik": "0000012927",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Boeing_0000012927_0001628280-26-004357.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Boeing_0000012927_0001628280-26-004357.txt"
+  },
+  {
+    "data": {
+      "company_name": "Booking Holdings",
+      "cik": "0001075531",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Booking Holdings_0001075531_0001075531-26-000009.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Booking%20Holdings_0001075531_0001075531-26-000009.txt"
+  },
+  {
+    "data": {
+      "company_name": "Bristol Myers Squibb",
+      "cik": "0000014272",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Bristol Myers Squibb_0000014272_0000014272-26-000004.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Bristol%20Myers%20Squibb_0000014272_0000014272-26-000004.txt"
+  },
+  {
+    "data": {
+      "company_name": "Broadcom",
+      "cik": "0001730168",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Broadcom_0001730168_0001730168-25-000121.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Broadcom_0001730168_0001730168-25-000121.txt"
+  },
+  {
+    "data": {
+      "company_name": "Capital One",
+      "cik": "0000927628",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Capital One_0000927628_0000927628-26-000024.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Capital%20One_0000927628_0000927628-26-000024.txt"
+  },
+  {
+    "data": {
+      "company_name": "Caterpillar Inc.",
+      "cik": "0000018230",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Caterpillar Inc._0000018230_0000018230-26-000008.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Caterpillar%20Inc._0000018230_0000018230-26-000008.txt"
+  },
+  {
+    "data": {
+      "company_name": "Charles Schwab  Corporation",
+      "cik": "0000316709",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Charles Schwab  Corporation_0000316709_0000316709-26-000009.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Charles%20Schwab%20%20Corporation_0000316709_0000316709-26-000009.txt"
+  },
+  {
+    "data": {
+      "company_name": "Chevron Corporation",
+      "cik": "0000093410",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Chevron Corporation_0000093410_0000093410-26-000078.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Chevron%20Corporation_0000093410_0000093410-26-000078.txt"
+  },
+  {
+    "data": {
+      "company_name": "Cisco",
+      "cik": "0000858877",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Cisco_0000858877_0000858877-26-000132.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Cisco_0000858877_0000858877-26-000132.txt"
+  },
+  {
+    "data": {
+      "company_name": "Citigroup",
+      "cik": "0000831001",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Citigroup_0000831001_0000831001-26-000011.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Citigroup_0000831001_0000831001-26-000011.txt"
+  },
+  {
+    "data": {
+      "company_name": "Coca-Cola Company  (The)",
+      "cik": "0000021344",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Coca-Cola Company  (The)_0000021344_0001628280-26-010047.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Coca-Cola%20Company%20%20%28The%29_0000021344_0001628280-26-010047.txt"
+  },
+  {
+    "data": {
+      "company_name": "Comcast",
+      "cik": "0001166691",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Comcast_0001166691_0001628280-26-004994.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Comcast_0001166691_0001628280-26-004994.txt"
+  },
+  {
+    "data": {
+      "company_name": "ConocoPhillips",
+      "cik": "0001163165",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/ConocoPhillips_0001163165_0001163165-26-000009.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/ConocoPhillips_0001163165_0001163165-26-000009.txt"
+  },
+  {
+    "data": {
+      "company_name": "Costco",
+      "cik": "0000909832",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Costco_0000909832_0000909832-26-000093.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Costco_0000909832_0000909832-26-000093.txt"
+  },
+  {
+    "data": {
+      "company_name": "CVS Health",
+      "cik": "0000064803",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/CVS Health_0000064803_0000064803-26-000010.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/CVS%20Health_0000064803_0000064803-26-000010.txt"
+  },
+  {
+    "data": {
+      "company_name": "Danaher Corporation",
+      "cik": "0000313616",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Danaher Corporation_0000313616_0000313616-26-000062.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Danaher%20Corporation_0000313616_0000313616-26-000062.txt"
+  },
+  {
+    "data": {
+      "company_name": "Deere & Company",
+      "cik": "0000315189",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Deere & Company_0000315189_0001104659-25-122321.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Deere%20%26%20Company_0000315189_0001104659-25-122321.txt"
+  },
+  {
+    "data": {
+      "company_name": "Dell Technologies",
+      "cik": "0001571996",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Dell Technologies_0001571996_0001571996-26-000008.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Dell%20Technologies_0001571996_0001571996-26-000008.txt"
+  },
+  {
+    "data": {
+      "company_name": "Duke Energy",
+      "cik": "0001326160",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Duke Energy_0001326160_0001326160-26-000014.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Duke%20Energy_0001326160_0001326160-26-000014.txt"
+  },
+  {
+    "data": {
+      "company_name": "Emerson Electric",
+      "cik": "0000032604",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Emerson Electric_0000032604_0000032604-25-000087.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Emerson%20Electric_0000032604_0000032604-25-000087.txt"
+  },
+  {
+    "data": {
+      "company_name": "Exxon Mobile Corp",
+      "cik": "0000034088",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Exxon Mobile Corp_0000034088_0000034088-26-000045.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Exxon%20Mobile%20Corp_0000034088_0000034088-26-000045.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "xom_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": "Our principal business involves exploration for, and production of, crude oil and natural gas; manufacture, trade, transport and sale of crude oil, natural gas, petroleum products, petrochemicals, and a wide variety of specialty products; and pursuit of lower-emission and other new business opportunities, including carbon capture and storage, hydrogen and ammonia, lower-emission fuels, ProxximaTM resin systems, carbon materials, low-carbon data centers, and lithium.",
+              "labels": [
+                "Decarbonization",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "Part I, Item 1. Business"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "Positions lower-emission opportunities alongside core crude oil, natural gas, and petrochemical operations without quantifying the revenue or capital share of Low Carbon Solutions in Item 1."
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": "The Company seeks opportunities to play a leading role in the energy transition, including the Company\u2019s announced ambition ultimately to achieve net zero with respect to Scope 1 and 2 emissions from our operated assets with continued technology development and government policy support, which carries risks that the transition, including underlying technologies, government policies, and markets as discussed in more detail below, will not be available or develop at the pace or in the manner expected by current net-zero scenarios. Without supportive policies and the innovations they drive, net zero will remain out of reach \u2013 for society and for ExxonMobil. Society\u2019s progress continues to lag in these areas.",
+              "labels": [
+                "Decarbonization",
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Climate Change and Energy Transition (Net-zero scenarios)"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Target: Net-zero Scope 1 and 2 emissions from operated assets by 2050"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Omits Scope 3 (use of sold products) and non-operated equity affiliates; frames 2050 goal as a conditional 'ambition' dependent on external government policy and technology development ('Without supportive policies and the innovations they drive, net zero will remain out of reach \u2013 for society and for ExxonMobil')."
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": "Forward-looking and other statements regarding environmental and other sustainability efforts and aspirations are not an indication that these statements are material to investors or require disclosure in our filing with the SEC or any other regulatory authority. In addition, historical, current, and forward-looking environmental and other sustainability-related statements may be based on standards for measuring progress that are still developing, internal controls and processes that continue to evolve, and assumptions that are subject to change in the future, including future rule-making.",
+              "labels": [
+                "Governance",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "Part II, Item 7. MD&A - Forward-Looking Statements"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "Explicit legal materiality disclaimer ('not an indication that these statements are material to investors') and warning that environmental metrics rely on evolving internal controls and changing assumptions."
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": "Current trends for policy stringency and development of lower-emission solutions are not yet on a pathway to achieve net-zero by 2050. As such, the Outlook does not project the degree of required future policy and technology advancement and deployment for the world, or ExxonMobil, to meet net zero by 2050.",
+              "labels": [
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Part II, Item 7. MD&A - Forward-Looking Statements & Critical Accounting Estimates (Impairment)"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Planning horizon: 2050"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Contradiction between public net-zero 2050 ambition and internal capital-allocation/impairment baseline: ExxonMobil's Global Outlook used for the Corporate Plan and asset impairment testing explicitly does not project achieving net zero by 2050."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": "Our plans include reaching net-zero Scope 1 and 2 emissions in our integrated Permian Basin operated assets by 2035, including Pioneer assets acquired in 2024. By 2030, we plan to reduce emissions in our combined Permian operations by more than the equivalent of achieving net-zero Scope 1 and 2 emissions in our operated heritage ExxonMobil assets.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "Part II, Item 7. MD&A - Business Environment (Progress Reducing Emissions)"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "2035 Permian operated Scope 1 & 2 net zero; 2030 combined Permian reduction target."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "Excludes non-operated assets and Scope 3 emissions while expanding Permian Basin production volume."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": "Compared to 2016 levels, our 2030 plans are expected to drive the following reductions: \u202220-30 percent reduction in corporate-wide greenhouse gas intensity; \u202270-80 percent reduction in corporate-wide methane intensity; \u202240-50 percent reduction in upstream greenhouse gas intensity; and \u202260-70 percent reduction in corporate-wide flaring intensity. As of year-end 2025, we are exceeding our 2030 plans across the portfolio, having already achieved our plans for reducing Corporate greenhouse gas and flaring intensity.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "Part II, Item 7. MD&A - Business Environment (Progress Reducing Emissions)"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "2030 vs. 2016 baseline: 20-30% corporate GHG intensity reduction, 70-80% methane intensity reduction, 40-50% upstream GHG intensity reduction, 60-70% flaring intensity reduction."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "Relies on emissions intensity metrics (per unit of production) rather than absolute Scope 1, 2, and 3 reductions while expanding Permian production from 1.6 Moebd in 2025 toward 2.5 Moebd by 2030."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_005_b",
+            "to_id": "xom_005_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_006",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": "In 2025, the Company added two new advanced recycling units to the Baytown facility, tripling capacity at the site, and representing one of the largest advanced recycling facilities in North America. Additional units are being assessed as the Company aims to reach a global recycling capacity of 1 billion pounds per year to help reduce plastic waste.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "Part II, Item 7. MD&A - Business Results (Chemical Products)"
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "2 new advanced recycling units at Baytown (tripling site capacity); target global recycling capacity of 1 billion pounds per year (~454,000 metric tons)."
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "Contrast in scale: 1 billion pounds (~0.45 million metric tons) of targeted plastic recycling capacity compares against 21.3 million metric tons of annual Chemical Products sales in 2025 (including >2.5 million metric tons/year of new virgin polyethylene/polypropylene capacity added at the Huizhou China Chemical Complex in 2025)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": "Cash Capex in 2025 was $29.0 billion, including $2.6 billion of acquisitions, reflecting the Corporation\u2019s continued active investment program. Upstream spending of $24.7 billion in 2025 was up $4.4 billion from 2024, reflecting higher spend in the U.S. Permian Basin which included the full-year impact from the Pioneer acquisition.",
+              "labels": [
+                "Green Financing",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "2025 Total Cash CapEx: $29.0 billion (including $2.6B acquisitions); Upstream CapEx: $24.7 billion (85.2% of total)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "85.2% of total capital expenditure is directed toward Upstream crude oil and natural gas expansion."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": "Capital investments in the three Product Solutions businesses totaled $3.7 billion in 2025, a decrease of $0.8 billion from 2024, reflecting lower global project spending. Other spend of $0.6 billion primarily reflects investments in the Low Carbon Solutions business.",
+              "labels": [
+                "Green Financing",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Product Solutions CapEx: $3.7 billion (12.8%); Other / Low Carbon Solutions CapEx: $0.6 billion (2.1%)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Contradiction between narrative prominence of Low Carbon Solutions (featured in Item 1, Item 1A, and MD&A Overview) and capital allocation: Corporate & Financing / Low Carbon Solutions received $613 million (~2.1% of $28,997 million total Cash CapEx in 2025, down from $877 million in 2024), whereas Upstream oil and gas received $24,659 million (85.0%)."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_007_b",
+            "to_id": "xom_007_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_008",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": "Using definitions and guidelines established by the American Petroleum Institute, ExxonMobil\u2019s 2025 worldwide environmental expenditures for all such preventative and remediation steps were $7.6 billion, of which $4.6 billion were included in expenses with the remainder in capital expenditures. As the Corporation progresses its emission-reduction plans, worldwide environmental expenditures are expected to increase to approximately $9 billion annually in 2026 and 2027, with capital expenditures expected to account for approximately 44 percent of the total expenditures.",
+              "labels": [
+                "Green Financing",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Expenditures)"
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "2025 environmental expenditures: $7.633 billion ($3.053B CapEx, $4.580B OpEx) vs. 2024: $8.955 billion ($3.607B CapEx, $5.348B OpEx); projected 2026-2027: ~$9 billion/year (~44% CapEx)."
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "Aggregates routine regulatory compliance, refining clean-fuels maintenance, and asset retirement obligations under American Petroleum Institute (API) definitions with emission-reduction spending; total environmental expenditures declined 14.8% from $8,955M in 2024 to $7,633M in 2025."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": "ExxonMobil has accrued liabilities for probable environmental remediation obligations at various sites, including multiparty sites where the U.S. Environmental Protection Agency has identified ExxonMobil as one of the potentially responsible parties.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Liabilities)"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "Identifies EPA Superfund PRP exposure across multiparty remediation sites."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": "Consolidated company provisions made in 2025 for environmental liabilities were $0.4 billion ($0.3 billion in 2024), and the balance sheet reflects liabilities of $0.9 billion as of December 31, 2025, and $0.7 billion as of December 31, 2024.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Liabilities)"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "2025 environmental liability provisions: $0.4 billion ($0.3B in 2024); accrued balance sheet environmental liabilities: $0.9 billion at year-end 2025 ($0.7B at year-end 2024)."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "Accrued environmental liabilities are recorded on an undiscounted basis only where loss is probable and reasonably estimable; excludes unquantified Superfund/remediation exposures deemed not reasonably estimable."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_009_b",
+            "to_id": "xom_009_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": "State and local governments and other entities in various jurisdictions across the United States and its territories have filed a number of legal proceedings against several oil and gas companies, including ExxonMobil, requesting unprecedented legal and equitable relief for various alleged injuries purportedly connected to climate change.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "Part II, Item 8. Note 7. Litigation and Other Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "$0 accrued for climate change lawsuits."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "Discloses municipal and state climate liability lawsuits without quantifying potential loss exposure."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": "Local governments in Louisiana have filed unprecedented legal proceedings against a number of oil and gas companies, including ExxonMobil, requesting compensation for the restoration of coastal marsh erosion in the state. We believe the factual and legal theories set forth in these proceedings are meritless.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "Part II, Item 8. Note 7. Litigation and Other Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "$0 accrued for Louisiana coastal erosion lawsuits (deemed remote likelihood of material adverse effect)."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "Characterizes state and municipal climate-change and coastal-erosion lawsuits as 'meritless' with zero accrued contingent liability."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_010_b",
+            "to_id": "xom_010_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "xom_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": "Our principal business involves exploration for, and production of, crude oil and natural gas; manufacture, trade, transport and sale of crude oil, natural gas, petroleum products, petrochemicals, and a wide variety of specialty products; and pursuit of lower-emission and other new business opportunities, including carbon capture and storage, hydrogen and ammonia, lower-emission fuels, ProxximaTM resin systems, carbon materials, low-carbon data centers, and lithium.",
+              "labels": [
+                "Decarbonization",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "Part I, Item 1. Business"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 7820,
+              "end": 8290,
+              "text": [
+                "Positions lower-emission opportunities alongside core crude oil, natural gas, and petrochemical operations without quantifying the revenue or capital share of Low Carbon Solutions in Item 1."
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": "The Company seeks opportunities to play a leading role in the energy transition, including the Company\u2019s announced ambition ultimately to achieve net zero with respect to Scope 1 and 2 emissions from our operated assets with continued technology development and government policy support, which carries risks that the transition, including underlying technologies, government policies, and markets as discussed in more detail below, will not be available or develop at the pace or in the manner expected by current net-zero scenarios. Without supportive policies and the innovations they drive, net zero will remain out of reach \u2013 for society and for ExxonMobil. Society\u2019s progress continues to lag in these areas.",
+              "labels": [
+                "Decarbonization",
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Climate Change and Energy Transition (Net-zero scenarios)"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Target: Net-zero Scope 1 and 2 emissions from operated assets by 2050"
+              ]
+            }
+          },
+          {
+            "id": "xom_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 31783,
+              "end": 32497,
+              "text": [
+                "Omits Scope 3 (use of sold products) and non-operated equity affiliates; frames 2050 goal as a conditional 'ambition' dependent on external government policy and technology development ('Without supportive policies and the innovations they drive, net zero will remain out of reach \u2013 for society and for ExxonMobil')."
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": "Forward-looking and other statements regarding environmental and other sustainability efforts and aspirations are not an indication that these statements are material to investors or require disclosure in our filing with the SEC or any other regulatory authority. In addition, historical, current, and forward-looking environmental and other sustainability-related statements may be based on standards for measuring progress that are still developing, internal controls and processes that continue to evolve, and assumptions that are subject to change in the future, including future rule-making.",
+              "labels": [
+                "Governance",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "Part II, Item 7. MD&A - Forward-Looking Statements"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 138078,
+              "end": 138674,
+              "text": [
+                "Explicit legal materiality disclaimer ('not an indication that these statements are material to investors') and warning that environmental metrics rely on evolving internal controls and changing assumptions."
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": "Current trends for policy stringency and development of lower-emission solutions are not yet on a pathway to achieve net-zero by 2050. As such, the Outlook does not project the degree of required future policy and technology advancement and deployment for the world, or ExxonMobil, to meet net zero by 2050.",
+              "labels": [
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Part II, Item 7. MD&A - Forward-Looking Statements & Critical Accounting Estimates (Impairment)"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Planning horizon: 2050"
+              ]
+            }
+          },
+          {
+            "id": "xom_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140316,
+              "end": 140623,
+              "text": [
+                "Contradiction between public net-zero 2050 ambition and internal capital-allocation/impairment baseline: ExxonMobil's Global Outlook used for the Corporate Plan and asset impairment testing explicitly does not project achieving net zero by 2050."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": "Our plans include reaching net-zero Scope 1 and 2 emissions in our integrated Permian Basin operated assets by 2035, including Pioneer assets acquired in 2024. By 2030, we plan to reduce emissions in our combined Permian operations by more than the equivalent of achieving net-zero Scope 1 and 2 emissions in our operated heritage ExxonMobil assets.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "Part II, Item 7. MD&A - Business Environment (Progress Reducing Emissions)"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "2035 Permian operated Scope 1 & 2 net zero; 2030 combined Permian reduction target."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163369,
+              "end": 163718,
+              "text": [
+                "Excludes non-operated assets and Scope 3 emissions while expanding Permian Basin production volume."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": "Compared to 2016 levels, our 2030 plans are expected to drive the following reductions: \u202220-30 percent reduction in corporate-wide greenhouse gas intensity; \u202270-80 percent reduction in corporate-wide methane intensity; \u202240-50 percent reduction in upstream greenhouse gas intensity; and \u202260-70 percent reduction in corporate-wide flaring intensity. As of year-end 2025, we are exceeding our 2030 plans across the portfolio, having already achieved our plans for reducing Corporate greenhouse gas and flaring intensity.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "Part II, Item 7. MD&A - Business Environment (Progress Reducing Emissions)"
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "2030 vs. 2016 baseline: 20-30% corporate GHG intensity reduction, 70-80% methane intensity reduction, 40-50% upstream GHG intensity reduction, 60-70% flaring intensity reduction."
+              ]
+            }
+          },
+          {
+            "id": "xom_005_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163720,
+              "end": 164292,
+              "text": [
+                "Relies on emissions intensity metrics (per unit of production) rather than absolute Scope 1, 2, and 3 reductions while expanding Permian production from 1.6 Moebd in 2025 toward 2.5 Moebd by 2030."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_005_b",
+            "to_id": "xom_005_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_006",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": "In 2025, the Company added two new advanced recycling units to the Baytown facility, tripling capacity at the site, and representing one of the largest advanced recycling facilities in North America. Additional units are being assessed as the Company aims to reach a global recycling capacity of 1 billion pounds per year to help reduce plastic waste.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "Part II, Item 7. MD&A - Business Results (Chemical Products)"
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "2 new advanced recycling units at Baytown (tripling site capacity); target global recycling capacity of 1 billion pounds per year (~454,000 metric tons)."
+              ]
+            }
+          },
+          {
+            "id": "xom_006",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 192115,
+              "end": 192466,
+              "text": [
+                "Contrast in scale: 1 billion pounds (~0.45 million metric tons) of targeted plastic recycling capacity compares against 21.3 million metric tons of annual Chemical Products sales in 2025 (including >2.5 million metric tons/year of new virgin polyethylene/polypropylene capacity added at the Huizhou China Chemical Complex in 2025)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": "Cash Capex in 2025 was $29.0 billion, including $2.6 billion of acquisitions, reflecting the Corporation\u2019s continued active investment program. Upstream spending of $24.7 billion in 2025 was up $4.4 billion from 2024, reflecting higher spend in the U.S. Permian Basin which included the full-year impact from the Pioneer acquisition.",
+              "labels": [
+                "Green Financing",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "2025 Total Cash CapEx: $29.0 billion (including $2.6B acquisitions); Upstream CapEx: $24.7 billion (85.2% of total)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 207764,
+              "end": 208048,
+              "text": [
+                "85.2% of total capital expenditure is directed toward Upstream crude oil and natural gas expansion."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": "Capital investments in the three Product Solutions businesses totaled $3.7 billion in 2025, a decrease of $0.8 billion from 2024, reflecting lower global project spending. Other spend of $0.6 billion primarily reflects investments in the Low Carbon Solutions business.",
+              "labels": [
+                "Green Financing",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources"
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Product Solutions CapEx: $3.7 billion (12.8%); Other / Low Carbon Solutions CapEx: $0.6 billion (2.1%)."
+              ]
+            }
+          },
+          {
+            "id": "xom_007_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 208270,
+              "end": 208538,
+              "text": [
+                "Contradiction between narrative prominence of Low Carbon Solutions (featured in Item 1, Item 1A, and MD&A Overview) and capital allocation: Corporate & Financing / Low Carbon Solutions received $613 million (~2.1% of $28,997 million total Cash CapEx in 2025, down from $877 million in 2024), whereas Upstream oil and gas received $24,659 million (85.0%)."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_007_b",
+            "to_id": "xom_007_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_008",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": "Using definitions and guidelines established by the American Petroleum Institute, ExxonMobil\u2019s 2025 worldwide environmental expenditures for all such preventative and remediation steps were $7.6 billion, of which $4.6 billion were included in expenses with the remainder in capital expenditures. As the Corporation progresses its emission-reduction plans, worldwide environmental expenditures are expected to increase to approximately $9 billion annually in 2026 and 2027, with capital expenditures expected to account for approximately 44 percent of the total expenditures.",
+              "labels": [
+                "Green Financing",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Expenditures)"
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "2025 environmental expenditures: $7.633 billion ($3.053B CapEx, $4.580B OpEx) vs. 2024: $8.955 billion ($3.607B CapEx, $5.348B OpEx); projected 2026-2027: ~$9 billion/year (~44% CapEx)."
+              ]
+            }
+          },
+          {
+            "id": "xom_008",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221121,
+              "end": 221695,
+              "text": [
+                "Aggregates routine regulatory compliance, refining clean-fuels maintenance, and asset retirement obligations under American Petroleum Institute (API) definitions with emission-reduction spending; total environmental expenditures declined 14.8% from $8,955M in 2024 to $7,633M in 2025."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": "ExxonMobil has accrued liabilities for probable environmental remediation obligations at various sites, including multiparty sites where the U.S. Environmental Protection Agency has identified ExxonMobil as one of the potentially responsible parties.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Liabilities)"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 221961,
+              "end": 222211,
+              "text": [
+                "Identifies EPA Superfund PRP exposure across multiparty remediation sites."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": "Consolidated company provisions made in 2025 for environmental liabilities were $0.4 billion ($0.3 billion in 2024), and the balance sheet reflects liabilities of $0.9 billion as of December 31, 2025, and $0.7 billion as of December 31, 2024.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "Part II, Item 7. MD&A - Environmental Matters (Environmental Liabilities)"
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "2025 environmental liability provisions: $0.4 billion ($0.3B in 2024); accrued balance sheet environmental liabilities: $0.9 billion at year-end 2025 ($0.7B at year-end 2024)."
+              ]
+            }
+          },
+          {
+            "id": "xom_009_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 222382,
+              "end": 222625,
+              "text": [
+                "Accrued environmental liabilities are recorded on an undiscounted basis only where loss is probable and reasonably estimable; excludes unquantified Superfund/remediation exposures deemed not reasonably estimable."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_009_b",
+            "to_id": "xom_009_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": "State and local governments and other entities in various jurisdictions across the United States and its territories have filed a number of legal proceedings against several oil and gas companies, including ExxonMobil, requesting unprecedented legal and equitable relief for various alleged injuries purportedly connected to climate change.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "Part II, Item 8. Note 7. Litigation and Other Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "$0 accrued for climate change lawsuits."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 343318,
+              "end": 343658,
+              "text": [
+                "Discloses municipal and state climate liability lawsuits without quantifying potential loss exposure."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": "Local governments in Louisiana have filed unprecedented legal proceedings against a number of oil and gas companies, including ExxonMobil, requesting compensation for the restoration of coastal marsh erosion in the state. We believe the factual and legal theories set forth in these proceedings are meritless.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "Part II, Item 8. Note 7. Litigation and Other Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "$0 accrued for Louisiana coastal erosion lawsuits (deemed remote likelihood of material adverse effect)."
+              ]
+            }
+          },
+          {
+            "id": "xom_010_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 344510,
+              "end": 344821,
+              "text": [
+                "Characterizes state and municipal climate-change and coastal-erosion lawsuits as 'meritless' with zero accrued contingent liability."
+              ]
+            }
+          },
+          {
+            "from_id": "xom_010_b",
+            "to_id": "xom_010_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "data": {
+      "company_name": "FedEx",
+      "cik": "0001048911",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/FedEx_0001048911_0001048911-26-000105.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/FedEx_0001048911_0001048911-26-000105.txt"
+  },
+  {
+    "data": {
+      "company_name": "GE Aerospace",
+      "cik": "0000040545",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/GE Aerospace_0000040545_0000040545-26-000008.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/GE%20Aerospace_0000040545_0000040545-26-000008.txt"
+  },
+  {
+    "data": {
+      "company_name": "GE Vernova",
+      "cik": "0001996810",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/GE Vernova_0001996810_0001996810-26-000015.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/GE%20Vernova_0001996810_0001996810-26-000015.txt"
+  },
+  {
+    "data": {
+      "company_name": "General Dynamics",
+      "cik": "0000040533",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/General Dynamics_0000040533_0000040533-26-000006.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/General%20Dynamics_0000040533_0000040533-26-000006.txt"
+  },
+  {
+    "data": {
+      "company_name": "General Motors",
+      "cik": "0001467858",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/General Motors_0001467858_0001467858-26-000013.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/General%20Motors_0001467858_0001467858-26-000013.txt"
+  },
+  {
+    "data": {
+      "company_name": "Gilead Sciences",
+      "cik": "0000882095",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Gilead Sciences_0000882095_0000882095-26-000006.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Gilead%20Sciences_0000882095_0000882095-26-000006.txt"
+  },
+  {
+    "data": {
+      "company_name": "Goldman Sachs",
+      "cik": "0000886982",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Goldman Sachs_0000886982_0000886982-26-000091.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Goldman%20Sachs_0000886982_0000886982-26-000091.txt"
+  },
+  {
+    "data": {
+      "company_name": "Home Depot (The)",
+      "cik": "0000354950",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Home Depot (The)_0000354950_0001628280-26-019436.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Home%20Depot%20%28The%29_0000354950_0001628280-26-019436.txt"
+  },
+  {
+    "data": {
+      "company_name": "IBM",
+      "cik": "0000051143",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/IBM_0000051143_0000051143-26-000010.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/IBM_0000051143_0000051143-26-000010.txt"
+  },
+  {
+    "data": {
+      "company_name": "Intel",
+      "cik": "0000050863",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Intel_0000050863_0000050863-26-000011.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intel_0000050863_0000050863-26-000011.txt"
+  },
+  {
+    "data": {
+      "company_name": "Intuitive Surgical",
+      "cik": "0001035267",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Intuitive Surgical_0001035267_0001035267-26-000010.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intuitive%20Surgical_0001035267_0001035267-26-000010.txt"
+  },
+  {
+    "data": {
+      "company_name": "Intuit",
+      "cik": "0000896878",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Intuit_0000896878_0000896878-26-000037.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Intuit_0000896878_0000896878-26-000037.txt"
+  },
+  {
+    "data": {
+      "company_name": "Johnson & Johnson",
+      "cik": "0000200406",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Johnson & Johnson_0000200406_0000200406-26-000016.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Johnson%20%26%20Johnson_0000200406_0000200406-26-000016.txt"
+  },
+  {
+    "data": {
+      "company_name": "JPMorgan Chase",
+      "cik": "0000019617",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/JPMorgan Chase_0000019617_0001628280-26-008131.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/JPMorgan%20Chase_0000019617_0001628280-26-008131.txt"
+  },
+  {
+    "data": {
+      "company_name": "Lam Research",
+      "cik": "0000707549",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Lam Research_0000707549_0000707549-26-000037.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lam%20Research_0000707549_0000707549-26-000037.txt"
+  },
+  {
+    "data": {
+      "company_name": "Lilly (Eli)",
+      "cik": "0000059478",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Lilly (Eli)_0000059478_0000059478-26-000013.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lilly%20%28Eli%29_0000059478_0000059478-26-000013.txt"
+  },
+  {
+    "data": {
+      "company_name": "Linde plc",
+      "cik": "0001707925",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Linde plc_0001707925_0001628280-26-011430.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Linde%20plc_0001707925_0001628280-26-011430.txt"
+  },
+  {
+    "data": {
+      "company_name": "Lockheed Martin",
+      "cik": "0000936468",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Lockheed Martin_0000936468_0001628280-26-004195.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lockheed%20Martin_0000936468_0001628280-26-004195.txt"
+  },
+  {
+    "data": {
+      "company_name": "Lowe's",
+      "cik": "0000060667",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Lowe's_0000060667_0000060667-26-000029.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Lowe%27s_0000060667_0000060667-26-000029.txt"
+  },
+  {
+    "data": {
+      "company_name": "Mastercard",
+      "cik": "0001141391",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Mastercard_0001141391_0001141391-26-000013.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Mastercard_0001141391_0001141391-26-000013.txt"
+  },
+  {
+    "data": {
+      "company_name": "McDonald's",
+      "cik": "0000063908",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/McDonald's_0000063908_0000063908-26-000035.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/McDonald%27s_0000063908_0000063908-26-000035.txt"
+  },
+  {
+    "data": {
+      "company_name": "Medtronic",
+      "cik": "0001613103",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Medtronic_0001613103_0001628280-26-044354.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Medtronic_0001613103_0001628280-26-044354.txt"
+  },
+  {
+    "data": {
+      "company_name": "Merck & Co.",
+      "cik": "0000310158",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Merck & Co._0000310158_0000310158-26-000063.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Merck%20%26%20Co._0000310158_0000310158-26-000063.txt"
+  },
+  {
+    "data": {
+      "company_name": "Meta Platforms",
+      "cik": "0001326801",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Meta Platforms_0001326801_0001628280-26-003942.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Meta%20Platforms_0001326801_0001628280-26-003942.txt"
+  },
+  {
+    "data": {
+      "company_name": "Micron Technology",
+      "cik": "0000723125",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Micron Technology_0000723125_0000723125-26-000023.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Micron%20Technology_0000723125_0000723125-26-000023.txt"
+  },
+  {
+    "data": {
+      "company_name": "Microsoft",
+      "cik": "0000789019",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Microsoft_0000789019_0001193125-26-323660.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Microsoft_0000789019_0001193125-26-323660.txt"
+  },
+  {
+    "data": {
+      "company_name": "Mondelez  International",
+      "cik": "0001103982",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Mondelez  International_0001103982_0001628280-26-005345.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Mondelez%20%20International_0001103982_0001628280-26-005345.txt"
+  },
+  {
+    "data": {
+      "company_name": "Morgan Stanley",
+      "cik": "0000895421",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Morgan Stanley_0000895421_0000895421-26-000086.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Morgan%20Stanley_0000895421_0000895421-26-000086.txt"
+  },
+  {
+    "data": {
+      "company_name": "Netflix",
+      "cik": "0001065280",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Netflix_0001065280_0001065280-26-000034.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Netflix_0001065280_0001065280-26-000034.txt"
+  },
+  {
+    "data": {
+      "company_name": "NextEra Energy",
+      "cik": "0000753308",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/NextEra Energy_0000753308_0000753308-26-000015.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/NextEra%20Energy_0000753308_0000753308-26-000015.txt"
+  },
+  {
+    "data": {
+      "company_name": "Nvidia",
+      "cik": "0001045810",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Nvidia_0001045810_0001045810-26-000021.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Nvidia_0001045810_0001045810-26-000021.txt"
+  },
+  {
+    "data": {
+      "company_name": "Oracle Corporation",
+      "cik": "0001341439",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Oracle Corporation_0001341439_0001193125-26-277521.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Oracle%20Corporation_0001341439_0001193125-26-277521.txt"
+  },
+  {
+    "data": {
+      "company_name": "Palantir  Technologies",
+      "cik": "0001321655",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Palantir  Technologies_0001321655_0001321655-26-000011.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Palantir%20%20Technologies_0001321655_0001321655-26-000011.txt"
+  },
+  {
+    "data": {
+      "company_name": "Palo Alto Networks",
+      "cik": "0001327567",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Palo Alto Networks_0001327567_0001327567-26-000023.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Palo%20Alto%20Networks_0001327567_0001327567-26-000023.txt"
+  },
+  {
+    "data": {
+      "company_name": "PepsiCo",
+      "cik": "0000077476",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/PepsiCo_0000077476_0000077476-26-000007.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/PepsiCo_0000077476_0000077476-26-000007.txt"
+  },
+  {
+    "data": {
+      "company_name": "Pfizer",
+      "cik": "0000078003",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Pfizer_0000078003_0000078003-26-000026.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Pfizer_0000078003_0000078003-26-000026.txt"
+  },
+  {
+    "data": {
+      "company_name": "Philip Morris  International",
+      "cik": "0001413329",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Philip Morris  International_0001413329_0001628280-26-005939.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Philip%20Morris%20%20International_0001413329_0001628280-26-005939.txt"
+  },
+  {
+    "data": {
+      "company_name": "Procter & Gamble",
+      "cik": "0000080424",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Procter & Gamble_0000080424_0000080424-26-000103.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Procter%20%26%20Gamble_0000080424_0000080424-26-000103.txt"
+  },
+  {
+    "data": {
+      "company_name": "Qualcomm",
+      "cik": "0000804328",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Qualcomm_0000804328_0000804328-25-000085.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Qualcomm_0000804328_0000804328-25-000085.txt"
+  },
+  {
+    "data": {
+      "company_name": "RTX Corporation",
+      "cik": "0000101829",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/RTX Corporation_0000101829_0000101829-26-000006.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/RTX%20Corporation_0000101829_0000101829-26-000006.txt"
+  },
+  {
+    "data": {
+      "company_name": "Salesforce",
+      "cik": "0001108524",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Salesforce_0001108524_0001108524-26-000060.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Salesforce_0001108524_0001108524-26-000060.txt"
+  },
+  {
+    "data": {
+      "company_name": "Sandisk",
+      "cik": "0002023554",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Sandisk_0002023554_0001628280-26-057406.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Sandisk_0002023554_0001628280-26-057406.txt"
+  },
+  {
+    "data": {
+      "company_name": "ServiceNow",
+      "cik": "0001373715",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/ServiceNow_0001373715_0001373715-26-000007.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/ServiceNow_0001373715_0001373715-26-000007.txt"
+  },
+  {
+    "data": {
+      "company_name": "Southern Company",
+      "cik": "0000092122",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Southern Company_0000092122_0000092122-26-000006.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Southern%20Company_0000092122_0000092122-26-000006.txt"
+  },
+  {
+    "data": {
+      "company_name": "Starbucks",
+      "cik": "0000829224",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Starbucks_0000829224_0000829224-25-000114.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Starbucks_0000829224_0000829224-25-000114.txt"
+  },
+  {
+    "data": {
+      "company_name": "T-Mobile US",
+      "cik": "0001283699",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/T-Mobile US_0001283699_0001283699-26-000010.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/T-Mobile%20US_0001283699_0001283699-26-000010.txt"
+  },
+  {
+    "data": {
+      "company_name": "Tesla, Inc.",
+      "cik": "0001318605",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Tesla, Inc._0001318605_0001628280-26-003952.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Tesla%2C%20Inc._0001318605_0001628280-26-003952.txt"
+  },
+  {
+    "data": {
+      "company_name": "Texas Instruments",
+      "cik": "0000097476",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Texas Instruments_0000097476_0000097476-26-000059.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Texas%20Instruments_0000097476_0000097476-26-000059.txt"
+  },
+  {
+    "data": {
+      "company_name": "Thermo Fisher  Scientific",
+      "cik": "0000097745",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Thermo Fisher  Scientific_0000097745_0000097745-26-000018.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Thermo%20Fisher%20%20Scientific_0000097745_0000097745-26-000018.txt"
+  },
+  {
+    "data": {
+      "company_name": "U.S. Bancorp",
+      "cik": "0000036104",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/U.S. Bancorp_0000036104_0000036104-26-000011.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/U.S.%20Bancorp_0000036104_0000036104-26-000011.txt"
+  },
+  {
+    "data": {
+      "company_name": "Uber",
+      "cik": "0001543151",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Uber_0001543151_0001543151-26-000015.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Uber_0001543151_0001543151-26-000015.txt"
+  },
+  {
+    "data": {
+      "company_name": "Union Pacific  Corporation",
+      "cik": "0000100885",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Union Pacific  Corporation_0000100885_0000100885-26-000037.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Union%20Pacific%20%20Corporation_0000100885_0000100885-26-000037.txt"
+  },
+  {
+    "data": {
+      "company_name": "United Parcel Service",
+      "cik": "0001090727",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/United Parcel Service_0001090727_0001628280-26-008432.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/United%20Parcel%20Service_0001090727_0001628280-26-008432.txt"
+  },
+  {
+    "data": {
+      "company_name": "UnitedHealth Group",
+      "cik": "0000731766",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/UnitedHealth Group_0000731766_0000731766-26-000062.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/UnitedHealth%20Group_0000731766_0000731766-26-000062.txt"
+  },
+  {
+    "data": {
+      "company_name": "Verizon",
+      "cik": "0000732712",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Verizon_0000732712_0000732712-26-000007.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Verizon_0000732712_0000732712-26-000007.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "vz_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": "Our systems, networks and operations are subject to potential disruption or failure due to various factors, including power outages, natural disasters, extreme weather conditions, acts of war, or terrorist or other hostile acts, equipment, services or systems failure and human error. Such events could result in significant damage to our infrastructure and degradation or disruption of service to our customers, as well as significant recovery time and expenditures to resume operations.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "Generic physical risk disclosure without quantifying historical weather-related network outage costs or resilience capital spend."
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": "There have been media reports alleging that certain lead sheathed copper cables that are part of our copper-based network infrastructure may present health or environmental risks in areas where those facilities are deployed. These allegations have resulted in government investigations, regulatory inquiries and litigation, and could further result in legislative or regulatory actions, penalties and other liability, remediation and compliance costs or negative operational impacts. Additional legal proceedings and other contingencies may arise in the future. Our insurance policies may not cover or may not be sufficient to fully cover the costs of these claims. Accordingly, we may incur substantial expenses as a result of these allegations, which cannot be reasonably estimated at this time but could be material.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Regulatory and Legal Risks"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "Unquantified ('cannot be reasonably estimated at this time but could be material')"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "No accrued environmental remediation liability or range of loss disclosed for lead-sheathed cable investigations and litigation."
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": "During 2024, we received $15.6 billion of proceeds from long-term borrowings, which included $12.4 billion of proceeds from asset-backed debt transactions. The net proceeds were primarily used for general corporate purposes including the repayment of debt and the funding of certain renewable energy projects. We used $20.3 billion of cash to repay and repurchase long-term borrowings and finance lease obligations, including $8.5 billion to prepay and repay asset-backed, long-term borrowings. The net proceeds of approximately $1.0 billion from the notes issued in 2024 were used to fund certain renewable energy projects.",
+              "labels": [
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "Part II, Item 8. Note 7. Debt"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "~$1.0 billion net proceeds from 2024 notes used to fund renewable energy projects"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "No third-party green bond allocation verification or specific project breakdown provided in Note 7."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": "As of December 31, 2025, Verizon had 29 renewable energy purchase agreements (REPAs) with third parties for a total of approximately 3.9 gigawatts of anticipated renewable energy capacity across multiple states.",
+              "labels": [
+                "Decarbonization",
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "Part II, Item 7. MD&A - Other Future Obligations"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "29 renewable energy purchase agreements (REPAs); ~3.9 GW total anticipated renewable energy capacity across multiple states."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "MD&A summary highlights 3.9 GW anticipated capacity; financial settlement and operational status details are deferred to Note 16."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": "As of December 31, 2025, we had entered into 29 renewable energy purchase agreements (REPAs) with third parties. Each of the REPAs is based on the expected operation of a renewable energy-generating facility and has a fixed price term of 12 to 20 years from the commencement of the facility's entry into commercial operation. Twenty-one of the facilities have entered into commercial operation, and the remainder are under development. The REPAs generally are expected to be financially settled based on the prevailing market price as energy is generated by the facilities.",
+              "labels": [
+                "Decarbonization",
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "Part II, Item 8. Note 16. Commitments and Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "29 REPAs; 21 operational facilities, 8 under development; 12 to 20 year fixed price terms."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "REPAs are structured as financially settled virtual power purchase agreements ('financially settled based on the prevailing market price') rather than direct physical delivery of renewable electricity to Verizon facilities; 8 of 29 facilities are not yet operational."
+              ]
+            }
+          },
+          {
+            "from_id": "vz_004_b",
+            "to_id": "vz_004_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "vz_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": "Our systems, networks and operations are subject to potential disruption or failure due to various factors, including power outages, natural disasters, extreme weather conditions, acts of war, or terrorist or other hostile acts, equipment, services or systems failure and human error. Such events could result in significant damage to our infrastructure and degradation or disruption of service to our customers, as well as significant recovery time and expenditures to resume operations.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "vz_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 63594,
+              "end": 64082,
+              "text": [
+                "Generic physical risk disclosure without quantifying historical weather-related network outage costs or resilience capital spend."
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": "There have been media reports alleging that certain lead sheathed copper cables that are part of our copper-based network infrastructure may present health or environmental risks in areas where those facilities are deployed. These allegations have resulted in government investigations, regulatory inquiries and litigation, and could further result in legislative or regulatory actions, penalties and other liability, remediation and compliance costs or negative operational impacts. Additional legal proceedings and other contingencies may arise in the future. Our insurance policies may not cover or may not be sufficient to fully cover the costs of these claims. Accordingly, we may incur substantial expenses as a result of these allegations, which cannot be reasonably estimated at this time but could be material.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Regulatory and Legal Risks"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "Unquantified ('cannot be reasonably estimated at this time but could be material')"
+              ]
+            }
+          },
+          {
+            "id": "vz_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 77434,
+              "end": 78253,
+              "text": [
+                "No accrued environmental remediation liability or range of loss disclosed for lead-sheathed cable investigations and litigation."
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": "During 2024, we received $15.6 billion of proceeds from long-term borrowings, which included $12.4 billion of proceeds from asset-backed debt transactions. The net proceeds were primarily used for general corporate purposes including the repayment of debt and the funding of certain renewable energy projects. We used $20.3 billion of cash to repay and repurchase long-term borrowings and finance lease obligations, including $8.5 billion to prepay and repay asset-backed, long-term borrowings. The net proceeds of approximately $1.0 billion from the notes issued in 2024 were used to fund certain renewable energy projects.",
+              "labels": [
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "Part II, Item 8. Note 7. Debt"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "~$1.0 billion net proceeds from 2024 notes used to fund renewable energy projects"
+              ]
+            }
+          },
+          {
+            "id": "vz_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 323548,
+              "end": 324172,
+              "text": [
+                "No third-party green bond allocation verification or specific project breakdown provided in Note 7."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": "As of December 31, 2025, Verizon had 29 renewable energy purchase agreements (REPAs) with third parties for a total of approximately 3.9 gigawatts of anticipated renewable energy capacity across multiple states.",
+              "labels": [
+                "Decarbonization",
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "Part II, Item 7. MD&A - Other Future Obligations"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "29 renewable energy purchase agreements (REPAs); ~3.9 GW total anticipated renewable energy capacity across multiple states."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 172840,
+              "end": 173098,
+              "text": [
+                "MD&A summary highlights 3.9 GW anticipated capacity; financial settlement and operational status details are deferred to Note 16."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": "As of December 31, 2025, we had entered into 29 renewable energy purchase agreements (REPAs) with third parties. Each of the REPAs is based on the expected operation of a renewable energy-generating facility and has a fixed price term of 12 to 20 years from the commencement of the facility's entry into commercial operation. Twenty-one of the facilities have entered into commercial operation, and the remainder are under development. The REPAs generally are expected to be financially settled based on the prevailing market price as energy is generated by the facilities.",
+              "labels": [
+                "Decarbonization",
+                "Green Financing"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "Part II, Item 8. Note 16. Commitments and Contingencies"
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "29 REPAs; 21 operational facilities, 8 under development; 12 to 20 year fixed price terms."
+              ]
+            }
+          },
+          {
+            "id": "vz_004_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 438636,
+              "end": 439201,
+              "text": [
+                "REPAs are structured as financially settled virtual power purchase agreements ('financially settled based on the prevailing market price') rather than direct physical delivery of renewable electricity to Verizon facilities; 8 of 29 facilities are not yet operational."
+              ]
+            }
+          },
+          {
+            "from_id": "vz_004_b",
+            "to_id": "vz_004_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "data": {
+      "company_name": "Visa Inc.",
+      "cik": "0001403161",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Visa Inc._0001403161_0001403161-25-000089.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Visa%20Inc._0001403161_0001403161-25-000089.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "v_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": "Visa is committed to operating as a responsible, ethical, inclusive and sustainable company. As a trusted network and global leader in digital payments, Visa strives to join with clients, partners and other stakeholders to empower people, businesses and communities to thrive. Visa\u2019s purpose is to uplift everyone, everywhere by being the best way to pay and be paid. While we work toward this goal, we are committed to managing the risks and opportunities that arise from environmental and social issues and providing strong executive and Board oversight of our overall strategy. Our 2024 CRS Report, as well as other CRS-related resources are available in the CRS Resources section of our corporate website at corporate.visa.com/en/about-visa/crs/resources.html.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "Part I, Item 1. Business - Corporate Responsibility and Sustainability"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "Generic aspirational statement with no quantitative metrics in the Form 10-K; external 2024 CRS Report is explicitly excluded from incorporation by reference into the SEC filing (Item 1, p. 20)."
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": "Corporate Responsibility and Sustainability: Certain governments around the world are adopting laws and regulations pertaining to corporate responsibility and sustainability performance, transparency and reporting. Regulations may include mandated corporate reporting (e.g., Corporate Sustainability Reporting Directive) or in individual areas, such as mandated reporting on climate-related financial disclosures.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "Part I, Item 1. Business - Government Regulation"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": "In addition, outbreaks of illnesses, pandemics like COVID-19, or other local or global health issues, political uncertainties, international hostilities, armed conflicts, wars, civil unrest, climate-related events, including the increasing frequency of extreme weather events, impacts on or failures of the power grid, and natural disasters have to varying degrees negatively impacted our operations, clients, third-party suppliers, activities, and cross-border travel and spend.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Business Risks"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "Broad risk factor bundling climate-related events and power grid failures with geopolitical and health risks without quantifying specific operational or financial impacts."
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": "For example, certain regulators have proposed or adopted, or plan to propose or adopt, rules or standards related to these matters that would apply to our business, including the EU\u2019s Corporate Sustainability Reporting Directive and Corporate Sustainability Due Diligence Directive and the State of California\u2019s legislation requiring broad disclosure of greenhouse gas emissions and other climate-related information. Our ability to achieve, or make sufficient progress towards any of our CRS objectives is subject to numerous risks, many of which are outside of our control, including the evolving legal environment and regulatory requirements for the tracking and reporting of CRS standards or disclosures and the actions of suppliers, partners, and other third parties. Accordingly, our goals may evolve from time to time, implementation of these goals may require considerable investments, and ultimately, we cannot guarantee our ability to achieve or to make sufficient progress toward, any or all of our publicly stated goals. From time to time, we may restate previously reported data to reflect updated methodologies for reporting our CRS data, an improvement in the availability and quality of data, changing assumptions, changes in the nature and scope of our operations, or other changes in circumstances. This may result in a lack of consistent or meaningful comparative data from period to period or between us and other companies in the same industry.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Business Risks"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "Explicitly warns of potential target slippage ('our goals may evolve from time to time... we cannot guarantee our ability to achieve or to make sufficient progress toward, any or all of our publicly stated goals') and unassured/restated historical metrics ('we may restate previously reported data... may result in a lack of consistent or meaningful comparative data')."
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "v_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": "Visa is committed to operating as a responsible, ethical, inclusive and sustainable company. As a trusted network and global leader in digital payments, Visa strives to join with clients, partners and other stakeholders to empower people, businesses and communities to thrive. Visa\u2019s purpose is to uplift everyone, everywhere by being the best way to pay and be paid. While we work toward this goal, we are committed to managing the risks and opportunities that arise from environmental and social issues and providing strong executive and Board oversight of our overall strategy. Our 2024 CRS Report, as well as other CRS-related resources are available in the CRS Resources section of our corporate website at corporate.visa.com/en/about-visa/crs/resources.html.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "Part I, Item 1. Business - Corporate Responsibility and Sustainability"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 64855,
+              "end": 65619,
+              "text": [
+                "Generic aspirational statement with no quantitative metrics in the Form 10-K; external 2024 CRS Report is explicitly excluded from incorporation by reference into the SEC filing (Item 1, p. 20)."
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": "Corporate Responsibility and Sustainability: Certain governments around the world are adopting laws and regulations pertaining to corporate responsibility and sustainability performance, transparency and reporting. Regulations may include mandated corporate reporting (e.g., Corporate Sustainability Reporting Directive) or in individual areas, such as mandated reporting on climate-related financial disclosures.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "Part I, Item 1. Business - Government Regulation"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_002",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 82023,
+              "end": 82436,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": "In addition, outbreaks of illnesses, pandemics like COVID-19, or other local or global health issues, political uncertainties, international hostilities, armed conflicts, wars, civil unrest, climate-related events, including the increasing frequency of extreme weather events, impacts on or failures of the power grid, and natural disasters have to varying degrees negatively impacted our operations, clients, third-party suppliers, activities, and cross-border travel and spend.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Business Risks"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 141729,
+              "end": 142208,
+              "text": [
+                "Broad risk factor bundling climate-related events and power grid failures with geopolitical and health risks without quantifying specific operational or financial impacts."
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": "For example, certain regulators have proposed or adopted, or plan to propose or adopt, rules or standards related to these matters that would apply to our business, including the EU\u2019s Corporate Sustainability Reporting Directive and Corporate Sustainability Due Diligence Directive and the State of California\u2019s legislation requiring broad disclosure of greenhouse gas emissions and other climate-related information. Our ability to achieve, or make sufficient progress towards any of our CRS objectives is subject to numerous risks, many of which are outside of our control, including the evolving legal environment and regulatory requirements for the tracking and reporting of CRS standards or disclosures and the actions of suppliers, partners, and other third parties. Accordingly, our goals may evolve from time to time, implementation of these goals may require considerable investments, and ultimately, we cannot guarantee our ability to achieve or to make sufficient progress toward, any or all of our publicly stated goals. From time to time, we may restate previously reported data to reflect updated methodologies for reporting our CRS data, an improvement in the availability and quality of data, changing assumptions, changes in the nature and scope of our operations, or other changes in circumstances. This may result in a lack of consistent or meaningful comparative data from period to period or between us and other companies in the same industry.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Business Risks"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "v_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 143807,
+              "end": 145274,
+              "text": [
+                "Explicitly warns of potential target slippage ('our goals may evolve from time to time... we cannot guarantee our ability to achieve or to make sufficient progress toward, any or all of our publicly stated goals') and unassured/restated historical metrics ('we may restate previously reported data... may result in a lack of consistent or meaningful comparative data')."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "data": {
+      "company_name": "Walmart",
+      "cik": "0000104169",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Walmart_0000104169_0000104169-26-000055.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Walmart_0000104169_0000104169-26-000055.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "wmt_001_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": "Sustainability. Walmart's sustainability efforts focus on enhancing the resilience of our operations and product value chains to enhance surety of supply, catalyze innovation and growth, maintain everyday low cost and build stakeholder trust. Our priorities include reducing greenhouse gas emissions, regenerating natural resources, reducing product and packaging waste and supporting people who work in supply chains through responsible sourcing and the creation of economic opportunity.",
+              "labels": [
+                "Decarbonization",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "Part I, Item 1. Business - Our Shared Value Priorities"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "Unsubstantiated qualitative priorities ('reducing greenhouse gas emissions, regenerating natural resources, reducing product and packaging waste') with zero quantitative baselines, scope boundaries, or target dates in the 10-K."
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": "We report periodically on these priorities through environmental, social and governance disclosures on our corporate website, which are not incorporated by reference into this Annual Report on Form 10-K or incorporated by reference into any of our other filings with the SEC.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "Part I, Item 1. Business - Our Shared Value Priorities"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "Explicitly carves out corporate website ESG disclosures from SEC filing incorporation by reference to avoid Exchange Act liability."
+              ]
+            }
+          },
+          {
+            "from_id": "wmt_001_b",
+            "to_id": "wmt_001_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": "Natural disasters and weather conditions, which may include hurricanes, tropical storms, typhoons, floods, wildfires, cyclones, tornadoes, winter storms, droughts, extreme temperatures, could have a material adverse effect on our operations and financial performance, and a changing climate could exacerbate certain of these events and conditions.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "Identifies acute and chronic physical weather risks exacerbated by climate change without quantifying historical financial impacts."
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": "We bear the majority of the costs associated with adaptation and the risk of losses incurred as a result of physical damage to, or destruction of, any stores, clubs, distribution or fulfillment centers and transportation vehicles and equipment; theft, loss or spoilage of inventory; and business interruption caused by such events.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "Acknowledges self-insured exposure to climate adaptation and physical property/inventory losses, but provides no quantification of historical weather-related losses or capital expenditures allocated to climate adaptation."
+              ]
+            }
+          },
+          {
+            "from_id": "wmt_002_b",
+            "to_id": "wmt_002_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": "We may also be involved in legal proceedings brought by regulatory authorities, organizations and individuals relating to products, product claims or product packaging, including that such products or packaging are made of plastic, do not meet required safety standards, contain PFAS or other chemicals, are not appropriately disposed, contain incorrect weight or measurement, or contain misrepresentations about country of origin or assembly, recyclability, compostability, biodegradability or reusability.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Legal, Tax, Regulatory, Compliance, Reputational and Other Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "Explicitly flags litigation risk regarding product/packaging greenwashing allegations (misrepresentations about recyclability, compostability, biodegradability, or reusability, as well as PFAS and plastic content)."
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": "We have established, and may continue to establish, various goals and initiatives on certain matters, including with respect to climate change, waste, packaging, plastic usage and other topics. We periodically publish information about our shared value priorities, strategies, progress and challenges through our online social and environmental reporting, which is not incorporated by reference into and does not form any part of this Annual Report on Form 10-K. Achievement of these aspirations and goals is subject to risks and uncertainties, many of which are outside of our control, and we cannot guarantee that we will achieve our goals or that our initiatives will achieve their desired results. Consequently, it is possible that we may fail, or be perceived to have failed, in the achievement of our social and environmental goals and certain customers, associates, shareholders, investors, suppliers, business partners, government agencies and non-governmental organizations might not be satisfied with our progress.",
+              "labels": [
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Legal, Tax, Regulatory, Compliance, Reputational and Other Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "Strong timeline/target hedging ('aspirations and goals', 'cannot guarantee that we will achieve our goals', 'possible that we may fail') paired with explicit exclusion of online environmental reporting from Form 10-K."
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": "In October 2023, the Company received a Finding of Violation from the U.S. Environmental Protection Agency (the \"EPA\") alleging violations of the Clean Air Act in connection with the Company's refrigeration leak detection and repair program at certain of its facilities. The Company is cooperating with the EPA in its investigation. The EPA may seek to impose monetary and non-monetary penalties for the alleged violations of the Clean Air Act. The Company is unable to predict the final outcome of this matter, but the EPA could seek penalties in excess of $1 million.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Part I, Item 3. Legal Proceedings - II. Environmental Matters"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Potential EPA Clean Air Act penalties in excess of $1 million"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Contradiction between Item 1 narrative priority of 'reducing greenhouse gas emissions' and an active EPA Clean Air Act Finding of Violation for refrigeration leak detection and repair failures (high-GWP hydrofluorocarbon/refrigerant emissions)."
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "wmt_001_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": "Sustainability. Walmart's sustainability efforts focus on enhancing the resilience of our operations and product value chains to enhance surety of supply, catalyze innovation and growth, maintain everyday low cost and build stakeholder trust. Our priorities include reducing greenhouse gas emissions, regenerating natural resources, reducing product and packaging waste and supporting people who work in supply chains through responsible sourcing and the creation of economic opportunity.",
+              "labels": [
+                "Decarbonization",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "Part I, Item 1. Business - Our Shared Value Priorities"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42045,
+              "end": 42533,
+              "text": [
+                "Unsubstantiated qualitative priorities ('reducing greenhouse gas emissions, regenerating natural resources, reducing product and packaging waste') with zero quantitative baselines, scope boundaries, or target dates in the 10-K."
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": "We report periodically on these priorities through environmental, social and governance disclosures on our corporate website, which are not incorporated by reference into this Annual Report on Form 10-K or incorporated by reference into any of our other filings with the SEC.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "Part I, Item 1. Business - Our Shared Value Priorities"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_001_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 42535,
+              "end": 42811,
+              "text": [
+                "Explicitly carves out corporate website ESG disclosures from SEC filing incorporation by reference to avoid Exchange Act liability."
+              ]
+            }
+          },
+          {
+            "from_id": "wmt_001_b",
+            "to_id": "wmt_001_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": "Natural disasters and weather conditions, which may include hurricanes, tropical storms, typhoons, floods, wildfires, cyclones, tornadoes, winter storms, droughts, extreme temperatures, could have a material adverse effect on our operations and financial performance, and a changing climate could exacerbate certain of these events and conditions.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 72349,
+              "end": 72696,
+              "text": [
+                "Identifies acute and chronic physical weather risks exacerbated by climate change without quantifying historical financial impacts."
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": "We bear the majority of the costs associated with adaptation and the risk of losses incurred as a result of physical damage to, or destruction of, any stores, clubs, distribution or fulfillment centers and transportation vehicles and equipment; theft, loss or spoilage of inventory; and business interruption caused by such events.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Operational Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_002_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 73112,
+              "end": 73432,
+              "text": [
+                "Acknowledges self-insured exposure to climate adaptation and physical property/inventory losses, but provides no quantification of historical weather-related losses or capital expenditures allocated to climate adaptation."
+              ]
+            }
+          },
+          {
+            "from_id": "wmt_002_b",
+            "to_id": "wmt_002_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": "We may also be involved in legal proceedings brought by regulatory authorities, organizations and individuals relating to products, product claims or product packaging, including that such products or packaging are made of plastic, do not meet required safety standards, contain PFAS or other chemicals, are not appropriately disposed, contain incorrect weight or measurement, or contain misrepresentations about country of origin or assembly, recyclability, compostability, biodegradability or reusability.",
+              "labels": [
+                "Regulatory Risk",
+                "Transition Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Legal, Tax, Regulatory, Compliance, Reputational and Other Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 140485,
+              "end": 140992,
+              "text": [
+                "Explicitly flags litigation risk regarding product/packaging greenwashing allegations (misrepresentations about recyclability, compostability, biodegradability, or reusability, as well as PFAS and plastic content)."
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": "We have established, and may continue to establish, various goals and initiatives on certain matters, including with respect to climate change, waste, packaging, plastic usage and other topics. We periodically publish information about our shared value priorities, strategies, progress and challenges through our online social and environmental reporting, which is not incorporated by reference into and does not form any part of this Annual Report on Form 10-K. Achievement of these aspirations and goals is subject to risks and uncertainties, many of which are outside of our control, and we cannot guarantee that we will achieve our goals or that our initiatives will achieve their desired results. Consequently, it is possible that we may fail, or be perceived to have failed, in the achievement of our social and environmental goals and certain customers, associates, shareholders, investors, suppliers, business partners, government agencies and non-governmental organizations might not be satisfied with our progress.",
+              "labels": [
+                "Transition Risk",
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Legal, Tax, Regulatory, Compliance, Reputational and Other Risks"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wmt_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 146460,
+              "end": 147484,
+              "text": [
+                "Strong timeline/target hedging ('aspirations and goals', 'cannot guarantee that we will achieve our goals', 'possible that we may fail') paired with explicit exclusion of online environmental reporting from Form 10-K."
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": "In October 2023, the Company received a Finding of Violation from the U.S. Environmental Protection Agency (the \"EPA\") alleging violations of the Clean Air Act in connection with the Company's refrigeration leak detection and repair program at certain of its facilities. The Company is cooperating with the EPA in its investigation. The EPA may seek to impose monetary and non-monetary penalties for the alleged violations of the Clean Air Act. The Company is unable to predict the final outcome of this matter, but the EPA could seek penalties in excess of $1 million.",
+              "labels": [
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Part I, Item 3. Legal Proceedings - II. Environmental Matters"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Potential EPA Clean Air Act penalties in excess of $1 million"
+              ]
+            }
+          },
+          {
+            "id": "wmt_005",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 163719,
+              "end": 164288,
+              "text": [
+                "Contradiction between Item 1 narrative priority of 'reducing greenhouse gas emissions' and an active EPA Clean Air Act Finding of Violation for refrigeration leak detection and repair failures (high-GWP hydrofluorocarbon/refrigerant emissions)."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "data": {
+      "company_name": "Walt Disney Company  (The)",
+      "cik": "0001744489",
+      "filing_period": "25",
+      "text": "/data/local-files/?d=seed_set/Walt Disney Company  (The)_0001744489_0001744489-25-000155.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Walt%20Disney%20Company%20%20%28The%29_0001744489_0001744489-25-000155.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "dis_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": "The Company has developed measurable environmental sustainability goals for 2030, based on our assessment of where the Company\u2019s operations have the most significant environmental impacts and where we can most effectively mitigate those impacts. The Company\u2019s goals encompass science-based targets for Scope 1, 2 and 3 emissions, water stewardship, waste reduction, sustainable design in construction and use of more sustainable materials in our products.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Part I, Item 1. Business - Environmental Sustainability"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Target year: 2030; Scopes covered: Scope 1, 2, and 3 emissions"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Claims 'measurable environmental sustainability goals for 2030' and 'science-based targets for Scope 1, 2 and 3 emissions' without disclosing any actual numerical reduction percentages, baseline years, current emissions figures, or third-party assurance in the Form 10-K. Also contrasts with multi-ship cruise fleet and theme park expansion capital spend."
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": "The operation of our businesses, the environment for travel and tourism, the demand for and consumption of our other products and services and ultimately our results of operations and financial condition are subject to adverse impacts from a variety of factors beyond our control in the U.S., globally or in specific geographic regions around the world where we operate, including: health concerns; adverse weather conditions arising from short-term weather patterns or long-term climate change, including longer and more regular excessive heat conditions, catastrophic events or natural disasters",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "Identifies acute and chronic physical climate risks including longer and more regular excessive heat conditions."
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": "Hurricanes have caused park closures and other impacts to the operations of Walt Disney World Resort, adversely affecting segment results, and may do so in the future.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "Identifies hurricane closures at Walt Disney World Resort adversely affecting segment results, without quantifying the FY2025 revenue or operating income impact."
+              ]
+            }
+          },
+          {
+            "from_id": "dis_002_b",
+            "to_id": "dis_002_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "dis_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": "In addition, we have undertaken or announced a number of related actions and goals, which will require changes to operations and ongoing investment. There is no assurance that our initiatives will achieve their intended outcomes or that we will achieve any of these goals. Consumer, government and other stakeholder perceptions of our initiatives often differ widely and present risks to our reputation and brands. In addition, our ability to implement some initiatives or achieve some goals is dependent on external factors. For example, our ability to meet certain environmental sustainability goals or initiatives will depend in part on third-party collaboration, the availability of suppliers that can satisfy new requirements, mitigation innovations and/or the availability of economically feasible solutions at scale.",
+              "labels": [
+                "Transition Risk",
+                "Governance",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "Extensive hedging and conditionality around achieving 2030 sustainability goals ('There is no assurance that our initiatives will achieve their intended outcomes or that we will achieve any of these goals'), shifting responsibility to external third-party suppliers and 'availability of economically feasible solutions at scale'."
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": "Tax payments in the prior year reflected the payment of fiscal 2023 U.S. federal and California state income taxes that had been deferred pursuant to relief related to 2023 winter storms in California. In addition, payments for fiscal 2025 U.S. federal and California state income tax liabilities were deferred until October 2025 pursuant to relief related to the 2025 wildfires in California.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources & Note 9 (Income Taxes)"
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "Income taxes paid decreased from $3,963 million in FY2024 to $1,221 million in FY2025 due in part to disaster-relief tax deferrals from the 2025 California wildfires."
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "None (concrete financial cash-flow timing impact from extreme weather/wildfire disaster relief)."
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "dis_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": "The Company has developed measurable environmental sustainability goals for 2030, based on our assessment of where the Company\u2019s operations have the most significant environmental impacts and where we can most effectively mitigate those impacts. The Company\u2019s goals encompass science-based targets for Scope 1, 2 and 3 emissions, water stewardship, waste reduction, sustainable design in construction and use of more sustainable materials in our products.",
+              "labels": [
+                "Decarbonization"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Part I, Item 1. Business - Environmental Sustainability"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Target year: 2030; Scopes covered: Scope 1, 2, and 3 emissions"
+              ]
+            }
+          },
+          {
+            "id": "dis_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 67990,
+              "end": 68445,
+              "text": [
+                "Claims 'measurable environmental sustainability goals for 2030' and 'science-based targets for Scope 1, 2 and 3 emissions' without disclosing any actual numerical reduction percentages, baseline years, current emissions figures, or third-party assurance in the Form 10-K. Also contrasts with multi-ship cruise fleet and theme park expansion capital spend."
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": "The operation of our businesses, the environment for travel and tourism, the demand for and consumption of our other products and services and ultimately our results of operations and financial condition are subject to adverse impacts from a variety of factors beyond our control in the U.S., globally or in specific geographic regions around the world where we operate, including: health concerns; adverse weather conditions arising from short-term weather patterns or long-term climate change, including longer and more regular excessive heat conditions, catastrophic events or natural disasters",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_a",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 92710,
+              "end": 93312,
+              "text": [
+                "Identifies acute and chronic physical climate risks including longer and more regular excessive heat conditions."
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": "Hurricanes have caused park closures and other impacts to the operations of Walt Disney World Resort, adversely affecting segment results, and may do so in the future.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_002_b",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 93582,
+              "end": 93749,
+              "text": [
+                "Identifies hurricane closures at Walt Disney World Resort adversely affecting segment results, without quantifying the FY2025 revenue or operating income impact."
+              ]
+            }
+          },
+          {
+            "from_id": "dis_002_b",
+            "to_id": "dis_002_a",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "continuation_of"
+            ]
+          },
+          {
+            "id": "dis_003",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": "In addition, we have undertaken or announced a number of related actions and goals, which will require changes to operations and ongoing investment. There is no assurance that our initiatives will achieve their intended outcomes or that we will achieve any of these goals. Consumer, government and other stakeholder perceptions of our initiatives often differ widely and present risks to our reputation and brands. In addition, our ability to implement some initiatives or achieve some goals is dependent on external factors. For example, our ability to meet certain environmental sustainability goals or initiatives will depend in part on third-party collaboration, the availability of suppliers that can satisfy new requirements, mitigation innovations and/or the availability of economically feasible solutions at scale.",
+              "labels": [
+                "Transition Risk",
+                "Governance",
+                "Regulatory Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "Part I, Item 1A. Risk Factors - Risks Related to Our Businesses and Industry"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "dis_003",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 108727,
+              "end": 109550,
+              "text": [
+                "Extensive hedging and conditionality around achieving 2030 sustainability goals ('There is no assurance that our initiatives will achieve their intended outcomes or that we will achieve any of these goals'), shifting responsibility to external third-party suppliers and 'availability of economically feasible solutions at scale'."
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": "Tax payments in the prior year reflected the payment of fiscal 2023 U.S. federal and California state income taxes that had been deferred pursuant to relief related to 2023 winter storms in California. In addition, payments for fiscal 2025 U.S. federal and California state income tax liabilities were deferred until October 2025 pursuant to relief related to the 2025 wildfires in California.",
+              "labels": [
+                "Physical Risk"
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "Part II, Item 7. MD&A - Liquidity and Capital Resources & Note 9 (Income Taxes)"
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "Income taxes paid decreased from $3,963 million in FY2024 to $1,221 million in FY2025 due in part to disaster-relief tax deferrals from the 2025 California wildfires."
+              ]
+            }
+          },
+          {
+            "id": "dis_004",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 202670,
+              "end": 203063,
+              "text": [
+                "None (concrete financial cash-flow timing impact from extreme weather/wildfire disaster relief)."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "data": {
+      "company_name": "Wells Fargo",
+      "cik": "0000072971",
+      "filing_period": "26",
+      "text": "/data/local-files/?d=seed_set/Wells Fargo_0000072971_0000072971-26-000133.txt"
+    },
+    "url": "file:///C:/Users/ion/git/GreenwashingTriples/greenwashing/seed_set/Wells%20Fargo_0000072971_0000072971-26-000133.txt",
+    "predictions": [
+      {
+        "model_version": "qwen2.5:7b-instruct-naive-v2-relations",
+        "score": 1.0,
+        "result": [
+          {
+            "id": "wfc_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": "Information in response to this Item 1A can be found in this report under Item 1 and in the 2025 Annual Report to Shareholders under \u201cFinancial Review \u2013 Risk Factors.\u201d That information is incorporated into this item by reference.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "Part I, Item 1A (Risk Factors) & Part II, Item 7 (MD&A)"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "Structural disclosure omission in primary Form 10-K body: Substantive risk factors (Item 1A) and MD&A (Item 7), including any climate or financed-emissions disclosures, are omitted from the main Form 10-K text and incorporated by reference to Exhibit 13 (2025 Annual Report to Shareholders)."
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "result": [
+          {
+            "id": "wfc_001",
+            "from_name": "claim_type",
+            "to_name": "text",
+            "type": "labels",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": "Information in response to this Item 1A can be found in this report under Item 1 and in the 2025 Annual Report to Shareholders under \u201cFinancial Review \u2013 Risk Factors.\u201d That information is incorporated into this item by reference.",
+              "labels": [
+                "Governance"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "source_section",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "Part I, Item 1A (Risk Factors) & Part II, Item 7 (MD&A)"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "metrics",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "None"
+              ]
+            }
+          },
+          {
+            "id": "wfc_001",
+            "from_name": "greenwashing_flags",
+            "to_name": "text",
+            "type": "textarea",
+            "value": {
+              "start": 53070,
+              "end": 53299,
+              "text": [
+                "Structural disclosure omission in primary Form 10-K body: Substantive risk factors (Item 1A) and MD&A (Item 7), including any climate or financed-emissions disclosures, are omitted from the main Form 10-K text and incorporated by reference to Exhibit 13 (2025 Annual Report to Shareholders)."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

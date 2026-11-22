@@ -1,7 +1,7 @@
 import json
 from collections import Counter
 
-path = r"seed_set/greenwashing-humanannotated-master-integrated.json"  # adjust path if needed
+path = r"seed_set/greenwashing-humanannotated-integrated.json"  # adjust path if needed
 with open(path, "r", encoding="utf-8") as f:
     tasks = json.load(f)
 

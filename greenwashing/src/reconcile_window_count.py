@@ -73,7 +73,7 @@ def inspect_ls_json(path):
     return len(all_names), all_names, active_ann, active_pred, ann_cat_docs, pred_cat_docs, ann_span_total
 
 s1_path = find_first(["greenwashing-humanannotated-20261108.json"])
-integ_path = find_first(["greenwashing-humanannotated-master-integrated.json"])
+integ_path = find_first(["greenwashing-humanannotated-integrated.json"])
 qwen_path = find_first(
     [
         "*round2*iter_3*.json",
