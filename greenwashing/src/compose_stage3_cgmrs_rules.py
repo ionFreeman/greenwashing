@@ -13,8 +13,10 @@ Python regular expression labeling functions (LFs) across all six taxonomy categ
 
 HARD BOUNDARIES:
   - Does NOT author regular expressions directly.
-  - Does NOT execute regular expressions against filings or scoring harnesses.
-  - Runs static safety and ReDoS linter checks only (no corpus matching).
+  - Does NOT execute regular expressions against full filings or scoring harnesses.
+  - Runs static syntax, ReDoS, and boundary-polarity linter checks plus an in-memory
+    smoke test strictly against each category's sampled training packet (no full
+    corpus matching; disable with --skip-smoke-test).
   - Enforces dry-run capability to inspect prompt payloads, character counts, and
     token budgets before any live API execution.
 """
@@ -57,35 +59,80 @@ TAXONOMY_CATEGORIES = [
     "Regulatory Risk",
 ]
 
+# Precompiled static linter regexes
+_UNBOUNDED_GAP_RE = re.compile(r"(?<!\\)\.[*+][?]?(?!\s*\\d|\{[0-9]+,[0-9]+\})")
+_NESTED_QUANTIFIER_RE = re.compile(
+    r"\((?:[^()]*?(?:\.\*|\.\+|[a-zA-Z0-9_]\+|\\[wsd]\+))\)\s*(?:\+|\*|\{\d+,\})"
+)
+_NESTED_WILDCARD_RE = re.compile(r"\([^)]*?\.[*+][^)]*?\)\s*(?:\+|\*|\{\d+,\})")
+
+# Catches inverted-polarity bounded gaps like (?:\W+\w+){0,12}\bword or (?:\s+\S+){0,15}\bword
+# where the repeating group ends on a word/non-space character immediately before a word boundary
+# or word-initial token (mathematically unmatchable in Python re).
+_INVERTED_WORD_GAP_RE = re.compile(
+    r"\((?:\?:)?\\W\+\\w\+\)\{\d+,\d+\}(?!\\W|\\s)"
+)
+_INVERTED_SPACE_GAP_RE = re.compile(
+    r"\((?:\?:)?\\s\+\\S\+\)\{\d+,\d+\}(?!\\s|\\W)"
+)
+
 
 # ---------------------------------------------------------------------------
 # Structured Output Schema for Gemini API (CG-MRS Rulebook Synthesis)
 # ---------------------------------------------------------------------------
 class LabelingFunctionRule(BaseModel):
     rule_id: str = Field(
-        description="Unique rule identifier adhering to prefix convention, e.g. DC_01_emissions_netzero, TR_02_stranded_assets, PR_01_acute_weather, GF_01_tax_equity_vie, GV_01_board_climate_charter, RR_01_sec_climate_disclosure"
+        description=(
+            "Unique rule identifier adhering to prefix convention, e.g. "
+            "DC_01_emissions_netzero, TR_02_stranded_assets, PR_01_acute_weather, "
+            "GF_01_tax_equity_vie, GV_01_board_climate_charter, RR_01_sec_climate_disclosure"
+        )
     )
     category: str = Field(
-        description="Exact taxonomy category name: Decarbonization, Transition Risk, Physical Risk, Green Financing, Governance, or Regulatory Risk"
+        description=(
+            "Exact taxonomy category name: Decarbonization, Transition Risk, "
+            "Physical Risk, Green Financing, Governance, or Regulatory Risk"
+        )
     )
     description: str = Field(
-        description="Concise academic explanation of the specific thematic claim or disclosure mechanism targeted by this labeling function"
+        description=(
+            "Concise academic explanation of the specific thematic claim or "
+            "disclosure mechanism targeted by this labeling function"
+        )
     )
     anchor_lexicon: list[str] = Field(
-        description="List of primary domain keywords, stems, or technical synonyms represented in the pattern anchor"
+        description=(
+            "List of primary domain keywords, stems, or technical synonyms "
+            "represented in the pattern anchor"
+        )
     )
     pattern: str = Field(
-        description="Case-insensitive Python regular expression combining semantic anchor lexicon, bounded word-proximity gaps (e.g. (?:\\W+\\w+){0,25}), and qualifying predicates. NEVER use unbounded .* or .+ wildcards"
+        description=(
+            "Case-insensitive Python regular expression combining semantic anchor lexicon, "
+            r"bounded word-proximity gaps using trailing-separator polarity (e.g. \W+(?:\w+\W+){0,25} "
+            r"or \s+(?:\S+\s+){0,20}), and qualifying predicates. NEVER use unbounded .* or .+ "
+            r"wildcards, and NEVER use inverted-polarity gaps like (?:\W+\w+){0,25} before \b or a word"
+        )
     )
     negative_patterns: list[str] = Field(
         default_factory=list,
-        description="List of regexes that veto a match in the same sentence or paragraph to block homographs and recurring Stage 2 False Positive distractors"
+        description=(
+            "List of regexes that veto a match in the same sentence or paragraph to block "
+            "homographs and recurring Stage 2 False Positive distractors. Use trailing-separator "
+            r"proximity gaps such as \W+(?:\w+\W+){0,12} whenever proximity matching is needed"
+        ),
     )
     expansion_mode: Literal["sentence", "paragraph"] = Field(
-        description="'sentence' for discrete quantitative targets or commitments; 'paragraph' for cohesive disclosure sections or narrative descriptions"
+        description=(
+            "'sentence' for discrete quantitative targets or commitments; "
+            "'paragraph' for cohesive disclosure sections or narrative descriptions"
+        )
     )
     rationale: str = Field(
-        description="Brief technical explanation of which verified positive seed spans motivated this rule and which Stage 2 False Positive distractors it actively vetoes"
+        description=(
+            "Brief technical explanation of which verified positive seed spans motivated "
+            "this rule and which Stage 2 False Positive distractors it actively vetoes"
+        )
     )
 
 
@@ -97,12 +144,19 @@ class CategoryRulebook(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Static Safety & ReDoS Linter (No Corpus Execution)
+# Static Safety, ReDoS, & Boundary-Polarity Linter (No Corpus Execution)
 # ---------------------------------------------------------------------------
 def lint_regular_expression(pattern_str: str) -> dict[str, Any]:
     """
-    Statically checks a regular expression string without executing it over text.
-    Verifies python re compilation and scans for common catastrophic backtracking (ReDoS) hazards.
+    Statically checks a regular expression string without executing it over corpus text.
+
+    Verifies:
+      1. Python `re.compile(..., re.IGNORECASE)` syntax validity.
+      2. Common catastrophic backtracking (ReDoS) hazards (unbounded wildcards,
+         unbounded nested quantifiers).
+      3. Inverted-polarity proximity gaps such as `(?:\\W+\\w+){0,N}` or `(?:\\s+\\S+){0,N}`
+         not followed by a separator, which land on a word character and become
+         mathematically unmatchable before `\\b` or a subsequent word token.
     """
     # 1. Compilation check
     try:
@@ -113,46 +167,62 @@ def lint_regular_expression(pattern_str: str) -> dict[str, Any]:
             "compile_error": str(exc),
             "redos_warning": False,
             "redos_warning_msg": None,
+            "polarity_warning": False,
+            "polarity_warning_msg": None,
         }
 
     # 2. Static ReDoS checks
     redos_warning = False
-    warning_msgs = []
+    warning_msgs: list[str] = []
 
-    # Check for unbounded wildcards across proximity gaps (catches greedy .*, .+ and lazy .*?, .+?)
-    unbounded_gap = re.compile(r'(?<!\\)\.[*+][?]?(?!\s*\\d|\{[0-9]+,[0-9]+\})')
-    m_gap = unbounded_gap.search(pattern_str)
+    m_gap = _UNBOUNDED_GAP_RE.search(pattern_str)
     if m_gap:
         redos_warning = True
         warning_msgs.append(
-            f"Unbounded wildcard ('{m_gap.group(0)}') detected across gap. Use bounded proximity, e.g. (?:\\W+\\w+){{0,25}}."
+            f"Unbounded wildcard ('{m_gap.group(0)}') detected across gap. "
+            r"Use bounded proximity with trailing separator, e.g. \W+(?:\w+\W+){0,25}."
         )
 
-    # Check for unbounded nested quantifiers like (a+)+, (x*)*, (\w+)+, (\w+\s*)+
-    # Note: Outer must be unbounded (+, *, or open-ended {\d+,}). Bounded {min,max} is safe.
-    nested_quantifiers = re.compile(
-        r'\((?:[^\(\)]*?(?:\.\*|\.\+|[a-zA-Z0-9_]\+|\\[wsd]\+))\)\s*(?:\+|\*|\{\d+,\})'
-    )
-    for m in nested_quantifiers.finditer(pattern_str):
+    for m in _NESTED_QUANTIFIER_RE.finditer(pattern_str):
         matched_str = m.group(0)
         # Exclude standard delimiter-separated numbers like (?:[,\.]\d+)*
-        if re.search(r'\[[^\]]+\]\s*\\d\+\)\s*\*$', matched_str):
+        if re.search(r"\[[^\]]+\]\s*\\d\+\)\s*\*$", matched_str):
             continue
         redos_warning = True
         warning_msgs.append(f"Nested unbounded quantifier detected: '{matched_str}'.")
 
-    # Check for unbounded wildcards inside repeating groups, e.g. (.*)+, (.+)*
-    nested_wildcard = re.compile(r'\([^)]*?\.[*+][^)]*?\)\s*(?:\+|\*|\{\d+,\})')
-    m_nwild = nested_wildcard.search(pattern_str)
+    m_nwild = _NESTED_WILDCARD_RE.search(pattern_str)
     if m_nwild:
         redos_warning = True
-        warning_msgs.append(f"Unbounded wildcard inside repeating group detected: '{m_nwild.group(0)}'.")
+        warning_msgs.append(
+            f"Unbounded wildcard inside repeating group detected: '{m_nwild.group(0)}'."
+        )
+
+    # 3. Boundary-polarity satisfiability check
+    polarity_warning = False
+    polarity_msgs: list[str] = []
+
+    for m_inv in _INVERTED_WORD_GAP_RE.finditer(pattern_str):
+        polarity_warning = True
+        polarity_msgs.append(
+            f"Inverted-polarity word gap '{m_inv.group(0)}' ends on \\w+ with no trailing "
+            r"separator, making adjacent \b or word tokens unmatchable. Use \W+(?:\w+\W+){m,n}."
+        )
+
+    for m_inv_s in _INVERTED_SPACE_GAP_RE.finditer(pattern_str):
+        polarity_warning = True
+        polarity_msgs.append(
+            f"Inverted-polarity whitespace gap '{m_inv_s.group(0)}' ends on \\S+ with no "
+            r"trailing separator, making adjacent \b or word tokens unmatchable. Use \s+(?:\S+\s+){m,n}."
+        )
 
     return {
         "valid": True,
         "compile_error": None,
         "redos_warning": redos_warning,
         "redos_warning_msg": "; ".join(warning_msgs) if warning_msgs else None,
+        "polarity_warning": polarity_warning,
+        "polarity_warning_msg": "; ".join(polarity_msgs) if polarity_msgs else None,
     }
 
 
@@ -163,18 +233,112 @@ def lint_rule_entry(rule: dict[str, Any]) -> dict[str, Any]:
     out["compile_error"] = pat_lint["compile_error"]
     out["redos_warning"] = pat_lint["redos_warning"]
     out["redos_warning_msg"] = pat_lint["redos_warning_msg"]
+    out["polarity_warning"] = pat_lint["polarity_warning"]
+    out["polarity_warning_msg"] = pat_lint["polarity_warning_msg"]
 
     neg_lints = []
     for neg_pat in rule.get("negative_patterns", []):
         n_res = lint_regular_expression(neg_pat)
-        neg_lints.append({
-            "pattern": neg_pat,
-            "compile_error": n_res["compile_error"],
-            "redos_warning": n_res["redos_warning"],
-            "redos_warning_msg": n_res["redos_warning_msg"],
-        })
+        neg_lints.append(
+            {
+                "pattern": neg_pat,
+                "compile_error": n_res["compile_error"],
+                "redos_warning": n_res["redos_warning"],
+                "redos_warning_msg": n_res["redos_warning_msg"],
+                "polarity_warning": n_res["polarity_warning"],
+                "polarity_warning_msg": n_res["polarity_warning_msg"],
+            }
+        )
     out["negative_patterns_lint"] = neg_lints
     return out
+
+
+# ---------------------------------------------------------------------------
+# In-Memory Training-Packet Smoke Test (No Full-Corpus Execution)
+# ---------------------------------------------------------------------------
+def smoke_test_rule_on_packet(
+    rule: dict[str, Any],
+    sampled_positives: list[dict[str, Any]],
+    sampled_fps: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Executes a single compiled rule strictly in memory against the sampled positive
+    spans and Stage 2 FP distractors already included in that category's prompt packet.
+
+    Catches dead/unsatisfiable rules (0 positive hits), overly aggressive negative
+    vetoes that suppress verified positives, and unblocked FP distractors before
+    launching full seed-corpus matching.
+    """
+    pos_total = len(sampled_positives)
+    fp_total = len(sampled_fps)
+
+    base_report = {
+        "evaluated": False,
+        "sample_pos_total": pos_total,
+        "sample_pos_triggered": 0,
+        "sample_pos_vetoed": 0,
+        "sample_pos_retained": 0,
+        "sample_fp_total": fp_total,
+        "sample_fp_triggered": 0,
+        "sample_fp_vetoed": 0,
+        "sample_fp_leaked": 0,
+        "dead_rule_warning": False,
+        "over_veto_warning": False,
+    }
+
+    if rule.get("compile_error"):
+        return base_report
+
+    try:
+        primary_re = re.compile(rule.get("pattern", ""), re.IGNORECASE)
+    except re.error:
+        return base_report
+
+    neg_res: list[re.Pattern[str]] = []
+    for neg_pat in rule.get("negative_patterns", []):
+        try:
+            neg_res.append(re.compile(neg_pat, re.IGNORECASE))
+        except re.error:
+            continue
+
+    pos_triggered = 0
+    pos_vetoed = 0
+    for item in sampled_positives:
+        text = item.get("target_span", "")
+        if not text:
+            continue
+        if primary_re.search(text):
+            pos_triggered += 1
+            if neg_res and any(nr.search(text) for nr in neg_res):
+                pos_vetoed += 1
+
+    fp_triggered = 0
+    fp_vetoed = 0
+    for item in sampled_fps:
+        text = item.get("target_span", "")
+        if not text:
+            continue
+        if primary_re.search(text):
+            fp_triggered += 1
+            if neg_res and any(nr.search(text) for nr in neg_res):
+                fp_vetoed += 1
+
+    pos_retained = pos_triggered - pos_vetoed
+    fp_leaked = fp_triggered - fp_vetoed
+
+    return {
+        "evaluated": True,
+        "sample_pos_total": pos_total,
+        "sample_pos_triggered": pos_triggered,
+        "sample_pos_vetoed": pos_vetoed,
+        "sample_pos_retained": pos_retained,
+        "sample_fp_total": fp_total,
+        "sample_fp_triggered": fp_triggered,
+        "sample_fp_vetoed": fp_vetoed,
+        "sample_fp_leaked": fp_leaked,
+        "dead_rule_warning": (pos_total > 0 and pos_retained == 0),
+        "over_veto_warning": (pos_triggered > 0 and pos_vetoed > 0 and pos_vetoed >= pos_retained),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +367,9 @@ class FilingBufferCache:
         self.cik_map = cik_map
         self.cache: dict[Path, tuple[bytes, str, bytes, str]] = {}
 
-    def get_filing_buffers(self, cik_or_stem: str) -> tuple[bytes | None, str | None, bytes | None, str | None]:
+    def get_filing_buffers(
+        self, cik_or_stem: str
+    ) -> tuple[bytes | None, str | None, bytes | None, str | None]:
         p = self.cik_map.get(cik_or_stem)
         if not p or not p.exists():
             return None, None, None, None
@@ -244,7 +410,6 @@ def resolve_context_wrapped_span(
     if not stored_text:
         return False, "", start, end, "", ""
 
-    # Test against both normalized (\n) and CRLF text/bytes buffers
     buffer_pairs = [
         (raw_bytes_norm, raw_text_norm),
         (raw_bytes, raw_text_crlf),
@@ -275,7 +440,12 @@ def resolve_context_wrapped_span(
                 return True, stored_text, start, end, lead, trail
 
     # (c) task["data"]["text"] if present as raw document text
-    if task_data_text and isinstance(task_data_text, str) and len(task_data_text) > 500 and not task_data_text.startswith(("/", "http", "\\")):
+    if (
+        task_data_text
+        and isinstance(task_data_text, str)
+        and len(task_data_text) > 500
+        and not task_data_text.startswith(("/", "http", "\\"))
+    ):
         if start is not None and end is not None and 0 <= start <= len(task_data_text) and start <= end <= len(task_data_text):
             if task_data_text[start:end] == stored_text:
                 lead = task_data_text[max(0, start - context_chars):start]
@@ -287,7 +457,6 @@ def resolve_context_wrapped_span(
         if t_buf is None:
             continue
 
-        # Local window search near candidate start
         if start is not None and end is not None:
             window_radius = 4000
             w_start = max(0, start - window_radius)
@@ -300,7 +469,6 @@ def resolve_context_wrapped_span(
                 trail = t_buf[act_end:min(len(t_buf), act_end + context_chars)]
                 return True, stored_text, act_start, act_end, lead, trail
 
-        # Global search fallback
         g_idx = t_buf.find(stored_text)
         if g_idx != -1:
             act_start = g_idx
@@ -336,7 +504,7 @@ def load_context_wrapped_seed_positives(
     if not seed_file.exists():
         raise FileNotFoundError(f"Seed annotations file not found: {seed_file}")
 
-    with open(seed_file, "r", encoding="utf-8") as f:
+    with open(seed_file, "r", encoding="utf-8-sig") as f:
         tasks = json.load(f)
 
     cik_map = build_cik_to_filing_map(corpus_dir)
@@ -347,17 +515,24 @@ def load_context_wrapped_seed_positives(
     verified_spans = 0
 
     for task in tasks:
-        cname = task.get("data", {}).get("company_name", "")
-        cik = str(task.get("data", {}).get("cik", "")).zfill(10)
-        data_text = task.get("data", {}).get("text")
+        if not isinstance(task, dict):
+            continue
+        data = task.get("data", {}) if isinstance(task.get("data"), dict) else {}
+        cname = data.get("company_name", "")
+        cik = str(data.get("cik", "")).zfill(10)
+        data_text = data.get("text")
 
         raw_b, raw_t_crlf, raw_b_norm, raw_t_norm = cache.get_filing_buffers(cik)
 
         for ann in task.get("annotations", []):
-            if ann.get("was_cancelled"):
+            if not isinstance(ann, dict) or ann.get("was_cancelled"):
                 continue
             for res in ann.get("result", []):
+                if not isinstance(res, dict):
+                    continue
                 val = res.get("value", {})
+                if not isinstance(val, dict):
+                    continue
                 start = val.get("start")
                 end = val.get("end")
                 labels = val.get("labels", [])
@@ -391,19 +566,23 @@ def load_context_wrapped_seed_positives(
                     if matched:
                         verified_spans += 1
 
-                    positives_by_cat[label].append({
-                        "company": cname,
-                        "cik": cik,
-                        "start": act_start,
-                        "end": act_end,
-                        "matched": matched,
-                        "leading_context": lead_ctx,
-                        "target_span": target_span,
-                        "trailing_context": trail_ctx,
-                        "wrapped_display": f"...{lead_ctx} [VERIFIED_TARGET_START] {target_span} [VERIFIED_TARGET_END] {trail_ctx}...",
-                    })
+                    positives_by_cat[label].append(
+                        {
+                            "company": cname,
+                            "cik": cik,
+                            "start": act_start,
+                            "end": act_end,
+                            "matched": matched,
+                            "leading_context": lead_ctx,
+                            "target_span": target_span,
+                            "trailing_context": trail_ctx,
+                            "wrapped_display": (
+                                f"...{lead_ctx} [VERIFIED_TARGET_START] {target_span} "
+                                f"[VERIFIED_TARGET_END] {trail_ctx}..."
+                            ),
+                        }
+                    )
 
-    # Count unique filings indexed
     unique_indexed_filings = len(set(cik_map.values()))
     return positives_by_cat, total_spans, verified_spans, unique_indexed_filings
 
@@ -424,7 +603,7 @@ def load_context_wrapped_false_positives(
     if diag_file is None or not diag_file.exists():
         return fps_by_cat, 0, 0
 
-    with open(diag_file, "r", encoding="utf-8") as f:
+    with open(diag_file, "r", encoding="utf-8-sig") as f:
         diag = json.load(f)
 
     cik_map = build_cik_to_filing_map(corpus_dir)
@@ -440,6 +619,8 @@ def load_context_wrapped_false_positives(
 
         raw_fps = cat_data.get("fp_spans", []) or []
         for fp in raw_fps:
+            if not isinstance(fp, dict):
+                continue
             cname = fp.get("company", "")
             cik = str(fp.get("cik", "")).zfill(10)
             start = fp.get("start")
@@ -471,17 +652,19 @@ def load_context_wrapped_false_positives(
                 else f"[FP_DISTRACTOR]: {target_fp}"
             )
 
-            fps_by_cat[cat].append({
-                "company": cname,
-                "cik": cik,
-                "start": act_start,
-                "end": act_end,
-                "matched": matched,
-                "target_span": target_fp,
-                "leading_context": lead_ctx,
-                "trailing_context": trail_ctx,
-                "wrapped_display": wrapped,
-            })
+            fps_by_cat[cat].append(
+                {
+                    "company": cname,
+                    "cik": cik,
+                    "start": act_start,
+                    "end": act_end,
+                    "matched": matched,
+                    "target_span": target_fp,
+                    "leading_context": lead_ctx,
+                    "trailing_context": trail_ctx,
+                    "wrapped_display": wrapped,
+                }
+            )
 
     return fps_by_cat, total_fps, verified_fps
 
@@ -504,22 +687,18 @@ def company_stratified_sample(
 
     rng = random.Random(seed)
 
-    # Group items by company
     buckets: dict[str, list[dict[str, Any]]] = {}
     for item in items:
         comp = item.get("company") or "Unknown"
         buckets.setdefault(comp, []).append(item)
 
-    # Sort items inside each bucket deterministically by start offset, then shuffle
     companies = sorted(buckets.keys())
     for comp in companies:
         buckets[comp].sort(key=lambda x: (x.get("start") if x.get("start") is not None else 0))
         rng.shuffle(buckets[comp])
 
-    # Shuffle company round-robin ordering
     rng.shuffle(companies)
 
-    # Round-robin collection across company buckets
     sampled: list[dict[str, Any]] = []
     active_companies = [c for c in companies if buckets[c]]
 
@@ -530,8 +709,8 @@ def company_stratified_sample(
                 sampled.append(buckets[comp].pop(0))
                 if len(sampled) == k:
                     break
-                if buckets[comp]:
-                    next_round.append(comp)
+            if buckets[comp]:
+                next_round.append(comp)
         active_companies = next_round
 
     return sampled
@@ -575,7 +754,7 @@ CATEGORY_DOMAIN_SPECIFICATIONS: dict[str, str] = {
     "Governance": (
         "TARGET: Board-level and executive structures dedicated to climate risk management. Includes board or committee climate oversight "
         "(e.g., Sustainability Committee, Nominating & Corporate Governance Committee climate charter), executive compensation tied to GHG/climate "
-        "metrics, integration of climate into Enterprise Risk Management (ERM) or scenario analysis (2°C/1.5°C pathways), internal climate audit "
+        "metrics, integration of climate into Enterprise Risk Management (ERM) or scenario analysis (2C/1.5C pathways), internal climate audit "
         "controls, climate framework reporting alignment (TCFD, SASB, ISSB), and third-party GHG emissions data assurance.\n"
         "EXCLUSIONS & BOUNDARIES: Exclude generic board independence, audit committee oversight of financial reports, generic executive strategy, "
         "general ERM without climate focus, cybersecurity oversight, and generic diversity/HR policies."
@@ -599,7 +778,6 @@ def build_category_synthesis_prompt(
     """Builds the complete instruction prompt for synthesizing labeling functions for a single category."""
     domain_spec = CATEGORY_DOMAIN_SPECIFICATIONS.get(category, "")
 
-    # Format positive training examples
     pos_lines = []
     for i, ex in enumerate(positives, start=1):
         pos_lines.append(
@@ -607,11 +785,10 @@ def build_category_synthesis_prompt(
             f"Company: {ex['company']} (CIK: {ex['cik']})\n"
             f"Byte/Char Range: [{ex['start']}:{ex['end']}]\n"
             f"Context Window:\n{ex['wrapped_display']}\n"
-            f"Target Span: {json.dumps(ex['target_span'])}\n"
+            f"Target Span: {json.dumps(ex['target_span'], ensure_ascii=False)}\n"
         )
     pos_block = "\n".join(pos_lines) if pos_lines else "No positive seed examples available."
 
-    # Format false positive counterexamples
     fp_lines = []
     for j, fp in enumerate(false_positives, start=1):
         fp_lines.append(
@@ -619,7 +796,7 @@ def build_category_synthesis_prompt(
             f"Company: {fp['company']} (CIK: {fp['cik']})\n"
             f"Byte/Char Range: [{fp['start']}:{fp['end']}]\n"
             f"Context Window:\n{fp['wrapped_display']}\n"
-            f"False Distractor Text: {json.dumps(fp['target_span'])}\n"
+            f"False Distractor Text: {json.dumps(fp['target_span'], ensure_ascii=False)}\n"
             f"Notice: This passage was falsely matched as {category} in Stage 2. Your synthesized rulebook MUST NOT match this "
             f"text, or must actively veto it using 'negative_patterns'.\n"
         )
@@ -635,21 +812,24 @@ DOMAIN SPECIFICATION FOR {category.upper()}:
 
 SYNTHESIS ARCHITECTURE & REGEX ENGINEERING RULES:
 1. MODULARITY: Each rule must target a single, distinct linguistic pattern or thematic disclosure mechanism represented in the positive examples below.
-2. ANCHOR LEXICON & BOUNDED PROXIMITY:
+2. ANCHOR LEXICON & BOUNDED PROXIMITY (CRITICAL BOUNDARY POLARITY):
    - Combine core semantic domain terms (e.g., specific emissions stems, tax credit identifiers, board committee titles, physical weather events) with bounded token/word proximity gaps.
-   - Use bounded non-word/word sequences such as `(?:\\W+\\w+){{0,25}}` or `(?:\\s+\\S+){{0,20}}` between primary anchor terms and qualifying predicates.
+   - ALWAYS use trailing-separator bounded proximity gaps such as `\\W+(?:\\w+\\W+){{0,25}}` or `\\s+(?:\\S+\\s+){{0,20}}` between anchor terms and qualifying predicates (example: `\\breduc(?:e|ed|ing)\\W+(?:\\w+\\W+){{0,12}}\\b(?:greenhouse\\s+gas|GHG)\\b`).
+   - NEVER use inverted-polarity gaps such as `(?:\\W+\\w+){{0,25}}` or `(?:\\s+\\S+){{0,20}}` immediately before `\\b` or a word token: those end on `\\w+`/`\\S+` and are mathematically unmatchable in Python `re`.
+   - When placing an optional group inside a proximity chain, fold its trailing separator inside the optional group (e.g. `(?:(?:\\$\\s*\\d|\\b(?:million|billion)\\b)\\W+)?`) so skipping the optional group never requires two consecutive spaces.
    - NEVER use unbounded wildcards `.*` or `.+` (greedy or lazy) across proximity gaps.
-   - Keep all regular expressions case-insensitive (use standard regex syntax; execution will be wrapped with re.IGNORECASE).
+   - Keep all regular expressions case-insensitive (execution is wrapped with `re.IGNORECASE`).
 3. NEGATIVE PATTERNS (COUNTEREXAMPLE VETOES):
    - For each rule, formulate 1 to 5 targeted negative regular expressions in `negative_patterns`.
    - If ANY negative pattern matches in the candidate sentence/paragraph, the labeling function match is vetoed.
    - Actively target the Stage 2 False Positive counterexamples provided below (e.g. non-climate legal proceedings, PFAS/hazardous waste, routine credit rating downgrades, general capex, cyber, tobacco, GDPR).
+   - Avoid vetoing legitimate multi-label co-occurrences in the verified positive examples below (for example, do not veto a positive Decarbonization target solely because the same sentence also cites a climate law).
 4. EXPANSION MODE:
    - Assign `expansion_mode`: `"sentence"` for discrete quantitative metrics or targets; `"paragraph"` for narrative disclosures or risk discussions.
-5. NO REDOS: Avoid nested quantifiers such as `(a+)+` or `(.*)*` that can trigger catastrophic backtracking.
+5. NO REDOS: Avoid nested unbounded quantifiers such as `(a+)+` or `(.*)*` that can trigger catastrophic backtracking.
 
 =============================================================================
-VERIFIED POSITIVE TRAINING EXAMPLES ({len(positives)} spans, wrapped with ±75c context):
+VERIFIED POSITIVE TRAINING EXAMPLES ({len(positives)} spans, wrapped with +/-75c context):
 =============================================================================
 {pos_block}
 
@@ -670,6 +850,7 @@ def write_rulebook_markdown_review(
     output_md: Path,
     rulebook_data: dict[str, list[dict[str, Any]]],
     metadata: dict[str, Any],
+    categories: list[str],
 ) -> None:
     """Writes a clean, human-readable review document grouping rules by category."""
     output_md.parent.mkdir(parents=True, exist_ok=True)
@@ -683,14 +864,16 @@ def write_rulebook_markdown_review(
         f"- **Seed File:** `{metadata.get('seed_file', 'N/A')}`",
         f"- **Diagnostics File:** `{metadata.get('diagnostics_file', 'N/A')}`",
         f"- **Total Rules Synthesized:** {metadata.get('total_rules', 0)}",
-        f"- **Total ReDoS Warnings:** {metadata.get('total_redos_warnings', 0)} (includes patterns and negative patterns)",
-        f"- **Total Compile Errors:** {metadata.get('total_compile_errors', 0)} (includes patterns and negative patterns)",
+        f"- **Total Compile Errors:** {metadata.get('total_compile_errors', 0)} (patterns + negative patterns)",
+        f"- **Total ReDoS Warnings:** {metadata.get('total_redos_warnings', 0)} (patterns + negative patterns)",
+        f"- **Total Polarity Warnings:** {metadata.get('total_polarity_warnings', 0)} (unmatchable gap polarity)",
+        f"- **Total Dead Rules (0 Sample Positive Hits):** {metadata.get('total_dead_rule_warnings', 0)}",
         "",
         "---",
         "",
     ]
 
-    for cat in TAXONOMY_CATEGORIES:
+    for cat in categories:
         rules = rulebook_data.get(cat, [])
         lines.append(f"## {cat} ({len(rules)} Rules)")
         lines.append("")
@@ -711,6 +894,9 @@ def write_rulebook_markdown_review(
             comp_err = r.get("compile_error")
             redos_warn = r.get("redos_warning", False)
             redos_msg = r.get("redos_warning_msg")
+            pol_warn = r.get("polarity_warning", False)
+            pol_msg = r.get("polarity_warning_msg")
+            smoke = r.get("packet_smoke_test", {})
 
             lines.append(f"### `{rule_id}`")
             lines.append(f"- **Description:** {desc}")
@@ -718,15 +904,29 @@ def write_rulebook_markdown_review(
             lines.append(f"- **Anchor Lexicon:** `{anchor}`")
             lines.append(f"- **Rationale:** {rationale}")
 
-            # Status flags for main pattern
             status_flags = []
             if comp_err:
-                status_flags.append(f"❌ **Compile Error:** `{comp_err}`")
+                status_flags.append(f"[FAIL] **Compile Error:** `{comp_err}`")
+            if pol_warn:
+                status_flags.append(f"[FAIL] **Polarity Error:** {pol_msg}")
             if redos_warn:
-                status_flags.append(f"⚠️ **ReDoS Warning:** {redos_msg}")
+                status_flags.append(f"[WARN] **ReDoS Warning:** {redos_msg}")
             if not status_flags:
-                status_flags.append("✅ **Linter:** Valid syntax, no unbounded wildcards")
+                status_flags.append("[OK] Valid syntax, safe polarity, no unbounded wildcards")
             lines.append(f"- **Pattern Linter Status:** {' | '.join(status_flags)}")
+
+            if smoke.get("evaluated"):
+                smoke_line = (
+                    f"Positives: {smoke['sample_pos_retained']}/{smoke['sample_pos_total']} retained "
+                    f"(triggered={smoke['sample_pos_triggered']}, vetoed={smoke['sample_pos_vetoed']}) | "
+                    f"FPs: {smoke['sample_fp_leaked']}/{smoke['sample_fp_total']} leaked "
+                    f"(triggered={smoke['sample_fp_triggered']}, vetoed={smoke['sample_fp_vetoed']})"
+                )
+                if smoke.get("dead_rule_warning"):
+                    smoke_line += " | [WARN] DEAD RULE (0 sampled positive hits)"
+                if smoke.get("over_veto_warning"):
+                    smoke_line += " | [WARN] OVER-VETOING POSITIVES"
+                lines.append(f"- **Packet Smoke Test:** {smoke_line}")
 
             lines.append("")
             lines.append("```regex")
@@ -740,9 +940,11 @@ def write_rulebook_markdown_review(
                     nl = neg_lints[i] if i < len(neg_lints) else {}
                     np_flags = []
                     if nl.get("compile_error"):
-                        np_flags.append(f"❌ **Compile Error:** `{nl['compile_error']}`")
+                        np_flags.append(f"[FAIL] Compile Error: `{nl['compile_error']}`")
+                    if nl.get("polarity_warning"):
+                        np_flags.append(f"[FAIL] Polarity Error: {nl.get('polarity_warning_msg')}")
                     if nl.get("redos_warning"):
-                        np_flags.append(f"⚠️ **ReDoS Warning:** {nl.get('redos_warning_msg')}")
+                        np_flags.append(f"[WARN] ReDoS Warning: {nl.get('redos_warning_msg')}")
                     flag_str = f" ({' | '.join(np_flags)})" if np_flags else ""
                     lines.append(f"- `{np}`{flag_str}")
                 lines.append("")
@@ -750,8 +952,8 @@ def write_rulebook_markdown_review(
                 lines.append("*No negative patterns specified.*")
                 lines.append("")
 
-            lines.append("---")
-            lines.append("")
+        lines.append("---")
+        lines.append("")
 
     output_md.write_text("\n".join(lines), encoding="utf-8")
 
@@ -780,6 +982,13 @@ def main() -> None:
         type=Path,
         default=DEFAULT_CORPUS_DIR,
         help="Path to directory containing raw seed 10-K text filings",
+    )
+    parser.add_argument(
+        "--categories",
+        nargs="+",
+        choices=TAXONOMY_CATEGORIES,
+        default=TAXONOMY_CATEGORIES,
+        help="Optional subset of taxonomy categories to synthesize (default: all 6 categories)",
     )
     parser.add_argument(
         "--model",
@@ -826,7 +1035,7 @@ def main() -> None:
         "--output-json",
         type=Path,
         default=DEFAULT_OUTPUT_JSON,
-        help="Output path for compiled-checked draft rulebook JSON",
+        help="Output path for linted draft rulebook JSON",
     )
     parser.add_argument(
         "--output-md",
@@ -841,12 +1050,18 @@ def main() -> None:
         help="Optional path to file containing GEMINI_API_KEY",
     )
     parser.add_argument(
+        "--skip-smoke-test",
+        action="store_true",
+        help="Skip in-memory packet smoke testing of synthesized rules (static linting only)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Builds all 6 category prompt payloads, prints token/character budgets to stdout, and exits without API calls or regex execution",
+        help="Builds category prompt payloads, prints token/character budgets to stdout, and exits without API calls",
     )
 
     args = parser.parse_args()
+    target_categories: list[str] = list(dict.fromkeys(args.categories))
 
     # Handle API Key
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -884,35 +1099,37 @@ def main() -> None:
         sys.exit(1)
 
     print("\n================ STAGE 3 CG-MRS RULEBOOK COMPOSER ================", flush=True)
-    print(f"Seed annotations file      : {args.seed_file}", flush=True)
-    print(f"Diagnostics file (FPs)     : {args.diagnostics_file or 'None'}", flush=True)
-    print(f"Corpus directory           : {args.corpus_dir}", flush=True)
-    print(f"Model ID                   : {args.model}", flush=True)
-    print(f"Thinking Level             : {args.thinking_level or 'Default (None)'}", flush=True)
-    print(f"Temperature                : {args.temperature if args.temperature is not None else 'Default (None)'}", flush=True)
-    print(f"Sampling parameters        : max_pos={args.max_positives_per_cat}, max_fps={args.max_fps_per_cat}, seed={args.seed}", flush=True)
-    print(f"Output JSON                : {args.output_json}", flush=True)
-    print(f"Output Review MD           : {args.output_md}", flush=True)
-    print(f"Execution mode             : {'DRY RUN (No API calls, no regex execution)' if args.dry_run else 'LIVE API CALLS'}", flush=True)
+    print(f"Seed annotations file  : {args.seed_file}", flush=True)
+    print(f"Diagnostics file (FPs) : {args.diagnostics_file or 'None'}", flush=True)
+    print(f"Corpus directory       : {args.corpus_dir}", flush=True)
+    print(f"Target categories      : {', '.join(target_categories)}", flush=True)
+    print(f"Model ID               : {args.model}", flush=True)
+    print(f"Thinking Level         : {args.thinking_level or 'Default (None)'}", flush=True)
+    print(f"Temperature            : {args.temperature if args.temperature is not None else 'Default (None)'}", flush=True)
+    print(f"Sampling parameters    : max_pos={args.max_positives_per_cat}, max_fps={args.max_fps_per_cat}, seed={args.seed}", flush=True)
+    print(f"Packet smoke test      : {'DISABLED' if args.skip_smoke_test else 'ENABLED (in-memory on sampled packet)'}", flush=True)
+    print(f"Output JSON            : {args.output_json}", flush=True)
+    print(f"Output Review MD       : {args.output_md}", flush=True)
+    print(f"Execution mode         : {'DRY RUN (No API calls)' if args.dry_run else 'LIVE API CALLS'}", flush=True)
     print("===================================================================\n", flush=True)
 
     # 3. Load verified positive spans and false positive counterexamples
-    print("[1/3] Loading context-wrapped positive seed spans (±75c)...", flush=True)
+    print("[1/3] Loading context-wrapped positive seed spans (+/-75c)...", flush=True)
     all_positives, total_pos_spans, verified_pos_spans, filings_indexed = load_context_wrapped_seed_positives(
         args.seed_file, args.corpus_dir, context_chars=75
     )
     pos_verified_rate = (verified_pos_spans / total_pos_spans * 100) if total_pos_spans > 0 else 0.0
 
-    print("[2/3] Loading Stage 2 False Positive counterexamples (±75c)...", flush=True)
+    print("[2/3] Loading Stage 2 False Positive counterexamples (+/-75c)...", flush=True)
     all_fps, total_fps, verified_fps = load_context_wrapped_false_positives(
         args.diagnostics_file, args.corpus_dir, context_chars=75
     )
     fps_verified_rate = (verified_fps / total_fps * 100) if total_fps > 0 else 0.0
 
-    print(f"\n[CORPUS & CONTEXT VERIFICATION]")
-    print(f"  Filings indexed (rglob)    : {filings_indexed} raw 10-K files")
-    print(f"  Seed Positives Verified    : {verified_pos_spans}/{total_pos_spans} ({pos_verified_rate:.2f}%)")
-    print(f"  Diagnostics FPs Verified   : {verified_fps}/{total_fps} ({fps_verified_rate:.2f}%)")
+    print("\n[CORPUS & CONTEXT VERIFICATION]")
+    print(f"  Filings indexed (rglob)  : {filings_indexed} raw 10-K files")
+    print(f"  Seed Positives Verified  : {verified_pos_spans}/{total_pos_spans} ({pos_verified_rate:.2f}%)")
+    print(f"  Diagnostics FPs Verified : {verified_fps}/{total_fps} ({fps_verified_rate:.2f}%)")
 
     # 4. Company-stratified round-robin sampling & prompt packet assembly per category
     print("\n[3/3] Assembling per-category prompt packets (company round-robin)...", flush=True)
@@ -921,7 +1138,7 @@ def main() -> None:
     total_chars = 0
     total_est_tokens = 0
 
-    for cat in TAXONOMY_CATEGORIES:
+    for cat in target_categories:
         cat_pos = all_positives.get(cat, [])
         cat_fps = all_fps.get(cat, [])
 
@@ -940,6 +1157,8 @@ def main() -> None:
             "sampled_positives": len(sampled_pos),
             "total_fps_available": len(cat_fps),
             "sampled_fps": len(sampled_fps),
+            "sampled_pos_items": sampled_pos,
+            "sampled_fp_items": sampled_fps,
             "prompt_text": prompt_str,
             "char_count": char_count,
             "est_tokens": est_tokens,
@@ -961,7 +1180,7 @@ def main() -> None:
 
     # 5. Handle --dry-run
     if args.dry_run:
-        print("[DRY-RUN MODE ACTIVE] Verified packet assembly for all 6 categories:")
+        print(f"[DRY-RUN MODE ACTIVE] Verified packet assembly for {len(target_categories)} categories:")
         print(f"  - Filings indexed          : {filings_indexed}")
         print(f"  - Seed positives verified  : {verified_pos_spans}/{total_pos_spans} ({pos_verified_rate:.2f}%)")
         print(f"  - Diagnostics FPs verified : {verified_fps}/{total_fps} ({fps_verified_rate:.2f}%)")
@@ -969,28 +1188,29 @@ def main() -> None:
         print(f"  - Target Gemini model      : {args.model}")
         print(f"  - Thinking Level           : {args.thinking_level or 'Default (None)'}")
         print(f"  - Temperature              : {args.temperature if args.temperature is not None else 'Default (None)'}")
-        print(f"  - Estimated API batch cost : ~$0.05 - $0.15 total across all 6 categories")
+        print("  - Estimated API batch cost : ~$0.05 - $0.15 total across all 6 categories")
 
-        print("\n--- Sample Wrapped Positive Span (Category: Green Financing) ---")
-        gf_sample = category_packets["Green Financing"]["sample_positive"]
+        preview_cat = "Green Financing" if "Green Financing" in category_packets else target_categories[0]
+        print(f"\n--- Sample Wrapped Positive Span (Category: {preview_cat}) ---")
+        gf_sample = category_packets[preview_cat]["sample_positive"]
         if gf_sample:
             print(f"Company: {gf_sample['company']} (CIK: {gf_sample['cik']}, Range: [{gf_sample['start']}:{gf_sample['end']}], Matched: {gf_sample['matched']})")
-            print(f"Leading context (75c) : {json.dumps(gf_sample['leading_context'])}")
-            print(f"Target positive span  : {json.dumps(gf_sample['target_span'])}")
-            print(f"Trailing context (75c): {json.dumps(gf_sample['trailing_context'])}")
+            print(f"Leading context (75c) : {json.dumps(gf_sample['leading_context'], ensure_ascii=False)}")
+            print(f"Target positive span  : {json.dumps(gf_sample['target_span'], ensure_ascii=False)}")
+            print(f"Trailing context (75c): {json.dumps(gf_sample['trailing_context'], ensure_ascii=False)}")
             print(f"Wrapped representation: {gf_sample['wrapped_display']}")
         else:
-            print("No Green Financing positive sample available.")
+            print(f"No {preview_cat} positive sample available.")
 
-        print("\n--- Sample False Positive Counterexample (Category: Green Financing) ---")
-        gf_fp = category_packets["Green Financing"]["sample_fp"]
+        print(f"\n--- Sample False Positive Counterexample (Category: {preview_cat}) ---")
+        gf_fp = category_packets[preview_cat]["sample_fp"]
         if gf_fp:
             print(f"Company: {gf_fp['company']} (CIK: {gf_fp['cik']}, Range: [{gf_fp['start']}:{gf_fp['end']}], Matched: {gf_fp['matched']})")
             print(f"Wrapped representation: {gf_fp['wrapped_display']}")
         else:
-            print("No Green Financing FP sample available.")
+            print(f"No {preview_cat} FP sample available.")
 
-        print("\n[DRY RUN COMPLETE] Prompt packets verified successfully. Exiting without making API calls or executing regexes.")
+        print("\n[DRY RUN COMPLETE] Prompt packets verified successfully. Exiting without making API calls.")
         sys.exit(0)
 
     # -----------------------------------------------------------------------
@@ -1010,9 +1230,10 @@ def main() -> None:
     category_records: dict[str, dict[str, Any]] = {}
     total_compile_errors = 0
     total_redos_warnings = 0
+    total_polarity_warnings = 0
+    total_dead_rule_warnings = 0
     total_rules = 0
 
-    # Build GenerateContentConfig kwargs
     config_kwargs: dict[str, Any] = {
         "response_mime_type": "application/json",
         "response_schema": CategoryRulebook,
@@ -1024,8 +1245,9 @@ def main() -> None:
 
     gen_config = types.GenerateContentConfig(**config_kwargs)
 
-    for cat in TAXONOMY_CATEGORIES:
-        prompt_str = category_packets[cat]["prompt_text"]
+    for cat in target_categories:
+        pkt = category_packets[cat]
+        prompt_str = pkt["prompt_text"]
         print(f"\n[API CALL] Synthesizing labeling functions for {cat} (~{len(prompt_str) // 4:,} tokens)...", flush=True)
 
         usage_meta: dict[str, Any] = {}
@@ -1050,20 +1272,41 @@ def main() -> None:
             print(f"[ERROR] Failed to synthesize rules for {cat}: {exc}", flush=True)
             raw_rules = []
 
-        # Run static safety & ReDoS linter on every returned pattern and negative pattern
+        # Run static safety, ReDoS, polarity linting, and optional in-memory packet smoke test
         linted_rules = []
+        cat_dead_rules = 0
+        cat_polarity_warnings = 0
+
         for r in raw_rules:
+            r["category"] = cat  # enforce canonical category label
             lr = lint_rule_entry(r)
             if lr.get("compile_error"):
                 total_compile_errors += 1
             if lr.get("redos_warning"):
                 total_redos_warnings += 1
+            if lr.get("polarity_warning"):
+                total_polarity_warnings += 1
+                cat_polarity_warnings += 1
 
             for neg_lint in lr.get("negative_patterns_lint", []):
                 if neg_lint.get("compile_error"):
                     total_compile_errors += 1
                 if neg_lint.get("redos_warning"):
                     total_redos_warnings += 1
+                if neg_lint.get("polarity_warning"):
+                    total_polarity_warnings += 1
+                    cat_polarity_warnings += 1
+
+            if not args.skip_smoke_test:
+                smoke = smoke_test_rule_on_packet(
+                    lr,
+                    sampled_positives=pkt["sampled_pos_items"],
+                    sampled_fps=pkt["sampled_fp_items"],
+                )
+                lr["packet_smoke_test"] = smoke
+                if smoke.get("dead_rule_warning"):
+                    total_dead_rule_warnings += 1
+                    cat_dead_rules += 1
 
             linted_rules.append(lr)
 
@@ -1071,11 +1314,17 @@ def main() -> None:
         rulebook_results[cat] = linted_rules
         category_records[cat] = {
             "rules_count": len(linted_rules),
+            "polarity_warnings": cat_polarity_warnings,
+            "dead_rule_warnings": cat_dead_rules,
             "usage_metadata": usage_meta,
         }
-        print(f"  -> Generated {len(linted_rules)} rules for {cat}. (Tokens: {usage_meta.get('total_token_count', 'N/A')})")
+        print(
+            f"  -> Generated {len(linted_rules)} rules for {cat}. "
+            f"(Tokens: {usage_meta.get('total_token_count', 'N/A')} | "
+            f"Polarity warns: {cat_polarity_warnings} | Dead rules: {cat_dead_rules})",
+            flush=True,
+        )
 
-    # Aggregate usage metadata
     total_usage = {
         "prompt_token_count": sum(c.get("usage_metadata", {}).get("prompt_token_count", 0) for c in category_records.values()),
         "candidates_token_count": sum(c.get("usage_metadata", {}).get("candidates_token_count", 0) for c in category_records.values()),
@@ -1094,8 +1343,11 @@ def main() -> None:
         "total_rules": total_rules,
         "total_compile_errors": total_compile_errors,
         "total_redos_warnings": total_redos_warnings,
+        "total_polarity_warnings": total_polarity_warnings,
+        "total_dead_rule_warnings": total_dead_rule_warnings,
+        "packet_smoke_test_enabled": not args.skip_smoke_test,
         "usage_metadata": total_usage,
-        "taxonomy_categories": TAXONOMY_CATEGORIES,
+        "taxonomy_categories": target_categories,
     }
 
     full_payload = {
@@ -1105,12 +1357,18 @@ def main() -> None:
     }
 
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
-    args.output_json.write_text(json.dumps(full_payload, indent=2), encoding="utf-8")
+    args.output_json.write_text(json.dumps(full_payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[OUTPUT] Draft Rulebook JSON saved to: {args.output_json}", flush=True)
 
-    write_rulebook_markdown_review(args.output_md, rulebook_results, metadata)
+    write_rulebook_markdown_review(args.output_md, rulebook_results, metadata, target_categories)
     print(f"[OUTPUT] Rulebook Review Markdown saved to: {args.output_md}", flush=True)
-    print("\n[COMPLETE] Stage 3 CG-MRS rule synthesis and static linting finished.")
+    print(
+        f"\n[COMPLETE] Stage 3 CG-MRS rule synthesis finished "
+        f"(rules={total_rules}, compile_errors={total_compile_errors}, "
+        f"redos_warnings={total_redos_warnings}, polarity_warnings={total_polarity_warnings}, "
+        f"dead_rules={total_dead_rule_warnings}).",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

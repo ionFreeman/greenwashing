@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Stage 3 Counterexample-Guided Modular RegExp Synthesis (CG-MRS) Matching Engine.
+"""Stage 3/4 Counterexample-Guided Modular RegExp Synthesis (CG-MRS) Matching Engine.
 
 Executes a synthesized Stage 3 CG-MRS rulebook against SEC Form 10-K filings to
-produce Label Studio-compatible prediction JSON files ready for downstream
-evaluation by ``src/evaluate_pipeline_rounds.py``.
+produce deterministic, UTF-8-aligned Label Studio-compatible prediction JSON files
+ready for downstream evaluation by ``src/evaluate_pipeline_rounds.py`` alongside
+comprehensive per-rule, per-category, and runtime benchmark telemetry.
 
 Architecture:
-    1. Input resolution: loads Label Studio tasks from ``--import-json`` (with
-       automatic fallback to ``seed_set/greenwashing-humanannotated-integrated.json``
-       or raw ``*.txt`` filings in ``--corpus-dir``) and compiles CG-MRS rules.
-    2. Offset-preserving normalization & hierarchical segmentation: normalizes
-       CRLF/CR newlines to LF while maintaining an exact index map back to the
-       original document characters, then segments each filing into paragraphs
-       and abbreviation-aware sentences with exact character boundaries.
-    3. Modular matching & negative-pattern veto engine: evaluates primary regex
-       rules at sentence or paragraph granularity and applies rule-specific
-       negative-pattern vetoes to eliminate false positives.
-    4. Category-scoped coalescing & deduplication: merges overlapping or closely
-       adjacent same-category spans (within ``--max-gap`` characters) while
-       preserving triggering ``rule_ids`` in span metadata.
-    5. Parallel execution & telemetry: distributes filings across worker
-       processes and emits a structured category-level diagnostic summary.
+  1. Input resolution: loads Label Studio tasks from ``--import-json`` (defaulting
+     to ``seed_set/greenwashing-humanannotated-integrated.json`` with fallback to
+     ``seed_set/label_studio_import.json`` or raw ``*.txt`` filings in
+     ``--corpus-dir``) and validates/compiles CG-MRS rules.
+  2. Offset-preserving normalization & hierarchical segmentation: reads raw files
+     with ``newline=""`` so CRLF/CR line endings are preserved prior to mapping,
+     normalizes line endings to LF while maintaining an exact index map back to
+     original characters, and segments each filing into paragraphs and
+     abbreviation-aware, pipe-table-aware sentences.
+  3. Modular matching & negative-pattern veto engine: evaluates primary regex
+     rules at sentence or paragraph granularity, applies rule-specific
+     negative-pattern vetoes, and records per-rule firing counts and latency.
+  4. Overlap deduplication & optional coalescing: defaults to strict overlap-only
+     deduplication (``--max-gap -1``, merging only when ``cand.start < current.end``)
+     so uncoalesced Bidirectional Span/Byte coverage in
+     ``evaluate_pipeline_rounds.py`` remains strictly apples-to-apples with Stage 2
+     local LLM runs. Pass ``--max-gap >= 0`` only if explicit pre-coalescing is
+     desired.
+  5. Lean parallel execution & benchmark telemetry: streams only ``(task_id, text)``
+     into worker processes, emits deterministic SHA-1 span IDs, writes an optional
+     compact/text-omitted JSON for 2,500-filing Stage 4 scale, and publishes
+     structured runtime metrics directly comparable to Stage 1 Cloud Gemini and
+     Stage 2 Local Qwen timings.
 """
 
 from __future__ import annotations
@@ -29,14 +38,19 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import hashlib
 import json
 import logging
+import os
 from pathlib import Path
+import platform
 import re
+import socket
+import statistics
 import sys
 import time
-from typing import Any, Iterable, Optional, Sequence
-import uuid
+from typing import Any, Optional, Sequence
 
 
 # ---------------------------------------------------------------------------
@@ -47,11 +61,22 @@ MODEL_VERSION = "stage3_cgmrs_v1"
 
 DEFAULT_RULEBOOK = "rulebooks/stage3_cgmrs_rulebook_draft.json"
 DEFAULT_CORPUS_DIR = "seed_set"
-DEFAULT_IMPORT_JSON = "seed_set/label_studio_import.json"
-FALLBACK_IMPORT_JSON = "seed_set/greenwashing-humanannotated-integrated.json"
+DEFAULT_IMPORT_JSON = "seed_set/greenwashing-humanannotated-integrated.json"
+FALLBACK_IMPORT_JSON = "seed_set/label_studio_import.json"
 DEFAULT_OUTPUT_JSON = "seed_set/stage3_cgmrs_seed_predictions.json"
 DEFAULT_WORKERS = 8
-DEFAULT_MAX_GAP = 15
+# -1 = strict overlap deduplication only (uncoalesced for apples-to-apples
+# Bidirectional Span/Byte scoring in evaluate_pipeline_rounds.py)
+DEFAULT_MAX_GAP = -1
+
+# Verified Chapter 4 LLM reference benchmarks (seconds per 10-K filing)
+# used for direct end-to-end runtime speedup comparisons.
+LLM_BENCHMARK_SEC_PER_FILING: dict[str, float] = {
+    "stage1_cloud_gemini": 110.4,          # Gemini 4 Argon & 3.1 Pro (7 REST batches)
+    "stage2_r2_iter3_qwen_rtx4060": 45.6,  # Qwen 2.5 7B Q4_K_M, Round 2 Winner (Table 17)
+    "stage2_r3_iter2_qwen_rtx4060": 39.2,  # Qwen 2.5 7B Q4_K_M, Round 3 Winner (Section 4.7)
+}
+FULL_CORPUS_FILING_COUNT = 2500
 
 CANONICAL_CATEGORIES: tuple[str, ...] = (
     "Decarbonization",
@@ -66,175 +91,52 @@ CANONICAL_CATEGORIES: tuple[str, ...] = (
 ABBREVIATIONS: frozenset[str] = frozenset(
     {
         # Corporate & legal suffixes
-        "inc",
-        "corp",
-        "co",
-        "ltd",
-        "llc",
-        "llp",
-        "lp",
-        "plc",
-        "pty",
-        "pte",
-        "bros",
-        "assn",
-        "assoc",
-        "mfg",
-        "mgmt",
-        "intl",
-        "natl",
-        "gmbh",
-        "srl",
+        "inc", "corp", "co", "ltd", "llc", "llp", "lp", "plc", "pty", "pte",
+        "bros", "assn", "assoc", "mfg", "mgmt", "intl", "natl", "gmbh", "srl",
         # Months
-        "jan",
-        "feb",
-        "mar",
-        "apr",
-        "jun",
-        "jul",
-        "aug",
-        "sep",
-        "sept",
-        "oct",
-        "nov",
-        "dec",
+        "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept",
+        "oct", "nov", "dec",
         # Titles & honorifics
-        "mr",
-        "mrs",
-        "ms",
-        "dr",
-        "prof",
-        "sr",
-        "jr",
-        "rev",
-        "hon",
-        "gov",
-        "sen",
-        "rep",
-        "gen",
-        "col",
-        "pres",
+        "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "rev", "hon", "gov",
+        "sen", "rep", "gen", "col", "pres",
         # Reference, measurement, & SEC filing terms
-        "no",
-        "nos",
-        "vs",
-        "v",
-        "approx",
-        "est",
-        "etc",
-        "al",
-        "fig",
-        "figs",
-        "ref",
-        "refs",
-        "vol",
-        "vols",
-        "art",
-        "sec",
-        "secs",
-        "subsec",
-        "par",
-        "para",
-        "paras",
-        "ch",
-        "pp",
-        "pg",
-        "ex",
-        "exh",
-        "sched",
-        "stmt",
-        "reg",
-        "regs",
-        "pub",
-        "dept",
-        "div",
-        "dist",
-        "st",
-        "ave",
-        "blvd",
-        "rd",
-        "ste",
-        "mt",
-        "ft",
-        "sq",
-        "min",
-        "max",
-        "avg",
-        "tel",
-        "ext",
-        "ed",
-        "eds",
-        "ann",
-        "supp",
-        "amend",
-        "cf",
-        "ibid",
-        "op",
-        "cit",
+        "no", "nos", "vs", "v", "approx", "est", "etc", "al", "fig", "figs",
+        "ref", "refs", "vol", "vols", "art", "sec", "secs", "subsec", "par",
+        "para", "paras", "ch", "pp", "pg", "ex", "exh", "sched", "stmt",
+        "reg", "regs", "pub", "dept", "div", "dist", "st", "ave", "blvd",
+        "rd", "ste", "mt", "ft", "sq", "min", "max", "avg", "tel", "ext",
+        "ed", "eds", "ann", "supp", "amend", "cf", "ibid", "op", "cit",
     }
 )
 
 # High-confidence sentence-initial words used to resolve ambiguous boundaries
-# immediately following abbreviations/acronyms such as "U.S." or "Inc."
+# immediately following abbreviations/acronyms such as "U.S." or "Inc.".
+# Note: "Climate" and "Management" are intentionally excluded so noun phrases
+# like "U.S. Climate Alliance" or "U.S. Management" are never split mid-phrase.
 SENTENCE_STARTERS: frozenset[str] = frozenset(
     {
-        "The",
-        "We",
-        "Our",
-        "In",
-        "As",
-        "At",
-        "On",
-        "By",
-        "For",
-        "To",
-        "Under",
-        "During",
-        "Through",
-        "Throughout",
-        "Pursuant",
-        "Accordingly",
-        "Additionally",
-        "Although",
-        "Because",
-        "Certain",
-        "Climate",
-        "Consequently",
-        "Furthermore",
-        "Given",
-        "However",
-        "If",
-        "It",
-        "Management",
-        "Moreover",
-        "Nevertheless",
-        "Overall",
-        "Since",
-        "Such",
-        "There",
-        "Therefore",
-        "These",
-        "They",
-        "This",
-        "Thus",
-        "While",
-        "With",
-        "Within",
+        "The", "We", "Our", "In", "As", "At", "On", "By", "For", "To",
+        "Under", "During", "Through", "Throughout", "Pursuant", "Accordingly",
+        "Additionally", "Although", "Because", "Certain", "Consequently",
+        "Furthermore", "Given", "However", "If", "It", "Moreover",
+        "Nevertheless", "Overall", "Since", "Such", "There", "Therefore",
+        "These", "They", "This", "Thus", "While", "With", "Within",
     }
 )
 
 # Precompiled regexes for document segmentation
 _PARAGRAPH_SPLIT_RE = re.compile(r"\n[ \t]*\n+")
-_SENT_CANDIDATE_RE = re.compile(r"([.!?]+)(?:[\"'\)\]\u201d\u2019]+)?(?=\s+|$)")
-_DOTTED_ACRONYM_RE = re.compile(r"(?:^|[\s(\[\"'\u201c])(?:[A-Za-z]\.){2,}$")
+_SENT_CANDIDATE_RE = re.compile(r"([.!?]+)(?:[\"'’”\)\]]+)?(?=\s+|$)")
+_DOTTED_ACRONYM_RE = re.compile(r"(?:^|[\s(\[\"'“])(?:[A-Za-z]\.){2,}$")
 _SECTION_HEADER_RE = re.compile(
     r"(?:^|\s)(?:Item|Part|Note|Section|Article|Exhibit|Schedule|Table|Figure)\s+[0-9A-Za-z]{1,4}\.$",
     re.IGNORECASE,
 )
 _LEADING_LIST_NUM_RE = re.compile(r"^(?:\(?\d{1,3}|[A-Za-z])\.$")
 _WORD_BEFORE_DOT_RE = re.compile(r"([A-Za-z]+)\.$")
-_SINGLE_UPPER_INITIAL_RE = re.compile(r"(?:^|[\s(\[\"'\u201c])[A-Z]\.$")
-_NEXT_TOKEN_RE = re.compile(r"[\"'\(\[\u201c\u2018]*([A-Za-z0-9]+)")
+_SINGLE_UPPER_INITIAL_RE = re.compile(r"(?:^|[\s(\[\"'“])[A-Z]\.$")
+_NEXT_TOKEN_RE = re.compile(r"[\"'(\[“‘]*([A-Za-z0-9]+)")
+_FILING_DATE_RE = re.compile(r"(20\d{2}-\d{2}-\d{2}|FY20\d{2}|20\d{2})")
 
 LOGGER = logging.getLogger("stage3_cgmrs_matching")
 
@@ -286,8 +188,8 @@ class CandidateSpan:
 
 
 @dataclass
-class CoalescedSpan:
-    """Merged same-category span retaining all triggering rule IDs."""
+class MergedSpan:
+    """Deduplicated or coalesced same-category span retaining triggering rule IDs."""
 
     start: int
     end: int
@@ -301,12 +203,52 @@ class CategoryMetrics:
 
     triggered: int = 0
     vetoed: int = 0
+    non_vetoed_candidates: int = 0
     retained: int = 0
+    active_filings: int = 0
 
     def merge(self, other: CategoryMetrics) -> None:
         self.triggered += other.triggered
         self.vetoed += other.vetoed
+        self.non_vetoed_candidates += other.non_vetoed_candidates
         self.retained += other.retained
+        self.active_filings += other.active_filings
+
+
+@dataclass
+class RuleMetrics:
+    """Per-rule diagnostic counters and execution timing."""
+
+    rule_id: str
+    category: str
+    expansion_mode: str
+    triggered: int = 0
+    vetoed: int = 0
+    retained_contributions: int = 0
+    active_filings: int = 0
+    elapsed_sec: float = 0.0
+
+    def merge(self, other: RuleMetrics) -> None:
+        self.triggered += other.triggered
+        self.vetoed += other.vetoed
+        self.retained_contributions += other.retained_contributions
+        self.active_filings += other.active_filings
+        self.elapsed_sec += other.elapsed_sec
+
+
+@dataclass
+class DocRuntimeRecord:
+    """Per-filing execution timing and volume record for latency auditing."""
+
+    task_id: Any
+    company_name: str
+    accession: str
+    utf8_bytes: int
+    char_count: int
+    paragraph_count: int
+    sentence_count: int
+    retained_spans: int
+    elapsed_sec: float
 
 
 # ---------------------------------------------------------------------------
@@ -339,7 +281,7 @@ def _extract_raw_rule_entries(payload: Any) -> list[dict[str, Any]]:
             return [item for item in payload["rulebook"] if isinstance(item, dict)]
 
         if isinstance(payload.get("categories"), dict):
-            extracted: list[dict[str, Any]] = []
+            extracted = []
             for cat_name, cat_rules in payload["categories"].items():
                 if isinstance(cat_rules, list):
                     for item in cat_rules:
@@ -367,7 +309,9 @@ def _extract_raw_rule_entries(payload: Any) -> list[dict[str, Any]]:
     )
 
 
-def load_rulebook(rulebook_path: Path) -> list[RuleSpec]:
+def load_rulebook(
+    rulebook_path: Path, *, allow_custom_categories: bool = False
+) -> list[RuleSpec]:
     """Load and validate CG-MRS rule specifications from JSON."""
     if not rulebook_path.is_file():
         raise FileNotFoundError(f"Rulebook file not found: {rulebook_path}")
@@ -379,6 +323,7 @@ def load_rulebook(rulebook_path: Path) -> list[RuleSpec]:
     if not raw_entries:
         raise ValueError(f"Rulebook contains zero rules: {rulebook_path}")
 
+    canonical_set = set(CANONICAL_CATEGORIES)
     specs: list[RuleSpec] = []
     seen_ids: set[str] = set()
 
@@ -397,6 +342,12 @@ def load_rulebook(rulebook_path: Path) -> list[RuleSpec]:
 
         if not category:
             raise ValueError(f"Rule '{rule_id}' is missing a valid 'category'.")
+        if not allow_custom_categories and category not in canonical_set:
+            raise ValueError(
+                f"Rule '{rule_id}' has unknown category='{category}'. "
+                f"Expected one of {CANONICAL_CATEGORIES} "
+                "(or pass --allow-custom-categories)."
+            )
         if not isinstance(pattern, str) or not pattern:
             raise ValueError(f"Rule '{rule_id}' is missing a non-empty string 'pattern'.")
         if not isinstance(raw_negatives, list) or not all(
@@ -529,7 +480,7 @@ def _trim_span(text: str, start: int, end: int) -> Optional[TextSpan]:
 
 
 def segment_paragraphs(norm_text: str) -> list[TextSpan]:
-    """Segment normalized filing text into paragraphs on double newlines.
+    """Segment normalized filing text into paragraphs on blank lines.
 
     Records exact document-level ``[start, end)`` offsets for every non-empty
     paragraph.
@@ -550,26 +501,95 @@ def segment_paragraphs(norm_text: str) -> list[TextSpan]:
     return paragraphs
 
 
+def _is_pipe_table_line(line: str) -> bool:
+    """Return True if a line represents a pipe-delimited SEC table row."""
+    return line.strip().count("|") >= 2
+
+
+def _split_pipe_table_chunks(para: TextSpan) -> list[TextSpan]:
+    """Isolate pipe-delimited table rows as discrete sub-blocks inside a paragraph.
+
+    Prevents multi-row SEC pipe tables lacking trailing periods from collapsing
+    into a single oversized sentence where unrelated rows could trigger
+    negative-pattern vetoes. Normal wrapped prose lines without pipes remain intact.
+    """
+    if "|" not in para.text or "\n" not in para.text:
+        return [para]
+
+    para_text = para.text
+    para_offset = para.start
+    lines = para_text.splitlines(keepends=True)
+    chunks: list[TextSpan] = []
+
+    prose_start: Optional[int] = None
+    prose_end: int = 0
+    cursor = 0
+
+    for line in lines:
+        line_start = cursor
+        line_end = cursor + len(line)
+        cursor = line_end
+
+        if _is_pipe_table_line(line):
+            if prose_start is not None:
+                trimmed = _trim_span(para_text, prose_start, prose_end)
+                if trimmed is not None:
+                    chunks.append(
+                        TextSpan(
+                            start=para_offset + trimmed.start,
+                            end=para_offset + trimmed.end,
+                            text=trimmed.text,
+                        )
+                    )
+                prose_start = None
+            trimmed_row = _trim_span(para_text, line_start, line_end)
+            if trimmed_row is not None:
+                chunks.append(
+                    TextSpan(
+                        start=para_offset + trimmed_row.start,
+                        end=para_offset + trimmed_row.end,
+                        text=trimmed_row.text,
+                    )
+                )
+        else:
+            if prose_start is None:
+                prose_start = line_start
+            prose_end = line_end
+
+    if prose_start is not None:
+        trimmed = _trim_span(para_text, prose_start, prose_end)
+        if trimmed is not None:
+            chunks.append(
+                TextSpan(
+                    start=para_offset + trimmed.start,
+                    end=para_offset + trimmed.end,
+                    text=trimmed.text,
+                )
+            )
+
+    return chunks if chunks else [para]
+
+
 def _is_sentence_boundary(
-    para_text: str,
+    block_text: str,
     sent_local_start: int,
     punct: str,
     punct_end: int,
     match_end: int,
 ) -> bool:
     """Determine whether a candidate punctuation match closes a sentence."""
-    para_len = len(para_text)
+    block_len = len(block_text)
 
-    # End of paragraph always closes the current sentence
+    # End of block always closes the current sentence
     rest_start = match_end
-    while rest_start < para_len and para_text[rest_start].isspace():
+    while rest_start < block_len and block_text[rest_start].isspace():
         rest_start += 1
-    if rest_start >= para_len:
+    if rest_start >= block_len:
         return True
 
     # Look ahead at the first token following the punctuation + whitespace
-    next_char = para_text[rest_start]
-    next_token_match = _NEXT_TOKEN_RE.match(para_text, rest_start)
+    next_char = block_text[rest_start]
+    next_token_match = _NEXT_TOKEN_RE.match(block_text, rest_start)
     next_token = next_token_match.group(1) if next_token_match else ""
 
     # Question marks and exclamation points terminate sentences unless followed
@@ -589,7 +609,7 @@ def _is_sentence_boundary(
     if next_char.islower() or (next_token and next_token[0].islower()):
         return False
 
-    prefix = para_text[sent_local_start:punct_end]
+    prefix = block_text[sent_local_start:punct_end]
 
     # 2. Avoid splitting leading numbered/lettered list markers ("1. ", "a. ")
     if _LEADING_LIST_NUM_RE.match(prefix.strip()):
@@ -615,12 +635,8 @@ def _is_sentence_boundary(
         prev_word = word_match.group(1)
         prev_lower = prev_word.lower()
         if prev_lower in ABBREVIATIONS:
-            # Never split before a digit ("No. 5", "Jan. 15", "approx. 10%")
-            # or opening parenthesis ('Inc. ("Company")')
             if next_char.isdigit() or next_char in ("(", "[", '"', "'", "\u201c"):
                 return False
-            # Allow boundary if abbreviation closes a clause followed by a
-            # canonical sentence starter (e.g., "...Corp. Our board...")
             if prev_lower in {"inc", "corp", "co", "ltd", "llc", "llp", "lp", "plc", "etc"}:
                 return next_token in SENTENCE_STARTERS
             return False
@@ -629,39 +645,45 @@ def _is_sentence_boundary(
 
 
 def segment_sentences(para: TextSpan) -> list[TextSpan]:
-    """Segment a paragraph into sentences with exact document-level offsets."""
-    para_text = para.text
-    para_offset = para.start
+    """Segment a paragraph into sentences (and discrete pipe-table rows)."""
     sentences: list[TextSpan] = []
 
-    local_start = 0
-    for match in _SENT_CANDIDATE_RE.finditer(para_text):
-        punct = match.group(1)
-        punct_end = match.end(1)
-        match_end = match.end()
+    for block in _split_pipe_table_chunks(para):
+        if _is_pipe_table_line(block.text):
+            sentences.append(block)
+            continue
 
-        if _is_sentence_boundary(para_text, local_start, punct, punct_end, match_end):
-            trimmed = _trim_span(para_text, local_start, match_end)
+        block_text = block.text
+        block_offset = block.start
+        local_start = 0
+
+        for match in _SENT_CANDIDATE_RE.finditer(block_text):
+            punct = match.group(1)
+            punct_end = match.end(1)
+            match_end = match.end()
+
+            if _is_sentence_boundary(block_text, local_start, punct, punct_end, match_end):
+                trimmed = _trim_span(block_text, local_start, match_end)
+                if trimmed is not None:
+                    sentences.append(
+                        TextSpan(
+                            start=block_offset + trimmed.start,
+                            end=block_offset + trimmed.end,
+                            text=trimmed.text,
+                        )
+                    )
+                local_start = match_end
+
+        if local_start < len(block_text):
+            trimmed = _trim_span(block_text, local_start, len(block_text))
             if trimmed is not None:
                 sentences.append(
                     TextSpan(
-                        start=para_offset + trimmed.start,
-                        end=para_offset + trimmed.end,
+                        start=block_offset + trimmed.start,
+                        end=block_offset + trimmed.end,
                         text=trimmed.text,
                     )
                 )
-            local_start = match_end
-
-    if local_start < len(para_text):
-        trimmed = _trim_span(para_text, local_start, len(para_text))
-        if trimmed is not None:
-            sentences.append(
-                TextSpan(
-                    start=para_offset + trimmed.start,
-                    end=para_offset + trimmed.end,
-                    text=trimmed.text,
-                )
-            )
 
     return sentences
 
@@ -676,24 +698,30 @@ def segment_document(norm_text: str) -> tuple[list[TextSpan], list[TextSpan]]:
 
 
 # ---------------------------------------------------------------------------
-# Matching, Vetoing, Coalescing, & Prediction Formatting
+# Matching, Vetoing, Deduplication/Coalescing, & Prediction Formatting
 # ---------------------------------------------------------------------------
 
 
-def coalesce_category_spans(
+def merge_category_spans(
     candidates: Sequence[CandidateSpan], max_gap: int
-) -> list[CoalescedSpan]:
-    """Sort and coalesce overlapping or adjacent spans within one category.
+) -> list[MergedSpan]:
+    """Sort and deduplicate/coalesce same-category spans.
 
-    Spans are merged whenever ``next_span.start - current.end <= max_gap``.
+    Semantics:
+      - ``max_gap < 0`` (default): strict overlap deduplication only. Merges
+        two spans iff ``cand.start < current.end`` (identical or overlapping
+        character ranges), keeping adjacent non-overlapping sentences separate
+        for apples-to-apples Bidirectional Span/Byte evaluation.
+      - ``max_gap >= 0``: coalesces overlapping or adjacent spans whenever
+        ``cand.start - current.end <= max_gap``.
     """
     if not candidates:
         return []
 
     ordered = sorted(candidates, key=lambda span: (span.start, span.end))
-    merged: list[CoalescedSpan] = []
+    merged: list[MergedSpan] = []
 
-    current = CoalescedSpan(
+    current = MergedSpan(
         start=ordered[0].start,
         end=ordered[0].end,
         category=ordered[0].category,
@@ -701,13 +729,18 @@ def coalesce_category_spans(
     )
 
     for cand in ordered[1:]:
-        if cand.start - current.end <= max_gap:
+        should_merge = (
+            (cand.start < current.end)
+            if max_gap < 0
+            else (cand.start - current.end <= max_gap)
+        )
+        if should_merge:
             if cand.end > current.end:
                 current.end = cand.end
             current.rule_ids.add(cand.rule_id)
         else:
             merged.append(current)
-            current = CoalescedSpan(
+            current = MergedSpan(
                 start=cand.start,
                 end=cand.end,
                 category=cand.category,
@@ -718,18 +751,48 @@ def coalesce_category_spans(
     return merged
 
 
+def _deterministic_span_id(
+    task_id: Any, category: str, orig_start: int, orig_end: int
+) -> str:
+    """Generate a reproducible 10-hex-character span ID across repeat runs."""
+    digest = hashlib.sha1(
+        f"{task_id}:{category}:{orig_start}:{orig_end}".encode("utf-8")
+    ).hexdigest()
+    return digest[:10]
+
+
 def match_filing_text(
+    task_id: Any,
     raw_text: str,
     sentence_rules: Sequence[CompiledRule],
     paragraph_rules: Sequence[CompiledRule],
     max_gap: int,
-) -> tuple[list[dict[str, Any]], dict[str, CategoryMetrics]]:
-    """Execute Stage 3 CG-MRS matching and vetoing on a single 10-K filing."""
-    metrics: dict[str, CategoryMetrics] = defaultdict(CategoryMetrics)
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, CategoryMetrics],
+    dict[str, RuleMetrics],
+    tuple[int, int, int, int, float],
+]:
+    """Execute Stage 3 CG-MRS matching and vetoing on a single 10-K filing.
+
+    Returns:
+        ``(result_items, cat_metrics, rule_metrics, doc_stats)`` where
+        ``doc_stats = (utf8_bytes, char_count, paragraph_count, sentence_count, elapsed_sec)``.
+    """
+    doc_t0 = time.perf_counter()
+    cat_metrics: dict[str, CategoryMetrics] = defaultdict(CategoryMetrics)
+    rule_metrics: dict[str, RuleMetrics] = {
+        r.rule_id: RuleMetrics(
+            rule_id=r.rule_id, category=r.category, expansion_mode=r.expansion_mode
+        )
+        for r in (*sentence_rules, *paragraph_rules)
+    }
 
     if not raw_text or not raw_text.strip():
-        return [], metrics
+        elapsed = time.perf_counter() - doc_t0
+        return [], {}, rule_metrics, (0, len(raw_text or ""), 0, 0, elapsed)
 
+    utf8_bytes = len(raw_text.encode("utf-8"))
     norm_text, offset_map = normalize_text_with_offset_map(raw_text)
     paragraphs, sentences = segment_document(norm_text)
 
@@ -737,17 +800,22 @@ def match_filing_text(
 
     # Sentence-level rules
     for rule in sentence_rules:
-        cat_metrics = metrics[rule.category]
+        r_t0 = time.perf_counter()
+        c_met = cat_metrics[rule.category]
+        r_met = rule_metrics[rule.rule_id]
         pattern = rule.pattern
         negatives = rule.negative_patterns
         cat_candidates = candidates_by_category[rule.category]
 
         for sent in sentences:
             if pattern.search(sent.text):
-                cat_metrics.triggered += 1
+                c_met.triggered += 1
+                r_met.triggered += 1
                 if negatives and any(neg.search(sent.text) for neg in negatives):
-                    cat_metrics.vetoed += 1
+                    c_met.vetoed += 1
+                    r_met.vetoed += 1
                     continue
+                c_met.non_vetoed_candidates += 1
                 cat_candidates.append(
                     CandidateSpan(
                         start=sent.start,
@@ -756,20 +824,26 @@ def match_filing_text(
                         rule_id=rule.rule_id,
                     )
                 )
+        r_met.elapsed_sec += time.perf_counter() - r_t0
 
     # Paragraph-level rules
     for rule in paragraph_rules:
-        cat_metrics = metrics[rule.category]
+        r_t0 = time.perf_counter()
+        c_met = cat_metrics[rule.category]
+        r_met = rule_metrics[rule.rule_id]
         pattern = rule.pattern
         negatives = rule.negative_patterns
         cat_candidates = candidates_by_category[rule.category]
 
         for para in paragraphs:
             if pattern.search(para.text):
-                cat_metrics.triggered += 1
+                c_met.triggered += 1
+                r_met.triggered += 1
                 if negatives and any(neg.search(para.text) for neg in negatives):
-                    cat_metrics.vetoed += 1
+                    c_met.vetoed += 1
+                    r_met.vetoed += 1
                     continue
+                c_met.non_vetoed_candidates += 1
                 cat_candidates.append(
                     CandidateSpan(
                         start=para.start,
@@ -778,25 +852,37 @@ def match_filing_text(
                         rule_id=rule.rule_id,
                     )
                 )
+        r_met.elapsed_sec += time.perf_counter() - r_t0
 
-    # Coalesce per category and map offsets back to original raw_text
-    coalesced_all: list[CoalescedSpan] = []
+    # Deduplicate (or optionally coalesce) per category and map offsets back to raw_text
+    merged_all: list[MergedSpan] = []
+    active_rule_ids_in_doc: set[str] = set()
+
     for category, cat_candidates in candidates_by_category.items():
-        merged = coalesce_category_spans(cat_candidates, max_gap=max_gap)
-        metrics[category].retained += len(merged)
-        coalesced_all.extend(merged)
+        merged = merge_category_spans(cat_candidates, max_gap=max_gap)
+        if merged:
+            cat_metrics[category].retained += len(merged)
+            cat_metrics[category].active_filings = 1
+            for sp in merged:
+                for rid in sp.rule_ids:
+                    rule_metrics[rid].retained_contributions += 1
+                    active_rule_ids_in_doc.add(rid)
+        merged_all.extend(merged)
 
-    coalesced_all.sort(key=lambda sp: (sp.start, sp.end, sp.category))
+    for rid in active_rule_ids_in_doc:
+        rule_metrics[rid].active_filings = 1
+
+    merged_all.sort(key=lambda sp: (sp.start, sp.end, sp.category))
 
     results: list[dict[str, Any]] = []
-    for span in coalesced_all:
+    for span in merged_all:
         orig_start, orig_end = map_span_to_raw(span.start, span.end, offset_map)
         if orig_start >= orig_end:
             continue
         extracted_text = raw_text[orig_start:orig_end]
         results.append(
             {
-                "id": uuid.uuid4().hex[:10],
+                "id": _deterministic_span_id(task_id, span.category, orig_start, orig_end),
                 "from_name": "claim_type",
                 "to_name": "text",
                 "type": "labels",
@@ -812,7 +898,13 @@ def match_filing_text(
             }
         )
 
-    return results, dict(metrics)
+    elapsed = time.perf_counter() - doc_t0
+    return (
+        results,
+        dict(cat_metrics),
+        rule_metrics,
+        (utf8_bytes, len(raw_text), len(paragraphs), len(sentences), elapsed),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -821,21 +913,28 @@ def match_filing_text(
 
 
 def _read_text_file(path: Path) -> str:
-    """Read a UTF-8 filing text file robustly."""
+    """Read a UTF-8 filing text file while preserving exact raw CRLF/LF bytes."""
     try:
-        return path.read_text(encoding="utf-8-sig")
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            return handle.read()
     except UnicodeDecodeError:
-        return path.read_text(encoding="utf-8", errors="replace")
+        with path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+            return handle.read()
 
 
-def _parse_filing_filename(stem: str) -> tuple[str, str, str]:
-    """Parse ``<Company>_<CIK>_<Accession>`` into ``(company, cik, accession)``."""
+def _parse_filing_filename(stem: str) -> tuple[str, str, str, str]:
+    """Parse ``<Company>_<CIK>_<Accession>`` into ``(company, cik, accession, filing_period)``."""
     parts = stem.rsplit("_", 2)
     if len(parts) == 3:
-        return parts[0], parts[1], parts[2]
-    if len(parts) == 2:
-        return parts[0], parts[1], ""
-    return stem, "", ""
+        company, cik, accession = parts[0], parts[1], parts[2]
+    elif len(parts) == 2:
+        company, cik, accession = parts[0], parts[1], ""
+    else:
+        company, cik, accession = stem, "", ""
+
+    date_match = _FILING_DATE_RE.search(stem)
+    filing_period = date_match.group(1) if date_match else ""
+    return company, cik, accession, filing_period
 
 
 def _index_corpus_files(corpus_dir: Path) -> dict[str, Path]:
@@ -844,17 +943,26 @@ def _index_corpus_files(corpus_dir: Path) -> dict[str, Path]:
     if not corpus_dir.is_dir():
         return index
 
+    cik_counts: dict[str, int] = defaultdict(int)
     for txt_path in sorted(corpus_dir.rglob("*.txt")):
         index[txt_path.name] = txt_path
         index[txt_path.stem] = txt_path
-        company, cik, accession = _parse_filing_filename(txt_path.stem)
+        company, cik, accession, _ = _parse_filing_filename(txt_path.stem)
         if accession:
             index[f"acc:{accession}"] = txt_path
         if cik:
             norm_cik = cik.lstrip("0") or "0"
+            cik_counts[norm_cik] += 1
             index.setdefault(f"cik:{norm_cik}", txt_path)
             if company:
                 index.setdefault(f"co_cik:{company.lower()}:{norm_cik}", txt_path)
+
+    multi_year_ciks = sum(1 for count in cik_counts.values() if count > 1)
+    if multi_year_ciks:
+        LOGGER.info(
+            "Indexed multi-filing corpus (%d CIKs with >1 filing); accession/filename keys take precedence.",
+            multi_year_ciks,
+        )
     return index
 
 
@@ -917,7 +1025,11 @@ def _resolve_import_json_path(
 
 
 def load_tasks(
-    import_json: Path, corpus_dir: Path, limit: Optional[int] = None
+    import_json: Path,
+    corpus_dir: Path,
+    limit: Optional[int] = None,
+    *,
+    force_corpus_dir: bool = False,
 ) -> tuple[list[dict[str, Any]], str]:
     """Load filing tasks from Label Studio JSON or raw corpus text files.
 
@@ -925,7 +1037,9 @@ def load_tasks(
         A tuple ``(tasks, source_description)`` where each task contains
         ``id`` and ``data`` (with ``data['text']`` guaranteed to be a string).
     """
-    resolved_json = _resolve_import_json_path(import_json, corpus_dir)
+    resolved_json = (
+        None if force_corpus_dir else _resolve_import_json_path(import_json, corpus_dir)
+    )
     corpus_index = _index_corpus_files(corpus_dir)
 
     tasks: list[dict[str, Any]] = []
@@ -985,14 +1099,14 @@ def load_tasks(
 
         return tasks, str(resolved_json)
 
-    # Fallback: build synthetic Label Studio tasks directly from --corpus-dir
+    # Fallback (or explicit --from-corpus-dir): build tasks directly from --corpus-dir
     if not corpus_dir.is_dir():
         raise FileNotFoundError(
             f"Neither import JSON ({import_json} / {FALLBACK_IMPORT_JSON}) "
             f"nor corpus directory ({corpus_dir}) could be found."
         )
 
-    txt_files = sorted(corpus_dir.glob("*.txt"))
+    txt_files = sorted(corpus_dir.rglob("*.txt"))
     if not txt_files:
         raise FileNotFoundError(
             f"No import JSON found and no '*.txt' filings present in {corpus_dir}."
@@ -1002,13 +1116,13 @@ def load_tasks(
         txt_files = txt_files[:limit]
 
     LOGGER.info(
-        "No Label Studio import JSON found; constructing tasks from %d files in %s",
+        "Constructing tasks directly from %d '*.txt' filings in %s",
         len(txt_files),
         corpus_dir,
     )
 
     for idx, txt_path in enumerate(txt_files, start=1):
-        company, cik, accession = _parse_filing_filename(txt_path.stem)
+        company, cik, accession, filing_period = _parse_filing_filename(txt_path.stem)
         tasks.append(
             {
                 "id": idx,
@@ -1016,7 +1130,7 @@ def load_tasks(
                     "company_name": company,
                     "cik": cik,
                     "accession": accession,
-                    "filing_period": "",
+                    "filing_period": filing_period,
                     "filename": txt_path.name,
                     "text": _read_text_file(txt_path),
                 },
@@ -1027,7 +1141,7 @@ def load_tasks(
 
 
 # ---------------------------------------------------------------------------
-# Multiprocessing Worker Context
+# Lean Multiprocessing Worker Context (No Raw Text Returned Over IPC)
 # ---------------------------------------------------------------------------
 
 _WORKER_SENTENCE_RULES: list[CompiledRule] = []
@@ -1043,31 +1157,31 @@ def _init_worker(rule_specs: Sequence[RuleSpec], max_gap: int) -> None:
 
 
 def _process_task_worker(
-    task: dict[str, Any],
-) -> tuple[dict[str, Any], dict[str, CategoryMetrics]]:
-    """Worker entrypoint: run CG-MRS matching on a single task."""
-    task_id = task["id"]
-    task_data = task["data"]
-    raw_text = task_data.get("text", "")
-
-    result_items, metrics = match_filing_text(
+    work_item: tuple[Any, str],
+) -> tuple[
+    Any,
+    list[dict[str, Any]],
+    dict[str, CategoryMetrics],
+    dict[str, RuleMetrics],
+    tuple[int, int, int, int, float],
+]:
+    """Worker entrypoint: receives only (task_id, raw_text) and returns spans + telemetry."""
+    task_id, raw_text = work_item
+    result_items, cat_metrics, rule_metrics, doc_stats = match_filing_text(
+        task_id=task_id,
         raw_text=raw_text,
         sentence_rules=_WORKER_SENTENCE_RULES,
         paragraph_rules=_WORKER_PARAGRAPH_RULES,
         max_gap=_WORKER_MAX_GAP,
     )
+    return task_id, result_items, cat_metrics, rule_metrics, doc_stats
 
-    prediction_record = {
-        "id": task_id,
-        "data": task_data,
-        "predictions": [
-            {
-                "model_version": MODEL_VERSION,
-                "result": result_items,
-            }
-        ],
-    }
-    return prediction_record, metrics
+
+def _build_output_task_data(task_data: dict[str, Any], *, omit_text: bool) -> dict[str, Any]:
+    """Optionally strip full 10-K text from output records to prevent Stage 4 JSON bloat."""
+    if not omit_text:
+        return task_data
+    return {k: v for k, v in task_data.items() if k != "text"}
 
 
 def run_matching_pipeline(
@@ -1075,57 +1189,112 @@ def run_matching_pipeline(
     rule_specs: Sequence[RuleSpec],
     workers: int,
     max_gap: int,
-) -> tuple[list[dict[str, Any]], dict[str, CategoryMetrics]]:
-    """Run CG-MRS matching across all tasks, preserving input order."""
-    predictions: list[dict[str, Any]] = []
-    aggregate_metrics: dict[str, CategoryMetrics] = defaultdict(CategoryMetrics)
+    *,
+    omit_text: bool = False,
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, CategoryMetrics],
+    dict[str, RuleMetrics],
+    list[DocRuntimeRecord],
+    float,
+]:
+    """Run CG-MRS matching across all tasks, preserving input order.
 
+    Returns:
+        ``(predictions, aggregate_cat_metrics, aggregate_rule_metrics, doc_records, matching_wall_sec)``.
+    """
+    predictions: list[dict[str, Any]] = []
+    aggregate_cat_metrics: dict[str, CategoryMetrics] = defaultdict(CategoryMetrics)
+    aggregate_rule_metrics: dict[str, RuleMetrics] = {
+        spec.rule_id: RuleMetrics(
+            rule_id=spec.rule_id,
+            category=spec.category,
+            expansion_mode=spec.expansion_mode,
+        )
+        for spec in rule_specs
+    }
+    doc_records: list[DocRuntimeRecord] = []
+
+    match_t0 = time.perf_counter()
     if not tasks:
-        return predictions, aggregate_metrics
+        return predictions, {}, aggregate_rule_metrics, doc_records, 0.0
 
     effective_workers = max(1, min(workers, len(tasks)))
+
+    def _record_result(
+        task: dict[str, Any],
+        result_items: list[dict[str, Any]],
+        task_cat_metrics: dict[str, CategoryMetrics],
+        task_rule_metrics: dict[str, RuleMetrics],
+        doc_stats: tuple[int, int, int, int, float],
+    ) -> None:
+        utf8_bytes, char_count, para_count, sent_count, doc_elapsed = doc_stats
+        task_data = task["data"]
+        predictions.append(
+            {
+                "id": task["id"],
+                "data": _build_output_task_data(task_data, omit_text=omit_text),
+                "predictions": [
+                    {
+                        "model_version": MODEL_VERSION,
+                        "result": result_items,
+                    }
+                ],
+            }
+        )
+        for cat, cat_m in task_cat_metrics.items():
+            aggregate_cat_metrics[cat].merge(cat_m)
+        for rid, r_m in task_rule_metrics.items():
+            aggregate_rule_metrics[rid].merge(r_m)
+        doc_records.append(
+            DocRuntimeRecord(
+                task_id=task["id"],
+                company_name=str(task_data.get("company_name") or task_data.get("company") or ""),
+                accession=str(task_data.get("accession") or task_data.get("accession_number") or ""),
+                utf8_bytes=utf8_bytes,
+                char_count=char_count,
+                paragraph_count=para_count,
+                sentence_count=sent_count,
+                retained_spans=len(result_items),
+                elapsed_sec=doc_elapsed,
+            )
+        )
 
     if effective_workers == 1:
         sentence_rules, paragraph_rules = compile_rules(rule_specs)
         for task in tasks:
-            result_items, task_metrics = match_filing_text(
+            result_items, task_cat_metrics, task_rule_metrics, doc_stats = match_filing_text(
+                task_id=task["id"],
                 raw_text=task["data"].get("text", ""),
                 sentence_rules=sentence_rules,
                 paragraph_rules=paragraph_rules,
                 max_gap=max_gap,
             )
-            predictions.append(
-                {
-                    "id": task["id"],
-                    "data": task["data"],
-                    "predictions": [
-                        {
-                            "model_version": MODEL_VERSION,
-                            "result": result_items,
-                        }
-                    ],
-                }
-            )
-            for cat, cat_m in task_metrics.items():
-                aggregate_metrics[cat].merge(cat_m)
+            _record_result(task, result_items, task_cat_metrics, task_rule_metrics, doc_stats)
     else:
+        work_items = [(task["id"], task["data"].get("text", "")) for task in tasks]
         with ProcessPoolExecutor(
             max_workers=effective_workers,
             initializer=_init_worker,
             initargs=(rule_specs, max_gap),
         ) as executor:
-            for prediction_record, task_metrics in executor.map(
-                _process_task_worker, tasks
+            for task, (_, result_items, task_cat_metrics, task_rule_metrics, doc_stats) in zip(
+                tasks, executor.map(_process_task_worker, work_items)
             ):
-                predictions.append(prediction_record)
-                for cat, cat_m in task_metrics.items():
-                    aggregate_metrics[cat].merge(cat_m)
+                _record_result(task, result_items, task_cat_metrics, task_rule_metrics, doc_stats)
 
-    return predictions, dict(aggregate_metrics)
+    matching_wall_sec = time.perf_counter() - match_t0
+    return (
+        predictions,
+        dict(aggregate_cat_metrics),
+        aggregate_rule_metrics,
+        doc_records,
+        matching_wall_sec,
+    )
 
 
 # ---------------------------------------------------------------------------
-# Diagnostics & CLI
+# Benchmark Telemetry & Diagnostics Formatting
 # ---------------------------------------------------------------------------
 
 
@@ -1139,40 +1308,267 @@ def _ordered_categories(
     return ordered + extras
 
 
-def format_summary_table(
+def _percentile(sorted_vals: Sequence[float], pct: float) -> float:
+    """Compute a linear-interpolated percentile from a sorted non-empty sequence."""
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return float(sorted_vals[0])
+    pos = (len(sorted_vals) - 1) * (pct / 100.0)
+    lo = int(pos)
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    frac = pos - lo
+    return float(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * frac)
+
+
+def _format_hms(seconds: float) -> str:
+    """Format duration in seconds as ``HHh MMm SS.SSs``."""
+    whole = int(seconds)
+    frac = seconds - whole
+    hrs, rem = divmod(whole, 3600)
+    mins, secs = divmod(rem, 60)
+    return f"{hrs:02d}h {mins:02d}m {secs + frac:05.2f}s"
+
+
+def build_telemetry_payload(
     *,
-    filings_processed: int,
-    rule_specs: Sequence[RuleSpec],
-    metrics: dict[str, CategoryMetrics],
-    elapsed_seconds: float,
     rulebook_path: Path,
     input_source: str,
     output_path: Path,
-    workers: int,
+    rule_specs: Sequence[RuleSpec],
+    cat_metrics: dict[str, CategoryMetrics],
+    rule_metrics: dict[str, RuleMetrics],
+    doc_records: Sequence[DocRuntimeRecord],
+    workers_requested: int,
     max_gap: int,
+    omit_text: bool,
+    compact_json: bool,
+    rule_load_compile_sec: float,
+    task_load_sec: float,
+    matching_wall_sec: float,
+    serialization_sec: float,
+    total_wall_sec: float,
+) -> dict[str, Any]:
+    """Assemble structured runtime, throughput, category, and per-rule telemetry."""
+    filings_processed = len(doc_records)
+    filings_with_matches = sum(1 for d in doc_records if d.retained_spans > 0)
+    filings_zero_matches = filings_processed - filings_with_matches
+
+    total_utf8_bytes = sum(d.utf8_bytes for d in doc_records)
+    total_mb = total_utf8_bytes / (1024.0 * 1024.0)
+    total_paragraphs = sum(d.paragraph_count for d in doc_records)
+    total_sentences = sum(d.sentence_count for d in doc_records)
+    total_retained = sum(d.retained_spans for d in doc_records)
+
+    doc_times = sorted(d.elapsed_sec for d in doc_records)
+    matching_cpu_sum_sec = sum(doc_times)
+    parallel_speedup = (
+        matching_cpu_sum_sec / matching_wall_sec if matching_wall_sec > 0 else 0.0
+    )
+
+    avg_wall_per_filing_sec = (
+        matching_wall_sec / filings_processed if filings_processed > 0 else 0.0
+    )
+    avg_total_per_filing_sec = (
+        total_wall_sec / filings_processed if filings_processed > 0 else 0.0
+    )
+    avg_cpu_per_filing_sec = (
+        matching_cpu_sum_sec / filings_processed if filings_processed > 0 else 0.0
+    )
+
+    filings_per_sec_match = (
+        filings_processed / matching_wall_sec if matching_wall_sec > 0 else 0.0
+    )
+    filings_per_min_match = filings_per_sec_match * 60.0
+    mb_per_sec_match = total_mb / matching_wall_sec if matching_wall_sec > 0 else 0.0
+    sentences_per_sec = (
+        total_sentences / matching_wall_sec if matching_wall_sec > 0 else 0.0
+    )
+
+    projected_2500_match_sec = avg_wall_per_filing_sec * FULL_CORPUS_FILING_COUNT
+    projected_2500_total_sec = avg_total_per_filing_sec * FULL_CORPUS_FILING_COUNT
+
+    speedup_vs_llm: dict[str, dict[str, float]] = {}
+    for bench_name, llm_sec_per_filing in LLM_BENCHMARK_SEC_PER_FILING.items():
+        speedup_vs_llm[bench_name] = {
+            "llm_sec_per_filing": llm_sec_per_filing,
+            "regex_match_sec_per_filing": round(avg_wall_per_filing_sec, 6),
+            "regex_end_to_end_sec_per_filing": round(avg_total_per_filing_sec, 6),
+            "speedup_matching_only_x": round(
+                llm_sec_per_filing / avg_wall_per_filing_sec, 1
+            )
+            if avg_wall_per_filing_sec > 0
+            else 0.0,
+            "speedup_end_to_end_x": round(
+                llm_sec_per_filing / avg_total_per_filing_sec, 1
+            )
+            if avg_total_per_filing_sec > 0
+            else 0.0,
+        }
+
+    categories_ordered = _ordered_categories(rule_specs, cat_metrics)
+    per_category_summary: dict[str, dict[str, Any]] = {}
+    for cat in categories_ordered:
+        cm = cat_metrics.get(cat, CategoryMetrics())
+        veto_pct = (cm.vetoed / cm.triggered * 100.0) if cm.triggered > 0 else 0.0
+        per_category_summary[cat] = {
+            "triggered": cm.triggered,
+            "vetoed": cm.vetoed,
+            "veto_eff_pct": round(veto_pct, 2),
+            "non_vetoed_candidates": cm.non_vetoed_candidates,
+            "retained_spans": cm.retained,
+            "active_filings": cm.active_filings,
+        }
+
+    per_rule_summary: list[dict[str, Any]] = []
+    for spec in rule_specs:
+        rm = rule_metrics[spec.rule_id]
+        veto_pct = (rm.vetoed / rm.triggered * 100.0) if rm.triggered > 0 else 0.0
+        per_rule_summary.append(
+            {
+                "rule_id": rm.rule_id,
+                "category": rm.category,
+                "expansion_mode": rm.expansion_mode,
+                "triggered": rm.triggered,
+                "vetoed": rm.vetoed,
+                "veto_eff_pct": round(veto_pct, 2),
+                "retained_contributions": rm.retained_contributions,
+                "active_filings": rm.active_filings,
+                "cumulative_cpu_sec": round(rm.elapsed_sec, 6),
+                "avg_ms_per_filing": round(
+                    (rm.elapsed_sec / filings_processed) * 1000.0, 4
+                )
+                if filings_processed > 0
+                else 0.0,
+            }
+        )
+
+    slowest_filings = [
+        {
+            "task_id": d.task_id,
+            "company_name": d.company_name,
+            "accession": d.accession,
+            "utf8_bytes": d.utf8_bytes,
+            "sentences": d.sentence_count,
+            "retained_spans": d.retained_spans,
+            "elapsed_sec": round(d.elapsed_sec, 6),
+        }
+        for d in sorted(doc_records, key=lambda rec: rec.elapsed_sec, reverse=True)[:5]
+    ]
+
+    slowest_rules = sorted(
+        per_rule_summary, key=lambda item: item["cumulative_cpu_sec"], reverse=True
+    )[:5]
+
+    return {
+        "metadata": {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "model_version": MODEL_VERSION,
+            "rulebook_path": str(rulebook_path),
+            "rule_count": len(rule_specs),
+            "sentence_rule_count": sum(1 for r in rule_specs if r.expansion_mode == "sentence"),
+            "paragraph_rule_count": sum(1 for r in rule_specs if r.expansion_mode == "paragraph"),
+            "input_source": input_source,
+            "output_json": str(output_path),
+            "dedup_mode": "overlap_only_uncoalesced" if max_gap < 0 else f"coalesce_gap_{max_gap}",
+            "max_gap": max_gap,
+            "omit_text": omit_text,
+            "compact_json": compact_json,
+            "environment": {
+                "hostname": socket.gethostname(),
+                "platform": platform.platform(),
+                "processor": platform.processor(),
+                "python_version": platform.python_version(),
+                "cpu_count_logical": os.cpu_count(),
+                "workers_requested": workers_requested,
+                "workers_effective": max(1, min(workers_requested, filings_processed or 1)),
+            },
+        },
+        "corpus_stats": {
+            "filings_processed": filings_processed,
+            "filings_with_matches": filings_with_matches,
+            "filings_zero_matches": filings_zero_matches,
+            "total_utf8_bytes": total_utf8_bytes,
+            "total_megabytes": round(total_mb, 3),
+            "total_paragraphs": total_paragraphs,
+            "total_sentences": total_sentences,
+            "total_retained_spans": total_retained,
+        },
+        "timing_breakdown_sec": {
+            "rule_load_compile_sec": round(rule_load_compile_sec, 6),
+            "task_load_sec": round(task_load_sec, 6),
+            "matching_wall_sec": round(matching_wall_sec, 6),
+            "matching_cpu_sum_sec": round(matching_cpu_sum_sec, 6),
+            "serialization_sec": round(serialization_sec, 6),
+            "total_wall_sec": round(total_wall_sec, 6),
+            "parallel_speedup_x": round(parallel_speedup, 2),
+        },
+        "throughput_and_latency": {
+            "avg_wall_sec_per_filing_matching": round(avg_wall_per_filing_sec, 6),
+            "avg_wall_ms_per_filing_matching": round(avg_wall_per_filing_sec * 1000.0, 3),
+            "avg_wall_sec_per_filing_end_to_end": round(avg_total_per_filing_sec, 6),
+            "avg_cpu_sec_per_filing": round(avg_cpu_per_filing_sec, 6),
+            "median_doc_sec": round(statistics.median(doc_times), 6) if doc_times else 0.0,
+            "p95_doc_sec": round(_percentile(doc_times, 95.0), 6),
+            "max_doc_sec": round(doc_times[-1], 6) if doc_times else 0.0,
+            "filings_per_sec_matching": round(filings_per_sec_match, 3),
+            "filings_per_min_matching": round(filings_per_min_match, 1),
+            "utf8_mb_per_sec_matching": round(mb_per_sec_match, 3),
+            "sentences_per_sec_matching": round(sentences_per_sec, 1),
+            "projected_2500_filings_matching_sec": round(projected_2500_match_sec, 2),
+            "projected_2500_filings_matching_hms": _format_hms(projected_2500_match_sec),
+            "projected_2500_filings_end_to_end_sec": round(projected_2500_total_sec, 2),
+            "projected_2500_filings_end_to_end_hms": _format_hms(projected_2500_total_sec),
+        },
+        "llm_runtime_comparison": speedup_vs_llm,
+        "per_category_summary": per_category_summary,
+        "per_rule_summary": per_rule_summary,
+        "slowest_filings_top5": slowest_filings,
+        "slowest_rules_top5": slowest_rules,
+    }
+
+
+def format_summary_table(
+    *,
+    telemetry: dict[str, Any],
+    telemetry_path: Optional[Path],
 ) -> str:
-    """Build a publication-ready ASCII diagnostic summary table."""
-    categories = _ordered_categories(rule_specs, metrics)
-    sent_count = sum(1 for r in rule_specs if r.expansion_mode == "sentence")
-    para_count = len(rule_specs) - sent_count
+    """Build a publication-ready ASCII diagnostic and runtime comparison summary."""
+    meta = telemetry["metadata"]
+    corpus = telemetry["corpus_stats"]
+    timing = telemetry["timing_breakdown_sec"]
+    perf = telemetry["throughput_and_latency"]
+    llm_cmp = telemetry["llm_runtime_comparison"]
+    per_cat = telemetry["per_category_summary"]
 
     header_cols = (
-        f"{'Category':<22} | {'Triggered':>10} | {'Vetoed':>10} | "
-        f"{'Veto Eff. %':>11} | {'Retained Spans':>14}"
+        f"{'Category':<20} | {'Triggered':>9} | {'Vetoed':>8} | "
+        f"{'Veto %':>7} | {'Retained':>9} | {'Docs >=1':>8}"
     )
     divider = "-" * len(header_cols)
     thick_divider = "=" * len(header_cols)
 
+    gap_label = (
+        "overlap-only (uncoalesced)"
+        if meta["max_gap"] < 0
+        else f"coalesce_gap={meta['max_gap']}"
+    )
+
     lines = [
         thick_divider,
-        "STAGE 3 CG-MRS MATCHING DIAGNOSTICS SUMMARY",
+        "STAGE 3/4 CG-MRS MATCHING & RUNTIME BENCHMARK SUMMARY",
         thick_divider,
-        f"Model Version     : {MODEL_VERSION}",
-        f"Rulebook          : {rulebook_path} ({len(rule_specs)} rules: "
-        f"{sent_count} sentence, {para_count} paragraph)",
-        f"Input Source      : {input_source}",
-        f"Output JSON       : {output_path}",
-        f"Filings Processed : {filings_processed} (workers={workers}, max_gap={max_gap})",
+        f"Model Version     : {meta['model_version']}",
+        f"Rulebook          : {meta['rulebook_path']} ({meta['rule_count']} rules: "
+        f"{meta['sentence_rule_count']} sentence, {meta['paragraph_rule_count']} paragraph)",
+        f"Input Source      : {meta['input_source']}",
+        f"Output JSON       : {meta['output_json']} (omit_text={meta['omit_text']})",
+        f"Telemetry JSON    : {telemetry_path if telemetry_path else 'disabled'}",
+        f"Filings Processed : {corpus['filings_processed']} "
+        f"({corpus['filings_with_matches']} active / {corpus['filings_zero_matches']} zero) | "
+        f"workers={meta['environment']['workers_effective']} | dedup={gap_label}",
+        f"Corpus Volume     : {corpus['total_megabytes']:.2f} MB UTF-8 | "
+        f"{corpus['total_paragraphs']:,d} paragraphs | {corpus['total_sentences']:,d} sentences",
         divider,
         header_cols,
         divider,
@@ -1182,44 +1578,76 @@ def format_summary_table(
     total_vetoed = 0
     total_retained = 0
 
-    for category in categories:
-        cat_m = metrics.get(category, CategoryMetrics())
-        veto_pct = (
-            (cat_m.vetoed / cat_m.triggered * 100.0) if cat_m.triggered > 0 else 0.0
-        )
-        total_triggered += cat_m.triggered
-        total_vetoed += cat_m.vetoed
-        total_retained += cat_m.retained
-
+    for category, stats in per_cat.items():
+        total_triggered += stats["triggered"]
+        total_vetoed += stats["vetoed"]
+        total_retained += stats["retained_spans"]
         lines.append(
-            f"{category:<22} | {cat_m.triggered:>10,d} | {cat_m.vetoed:>10,d} | "
-            f"{veto_pct:>10.2f}% | {cat_m.retained:>14,d}"
+            f"{category:<20} | {stats['triggered']:>9,d} | {stats['vetoed']:>8,d} | "
+            f"{stats['veto_eff_pct']:>6.2f}% | {stats['retained_spans']:>9,d} | "
+            f"{stats['active_filings']:>8,d}"
         )
 
     total_veto_pct = (
         (total_vetoed / total_triggered * 100.0) if total_triggered > 0 else 0.0
     )
-    throughput = filings_processed / elapsed_seconds if elapsed_seconds > 0 else 0.0
-
     lines.extend(
         [
             divider,
-            f"{'TOTAL':<22} | {total_triggered:>10,d} | {total_vetoed:>10,d} | "
-            f"{total_veto_pct:>10.2f}% | {total_retained:>14,d}",
+            f"{'TOTAL':<20} | {total_triggered:>9,d} | {total_vetoed:>8,d} | "
+            f"{total_veto_pct:>6.2f}% | {total_retained:>9,d} | "
+            f"{corpus['filings_with_matches']:>8,d}",
             thick_divider,
-            f"Elapsed Time      : {elapsed_seconds:.2f}s ({throughput:.2f} filings/sec)",
+            "RUNTIME & THROUGHPUT METRICS (CPU DETERMINISTIC ENGINE)",
+            divider,
+            f"Rule Load+Compile : {timing['rule_load_compile_sec']:.4f}s",
+            f"Task/Text Load    : {timing['task_load_sec']:.4f}s",
+            f"Matching (Wall)   : {timing['matching_wall_sec']:.4f}s "
+            f"(CPU sum={timing['matching_cpu_sum_sec']:.4f}s, "
+            f"parallel={timing['parallel_speedup_x']:.2f}x)",
+            f"JSON Serialize    : {timing['serialization_sec']:.4f}s",
+            f"End-to-End Wall   : {timing['total_wall_sec']:.4f}s",
+            f"Per-Filing Wall   : {perf['avg_wall_sec_per_filing_matching']:.4f}s "
+            f"({perf['avg_wall_ms_per_filing_matching']:.1f} ms) matching | "
+            f"{perf['avg_wall_sec_per_filing_end_to_end']:.4f}s end-to-end",
+            f"Doc Latency (CPU) : median={perf['median_doc_sec']*1000:.1f} ms | "
+            f"p95={perf['p95_doc_sec']*1000:.1f} ms | max={perf['max_doc_sec']*1000:.1f} ms",
+            f"Throughput (Match): {perf['filings_per_sec_matching']:.2f} filings/sec "
+            f"({perf['filings_per_min_matching']:.1f} filings/min) | "
+            f"{perf['utf8_mb_per_sec_matching']:.2f} MB/sec | "
+            f"{perf['sentences_per_sec_matching']:,.0f} sent/sec",
+            f"Stage 4 Proj 2500 : {perf['projected_2500_filings_matching_hms']} matching | "
+            f"{perf['projected_2500_filings_end_to_end_hms']} end-to-end",
+            divider,
+            "SPEEDUP VS. CHAPTER 4 LLM BENCHMARKS (PER-FILING WALL CLOCK)",
+            divider,
+            f"vs Stage 1 Cloud Gemini (110.4s/doc) : "
+            f"{llm_cmp['stage1_cloud_gemini']['speedup_matching_only_x']:,.1f}x matching | "
+            f"{llm_cmp['stage1_cloud_gemini']['speedup_end_to_end_x']:,.1f}x end-to-end",
+            f"vs Stage 2 R2 It.3 Qwen  (45.6s/doc) : "
+            f"{llm_cmp['stage2_r2_iter3_qwen_rtx4060']['speedup_matching_only_x']:,.1f}x matching | "
+            f"{llm_cmp['stage2_r2_iter3_qwen_rtx4060']['speedup_end_to_end_x']:,.1f}x end-to-end",
+            f"vs Stage 2 R3 It.2 Qwen  (39.2s/doc) : "
+            f"{llm_cmp['stage2_r3_iter2_qwen_rtx4060']['speedup_matching_only_x']:,.1f}x matching | "
+            f"{llm_cmp['stage2_r3_iter2_qwen_rtx4060']['speedup_end_to_end_x']:,.1f}x end-to-end",
             thick_divider,
         ]
     )
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------
+# CLI Entrypoint
+# ---------------------------------------------------------------------------
+
+
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     """Parse command-line interface arguments."""
     parser = argparse.ArgumentParser(
         description=(
-            "Execute Stage 3 CG-MRS rulebook matching against SEC Form 10-K "
-            "filings and write Label Studio-compatible predictions JSON."
+            "Execute Stage 3/4 CG-MRS rulebook matching against SEC Form 10-K "
+            "filings, write Label Studio-compatible predictions JSON, and emit "
+            "per-rule and LLM-comparable runtime telemetry."
         )
     )
     parser.add_argument(
@@ -1232,24 +1660,35 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--corpus-dir",
         type=Path,
         default=Path(DEFAULT_CORPUS_DIR),
-        help=f"Path to raw seed 10-K text filings directory (default: {DEFAULT_CORPUS_DIR}).",
+        help=f"Path to raw 10-K text filings directory (default: {DEFAULT_CORPUS_DIR}).",
     )
     parser.add_argument(
         "--import-json",
         type=Path,
         default=Path(DEFAULT_IMPORT_JSON),
         help=(
-            f"Path to Label Studio import tasks JSON (default: {DEFAULT_IMPORT_JSON}; "
+            f"Path to Label Studio tasks JSON (default: {DEFAULT_IMPORT_JSON}; "
             f"falls back to {FALLBACK_IMPORT_JSON} if absent)."
         ),
+    )
+    parser.add_argument(
+        "--from-corpus-dir",
+        action="store_true",
+        help="Ignore --import-json and scan all '*.txt' filings under --corpus-dir (ideal for Stage 4).",
     )
     parser.add_argument(
         "--output-json",
         type=Path,
         default=Path(DEFAULT_OUTPUT_JSON),
+        help=f"Path to write Label Studio predictions JSON (default: {DEFAULT_OUTPUT_JSON}).",
+    )
+    parser.add_argument(
+        "--telemetry-json",
+        type=Path,
+        default=None,
         help=(
-            "Path to write Label Studio predictions JSON "
-            f"(default: {DEFAULT_OUTPUT_JSON})."
+            "Path to write detailed runtime, per-category, and per-rule telemetry JSON "
+            "(default: <output-json-stem>_telemetry.json; pass 'none' to disable)."
         ),
     )
     parser.add_argument(
@@ -1263,9 +1702,28 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=int,
         default=DEFAULT_MAX_GAP,
         help=(
-            "Maximum character gap for coalescing adjacent/overlapping "
-            f"same-category spans (default: {DEFAULT_MAX_GAP})."
+            "Span merge gap in characters. Default -1 performs strict overlap-only "
+            "deduplication (uncoalesced for apples-to-apples Bidirectional scoring in "
+            "evaluate_pipeline_rounds.py). Set >=0 (e.g., 15) to pre-coalesce."
         ),
+    )
+    parser.add_argument(
+        "--omit-text",
+        action="store_true",
+        help=(
+            "Omit full filing 'text' from output prediction records (recommended for "
+            "Stage 4 2,500-filing runs and evaluate_pipeline_rounds.py scoring)."
+        ),
+    )
+    parser.add_argument(
+        "--compact-json",
+        action="store_true",
+        help="Write minified JSON without indentation to reduce Stage 4 disk I/O.",
+    )
+    parser.add_argument(
+        "--allow-custom-categories",
+        action="store_true",
+        help="Disable strict validation against the 6 canonical climate taxonomy categories.",
     )
     parser.add_argument(
         "--limit",
@@ -1274,6 +1732,17 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         help="Optional integer limit on number of filings to process for quick testing.",
     )
     return parser.parse_args(argv)
+
+
+def _resolve_telemetry_path(
+    output_json: Path, telemetry_arg: Optional[Path]
+) -> Optional[Path]:
+    """Determine telemetry JSON path (auto-derived unless disabled with 'none')."""
+    if telemetry_arg is not None:
+        if str(telemetry_arg).strip().lower() in {"none", "off", "false", ""}:
+            return None
+        return telemetry_arg
+    return output_json.with_name(f"{output_json.stem}_telemetry.json")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -1288,56 +1757,99 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.workers < 1:
         LOGGER.error("--workers must be >= 1 (received %d).", args.workers)
         return 2
-    if args.max_gap < 0:
-        LOGGER.error("--max-gap must be >= 0 (received %d).", args.max_gap)
+    if args.max_gap < -1:
+        LOGGER.error("--max-gap must be >= -1 (received %d).", args.max_gap)
         return 2
     if args.limit is not None and args.limit < 0:
         LOGGER.error("--limit must be >= 0 (received %d).", args.limit)
         return 2
 
-    start_time = time.perf_counter()
+    total_t0 = time.perf_counter()
 
     # 1. Load & validate rulebook (fail fast before spawning workers)
-    rule_specs = load_rulebook(args.rulebook)
+    rule_t0 = time.perf_counter()
+    rule_specs = load_rulebook(
+        args.rulebook, allow_custom_categories=args.allow_custom_categories
+    )
     compile_rules(rule_specs)
-    LOGGER.info("Validated and compiled %d CG-MRS rules from %s", len(rule_specs), args.rulebook)
+    rule_load_compile_sec = time.perf_counter() - rule_t0
+    LOGGER.info(
+        "Validated and compiled %d CG-MRS rules from %s in %.4fs",
+        len(rule_specs),
+        args.rulebook,
+        rule_load_compile_sec,
+    )
 
     # 2. Load tasks and filing texts
+    load_t0 = time.perf_counter()
     tasks, input_source = load_tasks(
         import_json=args.import_json,
         corpus_dir=args.corpus_dir,
         limit=args.limit,
+        force_corpus_dir=args.from_corpus_dir,
     )
-    LOGGER.info("Loaded %d filing task(s) from %s", len(tasks), input_source)
+    task_load_sec = time.perf_counter() - load_t0
+    LOGGER.info(
+        "Loaded %d filing task(s) from %s in %.4fs",
+        len(tasks),
+        input_source,
+        task_load_sec,
+    )
 
-    # 3. Execute parallel CG-MRS matching & coalescing
-    predictions, aggregate_metrics = run_matching_pipeline(
+    # 3. Execute parallel CG-MRS matching & deduplication
+    (
+        predictions,
+        aggregate_cat_metrics,
+        aggregate_rule_metrics,
+        doc_records,
+        matching_wall_sec,
+    ) = run_matching_pipeline(
         tasks=tasks,
         rule_specs=rule_specs,
         workers=args.workers,
         max_gap=args.max_gap,
+        omit_text=args.omit_text,
     )
 
     # 4. Write Label Studio predictions JSON
+    ser_t0 = time.perf_counter()
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     with args.output_json.open("w", encoding="utf-8") as handle:
-        json.dump(predictions, handle, ensure_ascii=False, indent=2)
+        if args.compact_json:
+            json.dump(predictions, handle, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(predictions, handle, ensure_ascii=False, indent=2)
+    serialization_sec = time.perf_counter() - ser_t0
 
-    elapsed = time.perf_counter() - start_time
+    total_wall_sec = time.perf_counter() - total_t0
 
-    # 5. Print summary diagnostics table
-    summary = format_summary_table(
-        filings_processed=len(tasks),
-        rule_specs=rule_specs,
-        metrics=aggregate_metrics,
-        elapsed_seconds=elapsed,
+    # 5. Build & persist benchmark telemetry JSON
+    telemetry_path = _resolve_telemetry_path(args.output_json, args.telemetry_json)
+    telemetry = build_telemetry_payload(
         rulebook_path=args.rulebook,
         input_source=input_source,
         output_path=args.output_json,
-        workers=args.workers,
+        rule_specs=rule_specs,
+        cat_metrics=aggregate_cat_metrics,
+        rule_metrics=aggregate_rule_metrics,
+        doc_records=doc_records,
+        workers_requested=args.workers,
         max_gap=args.max_gap,
+        omit_text=args.omit_text,
+        compact_json=args.compact_json,
+        rule_load_compile_sec=rule_load_compile_sec,
+        task_load_sec=task_load_sec,
+        matching_wall_sec=matching_wall_sec,
+        serialization_sec=serialization_sec,
+        total_wall_sec=total_wall_sec,
     )
-    print(summary)
+    if telemetry_path is not None:
+        telemetry_path.parent.mkdir(parents=True, exist_ok=True)
+        with telemetry_path.open("w", encoding="utf-8") as handle:
+            json.dump(telemetry, handle, ensure_ascii=False, indent=2)
+
+    # 6. Print summary diagnostics & LLM runtime comparison table
+    print(format_summary_table(telemetry=telemetry, telemetry_path=telemetry_path))
     return 0
 
 
