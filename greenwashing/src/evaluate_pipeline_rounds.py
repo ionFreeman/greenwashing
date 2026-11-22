@@ -238,7 +238,8 @@ def evaluate_dataset_per_category(
     pred_source: str = "predictions",
     iou_threshold: float = 0.50,
     coalesce_gap: int = -1,
-) -> tuple[dict[str, dict], dict[str, list]]:
+    coverage_threshold: float = 0.50,
+) -> tuple[dict[str, dict], dict[str, list], dict[str, dict]]:
     pred_by_company = {
         t.get("data", {}).get("company_name", f"doc_{idx}"): t
         for idx, t in enumerate(pred_tasks)
@@ -246,6 +247,18 @@ def evaluate_dataset_per_category(
 
     cat_totals = {
         cat: {"tp": 0, "fp": 0, "fn": 0, "ungrounded": 0, "pos_agreements": []}
+        for cat in CATEGORIES
+    }
+    cov_totals = {
+        cat: {
+            "n_ref_spans": 0,
+            "ref_spans_covered": 0,
+            "n_pred_spans": 0,
+            "pred_spans_grounded": 0,
+            "tp_bytes": 0,
+            "ref_bytes": 0,
+            "pred_bytes": 0,
+        }
         for cat in CATEGORIES
     }
     diagnostics = {
@@ -265,6 +278,34 @@ def evaluate_dataset_per_category(
         for cat in CATEGORIES:
             r_cat = [s for s in ref_all if cat in s["labels"]]
             p_cat = [s for s in pred_all if cat in s["labels"]]
+
+            # Bidirectional coverage tracking (evaluated on raw or coalesced spans per CLI)
+            r_bytes = set()
+            for s in r_cat:
+                if not s.get("ungrounded"):
+                    r_bytes.update(range(s["start"], s["end"]))
+            p_bytes = set()
+            for s in p_cat:
+                if not s.get("ungrounded"):
+                    p_bytes.update(range(s["start"], s["end"]))
+
+            tp_b = len(r_bytes & p_bytes)
+            cov_totals[cat]["tp_bytes"] += tp_b
+            cov_totals[cat]["ref_bytes"] += len(r_bytes)
+            cov_totals[cat]["pred_bytes"] += len(p_bytes)
+
+            cov_totals[cat]["n_ref_spans"] += len(r_cat)
+            for s in r_cat:
+                sb = set(range(s["start"], s["end"])) if not s.get("ungrounded") else set()
+                if sb and (len(sb & p_bytes) / len(sb)) >= coverage_threshold:
+                    cov_totals[cat]["ref_spans_covered"] += 1
+
+            cov_totals[cat]["n_pred_spans"] += len(p_cat)
+            for s in p_cat:
+                sb = set(range(s["start"], s["end"])) if not s.get("ungrounded") else set()
+                if sb and (len(sb & r_bytes) / len(sb)) >= coverage_threshold:
+                    cov_totals[cat]["pred_spans_grounded"] += 1
+
             if coalesce_gap >= 0:
                 r_cat = coalesce_adjacent_spans(r_cat, max_gap=coalesce_gap)
                 p_cat = coalesce_adjacent_spans(p_cat, max_gap=coalesce_gap)
@@ -354,7 +395,95 @@ def evaluate_dataset_per_category(
             "Ungrounded_Fabrication_Rate": round(float(np.mean([metrics_table[c]["Ungrounded_Fabrication_Rate"] for c in active_cats])), 4),
         }
 
-    return metrics_table, diagnostics
+    coverage_table = {}
+    tot_ref_s = tot_pred_s = tot_ref_cov = tot_pred_gr = 0
+    tot_ref_b = tot_pred_b = tot_tp_b = 0
+
+    for cat in CATEGORIES:
+        t = cov_totals[cat]
+        n_ref_s = t["n_ref_spans"]
+        n_pred_s = t["n_pred_spans"]
+        ref_cov = t["ref_spans_covered"]
+        pred_gr = t["pred_spans_grounded"]
+
+        sp_prec = pred_gr / n_pred_s if n_pred_s > 0 else 0.0
+        sp_rec = ref_cov / n_ref_s if n_ref_s > 0 else 0.0
+        sp_f1 = (2 * sp_prec * sp_rec) / (sp_prec + sp_rec) if (sp_prec + sp_rec) > 0 else 0.0
+
+        r_b = t["ref_bytes"]
+        p_b = t["pred_bytes"]
+        tp_b = t["tp_bytes"]
+        b_prec = tp_b / p_b if p_b > 0 else 0.0
+        b_rec = tp_b / r_b if r_b > 0 else 0.0
+        b_f1 = (2 * b_prec * b_rec) / (b_prec + b_rec) if (b_prec + b_rec) > 0 else 0.0
+
+        coverage_table[cat] = {
+            "N_Ref_Spans": n_ref_s,
+            "N_Pred_Spans": n_pred_s,
+            "Covered_Ref_Spans": ref_cov,
+            "Grounded_Pred_Spans": pred_gr,
+            "Span_Precision": round(sp_prec, 4),
+            "Span_Recall": round(sp_rec, 4),
+            "Span_F1": round(sp_f1, 4),
+            "Byte_Ref": r_b,
+            "Byte_Pred": p_b,
+            "Byte_TP": tp_b,
+            "Byte_Precision": round(b_prec, 4),
+            "Byte_Recall": round(b_rec, 4),
+            "Byte_F1": round(b_f1, 4),
+        }
+
+        tot_ref_s += n_ref_s
+        tot_pred_s += n_pred_s
+        tot_ref_cov += ref_cov
+        tot_pred_gr += pred_gr
+        tot_ref_b += r_b
+        tot_pred_b += p_b
+        tot_tp_b += tp_b
+
+    micro_sp_prec = tot_pred_gr / tot_pred_s if tot_pred_s > 0 else 0.0
+    micro_sp_rec = tot_ref_cov / tot_ref_s if tot_ref_s > 0 else 0.0
+    micro_sp_f1 = (2 * micro_sp_prec * micro_sp_rec) / (micro_sp_prec + micro_sp_rec) if (micro_sp_prec + micro_sp_rec) > 0 else 0.0
+
+    micro_b_prec = tot_tp_b / tot_pred_b if tot_pred_b > 0 else 0.0
+    micro_b_rec = tot_tp_b / tot_ref_b if tot_ref_b > 0 else 0.0
+    micro_b_f1 = (2 * micro_b_prec * micro_b_rec) / (micro_b_prec + micro_b_rec) if (micro_b_prec + micro_b_rec) > 0 else 0.0
+
+    coverage_table["MICRO_AVERAGE"] = {
+        "N_Ref_Spans": tot_ref_s,
+        "N_Pred_Spans": tot_pred_s,
+        "Covered_Ref_Spans": tot_ref_cov,
+        "Grounded_Pred_Spans": tot_pred_gr,
+        "Span_Precision": round(micro_sp_prec, 4),
+        "Span_Recall": round(micro_sp_rec, 4),
+        "Span_F1": round(micro_sp_f1, 4),
+        "Byte_Ref": tot_ref_b,
+        "Byte_Pred": tot_pred_b,
+        "Byte_TP": tot_tp_b,
+        "Byte_Precision": round(micro_b_prec, 4),
+        "Byte_Recall": round(micro_b_rec, 4),
+        "Byte_F1": round(micro_b_f1, 4),
+    }
+
+    cov_active = [c for c in CATEGORIES if coverage_table[c]["N_Ref_Spans"] > 0 or coverage_table[c]["N_Pred_Spans"] > 0]
+    if cov_active:
+        coverage_table["MACRO_AVERAGE"] = {
+            "N_Ref_Spans": tot_ref_s,
+            "N_Pred_Spans": tot_pred_s,
+            "Covered_Ref_Spans": tot_ref_cov,
+            "Grounded_Pred_Spans": tot_pred_gr,
+            "Span_Precision": round(float(np.mean([coverage_table[c]["Span_Precision"] for c in cov_active])), 4),
+            "Span_Recall": round(float(np.mean([coverage_table[c]["Span_Recall"] for c in cov_active])), 4),
+            "Span_F1": round(float(np.mean([coverage_table[c]["Span_F1"] for c in cov_active])), 4),
+            "Byte_Ref": tot_ref_b,
+            "Byte_Pred": tot_pred_b,
+            "Byte_TP": tot_tp_b,
+            "Byte_Precision": round(float(np.mean([coverage_table[c]["Byte_Precision"] for c in cov_active])), 4),
+            "Byte_Recall": round(float(np.mean([coverage_table[c]["Byte_Recall"] for c in cov_active])), 4),
+            "Byte_F1": round(float(np.mean([coverage_table[c]["Byte_F1"] for c in cov_active])), 4),
+        }
+
+    return metrics_table, diagnostics, coverage_table
 
 
 def generate_regex_guidance(diagnostics: dict[str, list]) -> dict[str, Any]:
@@ -459,6 +588,27 @@ def sample_100_unmatched_divergences(
     return sampled[:sample_size]
 
 
+def print_coverage_table(title: str, cov_table: dict[str, dict]) -> None:
+    print(f"\n{'=' * 116}")
+    print(f" {title}")
+    print(f"{'=' * 116}")
+    header = f"{'Category':<18} | {'Span Prec':>9} | {'Span Rec':>9} | {'Span F1':>8} | {'Byte Prec':>9} | {'Byte Rec':>9} | {'Byte F1':>8} | {'Ref Spans':>9} | {'Pred Spans':>10}"
+    print(header)
+    print("-" * 116)
+    for cat in CATEGORIES + ["MICRO_AVERAGE", "MACRO_AVERAGE"]:
+        if cat not in cov_table:
+            continue
+        if cat == "MICRO_AVERAGE":
+            print("-" * 116)
+        m = cov_table[cat]
+        print(
+            f"{cat:<18} | {m['Span_Precision']:>8.2%} | {m['Span_Recall']:>8.2%} | {m['Span_F1']:>8.4f} | "
+            f"{m['Byte_Precision']:>8.2%} | {m['Byte_Recall']:>8.2%} | {m['Byte_F1']:>8.4f} | "
+            f"{m['N_Ref_Spans']:>9} | {m['N_Pred_Spans']:>10}"
+        )
+    print(f"{'=' * 116}\n")
+
+
 def print_metrics_table(title: str, metrics_table: dict[str, dict]) -> None:
     print(f"\n{'=' * 112}")
     print(f" {title}")
@@ -495,6 +645,7 @@ def main():
     parser.add_argument("--ref_source", default="annotations", choices=["annotations", "predictions", "auto"])
     parser.add_argument("--pred_source", default="predictions", choices=["annotations", "predictions", "auto"])
     parser.add_argument("--iou_threshold", type=float, default=0.50)
+    parser.add_argument("--coverage_threshold", type=float, default=0.50, help="Overlap threshold for bidirectional span coverage (default: 0.50).")
     parser.add_argument("--coalesce_gap", type=int, default=-1, help="If >= 0, coalesce same-category spans within N bytes.")
     parser.add_argument("--out_prefix", default="eval_output", help="Prefix for output reports.")
     args = parser.parse_args()
@@ -502,16 +653,18 @@ def main():
     ref_tasks = load_tasks_from_json_or_asv(args.ref_file)
     pred_tasks = load_tasks_from_json_or_asv(args.pred_file)
 
-    metrics_table, diagnostics = evaluate_dataset_per_category(
+    metrics_table, diagnostics, coverage_table = evaluate_dataset_per_category(
         ref_tasks,
         pred_tasks,
         ref_source=args.ref_source,
         pred_source=args.pred_source,
         iou_threshold=args.iou_threshold,
         coalesce_gap=args.coalesce_gap,
+        coverage_threshold=args.coverage_threshold,
     )
 
-    print_metrics_table(f"PER-CATEGORY MULTI-METRIC EVALUATION ({args.mode.upper()})", metrics_table)
+    print_metrics_table(f"PER-CATEGORY MULTI-METRIC EVALUATION ({args.mode.upper()} - STRICT HUNGARIAN 1-TO-1 MATCHING)", metrics_table)
+    print_coverage_table(f"PER-CATEGORY BIDIRECTIONAL COVERAGE EVALUATION ({args.mode.upper()} - COVERAGE TAU={args.coverage_threshold})", coverage_table)
 
     metrics_csv_path = f"{args.out_prefix}_per_category_metrics.csv"
     with open(metrics_csv_path, "w", newline="", encoding="utf-8") as f:
@@ -527,6 +680,21 @@ def main():
             row.update(m)
             writer.writerow(row)
     print(f"[+] Saved per-category metrics table to: {metrics_csv_path}")
+
+    cov_csv_path = f"{args.out_prefix}_bidirectional_coverage_metrics.csv"
+    with open(cov_csv_path, "w", newline="", encoding="utf-8") as f:
+        fieldnames = [
+            "Category", "N_Ref_Spans", "N_Pred_Spans", "Covered_Ref_Spans", "Grounded_Pred_Spans",
+            "Span_Precision", "Span_Recall", "Span_F1",
+            "Byte_Ref", "Byte_Pred", "Byte_TP", "Byte_Precision", "Byte_Recall", "Byte_F1"
+        ]
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for cat, m in coverage_table.items():
+            row = {"Category": cat}
+            row.update(m)
+            writer.writerow(row)
+    print(f"[+] Saved bidirectional coverage metrics table to: {cov_csv_path}")
 
     if args.mode == "round_eval":
         diag_path = f"{args.out_prefix}_prompt_upgrade_diagnostics.json"
