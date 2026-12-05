@@ -672,6 +672,37 @@ def sync_offsets_in_json(
     print(f"Synced {synced_count} claim spans against local .txt files -> {out_file}")
 
 
+def _task_merge_key(task: dict) -> str:
+    """Resolve a deterministic filing-level merge key for multi-year corpora."""
+    data = task.get("data", {}) if isinstance(task, dict) else {}
+    if not isinstance(data, dict):
+        data = {}
+
+    for acc_field in ("accession", "accession_number", "accession_no"):
+        acc_val = str(data.get(acc_field) or "").strip()
+        if acc_val:
+            return acc_val
+
+    filename = str(data.get("filename") or data.get("file_name") or "").strip()
+    if filename:
+        return filename
+
+    cik_raw = str(data.get("cik") or "").strip()
+    cik = cik_raw.zfill(10) if cik_raw else ""
+    filing_period = str(data.get("filing_period") or "").strip()
+    if filing_period:
+        base = cik or str(data.get("company_name") or "").strip()
+        if base:
+            return f"{base}::{filing_period}"
+        return filing_period
+
+    task_id = task.get("id") if isinstance(task, dict) else None
+    if task_id is not None and str(task_id).strip() != "":
+        return str(task_id).strip()
+
+    return cik or str(data.get("company_name") or "").strip()
+
+
 def run_url_mode_batch(
     import_json_path: str | Path,
     filings_dir: str | Path,
@@ -823,11 +854,9 @@ def run_url_mode_batch(
                 existing_combined = json.load(cf)
             combined_dict = {}
             for t in existing_combined:
-                k = str(t.get("data", {}).get("cik", "")).zfill(10) or t.get("data", {}).get("company_name", "")
-                combined_dict[k] = t
+                combined_dict[_task_merge_key(t)] = t
             for t in updated_tasks:
-                k = str(t.get("data", {}).get("cik", "")).zfill(10) or t.get("data", {}).get("company_name", "")
-                combined_dict[k] = t
+                combined_dict[_task_merge_key(t)] = t
             final_combined = list(combined_dict.values())
         except Exception as e:
             logger.warning("Could not merge into existing combined file (%s), using updated tasks: %s", combined_out, e)

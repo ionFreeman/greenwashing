@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stage 3/4 Counterexample-Guided Modular RegExp Synthesis (CG-MRS) Matching Engine.
+"""Stage 3/4 Counterexample-Guided Regular Expression Synthesis (CoGRES) Matching Engine.
 
-Executes a synthesized Stage 3 CG-MRS rulebook against SEC Form 10-K filings to
+Executes a synthesized Stage 3 CoGRES rulebook against SEC Form 10-K filings to
 produce deterministic, UTF-8-aligned Label Studio-compatible prediction JSON files
 ready for downstream evaluation by ``src/evaluate_pipeline_rounds.py`` alongside
 comprehensive per-rule, per-category, and runtime benchmark telemetry.
@@ -10,7 +10,7 @@ Architecture:
   1. Input resolution: loads Label Studio tasks from ``--import-json`` (defaulting
      to ``seed_set/greenwashing-humanannotated-integrated.json`` with fallback to
      ``seed_set/label_studio_import.json`` or raw ``*.txt`` filings in
-     ``--corpus-dir``) and validates/compiles CG-MRS rules.
+     ``--corpus-dir``) and validates/compiles CoGRES rules.
   2. Offset-preserving normalization & hierarchical segmentation: reads raw files
      with ``newline=""`` so CRLF/CR line endings are preserved prior to mapping,
      normalizes line endings to LF while maintaining an exact index map back to
@@ -27,7 +27,7 @@ Architecture:
      desired.
   5. Lean parallel execution & benchmark telemetry: streams only ``(task_id, text)``
      into worker processes, emits deterministic SHA-1 span IDs, writes an optional
-     compact/text-omitted JSON for 2,500-filing Stage 4 scale, and publishes
+     compact/text-omitted JSON for 2,478-filing Stage 4 scale, and publishes
      structured runtime metrics directly comparable to Stage 1 Cloud Gemini and
      Stage 2 Local Qwen timings.
 """
@@ -57,13 +57,13 @@ from typing import Any, Optional, Sequence
 # Constants & Defaults
 # ---------------------------------------------------------------------------
 
-MODEL_VERSION = "stage3_cgmrs_v1"
+MODEL_VERSION = "stage3_cogres_v1"
 
-DEFAULT_RULEBOOK = "rulebooks/stage3_cgmrs_rulebook_draft.json"
+DEFAULT_RULEBOOK = "rulebooks/stage3_cogres_rulebook.json"
 DEFAULT_CORPUS_DIR = "seed_set"
 DEFAULT_IMPORT_JSON = "seed_set/greenwashing-humanannotated-integrated.json"
 FALLBACK_IMPORT_JSON = "seed_set/label_studio_import.json"
-DEFAULT_OUTPUT_JSON = "seed_set/stage3_cgmrs_seed_predictions.json"
+DEFAULT_OUTPUT_JSON = "seed_set/stage3_cogres_seed_predictions.json"
 DEFAULT_WORKERS = 8
 # -1 = strict overlap deduplication only (uncoalesced for apples-to-apples
 # Bidirectional Span/Byte scoring in evaluate_pipeline_rounds.py)
@@ -76,8 +76,8 @@ LLM_BENCHMARK_SEC_PER_FILING: dict[str, float] = {
     "stage2_r2_iter3_qwen_rtx4060": 45.6,  # Qwen 2.5 7B Q4_K_M, Round 2 Winner (Table 17)
     "stage2_r3_iter2_qwen_rtx4060": 39.2,  # Qwen 2.5 7B Q4_K_M, Round 3 Winner (Section 4.7)
 }
-FULL_CORPUS_FILING_COUNT = 2500
-
+# Exhaustive 5-year S&P 500 production corpus count confirmed by completeness audit
+FULL_CORPUS_FILING_COUNT = 2478
 CANONICAL_CATEGORIES: tuple[str, ...] = (
     "Decarbonization",
     "Transition Risk",
@@ -126,6 +126,15 @@ SENTENCE_STARTERS: frozenset[str] = frozenset(
 
 # Precompiled regexes for document segmentation
 _PARAGRAPH_SPLIT_RE = re.compile(r"\n[ \t]*\n+")
+_BULLET_LINE_RE = re.compile(
+    r"^(?:[*\u2022\u25aa\u25cf\u25cb\u25e6\u25a0\u25a1\u25ba\u25b6\-\u2013\u2014]\s+|\([a-zA-Z0-9]{1,3}\)\s+|\d{1,3}[.)]\s+)"
+)
+_DIVIDER_LINE_RE = re.compile(r"^[=\-_]{5,}$")
+_TERMINAL_LINE_PUNCT_RE = re.compile(r"[.!?][\"'’”\)\]]*$")
+_SEC_ITEM_HEADING_RE = re.compile(
+    r"^(?:ITEM\s+\d+[A-Z]?\.?\b|PART\s+[IVX]+\b|NOTE\s+\d+\b|TABLE\s+OF\s+CONTENTS\b)",
+    re.IGNORECASE,
+)
 _SENT_CANDIDATE_RE = re.compile(r"([.!?]+)(?:[\"'’”\)\]]+)?(?=\s+|$)")
 _DOTTED_ACRONYM_RE = re.compile(r"(?:^|[\s(\[\"'“])(?:[A-Za-z]\.){2,}$")
 _SECTION_HEADER_RE = re.compile(
@@ -137,8 +146,9 @@ _WORD_BEFORE_DOT_RE = re.compile(r"([A-Za-z]+)\.$")
 _SINGLE_UPPER_INITIAL_RE = re.compile(r"(?:^|[\s(\[\"'“])[A-Z]\.$")
 _NEXT_TOKEN_RE = re.compile(r"[\"'(\[“‘]*([A-Za-z0-9]+)")
 _FILING_DATE_RE = re.compile(r"(20\d{2}-\d{2}-\d{2}|FY20\d{2}|20\d{2})")
+_ACCESSION_YEAR_RE = re.compile(r"\d{10}-(\d{2})-\d{6}")
 
-LOGGER = logging.getLogger("stage3_cgmrs_matching")
+LOGGER = logging.getLogger("stage3_cogres_matching")
 
 
 # ---------------------------------------------------------------------------
@@ -148,7 +158,7 @@ LOGGER = logging.getLogger("stage3_cgmrs_matching")
 
 @dataclass(frozen=True)
 class RuleSpec:
-    """Serializable representation of a CG-MRS rule."""
+    """Serializable representation of a CoGRES rule."""
 
     rule_id: str
     category: str
@@ -159,7 +169,7 @@ class RuleSpec:
 
 @dataclass(frozen=True)
 class CompiledRule:
-    """Precompiled CG-MRS rule ready for high-throughput matching."""
+    """Precompiled CoGRES rule ready for high-throughput matching."""
 
     rule_id: str
     category: str
@@ -312,7 +322,7 @@ def _extract_raw_rule_entries(payload: Any) -> list[dict[str, Any]]:
 def load_rulebook(
     rulebook_path: Path, *, allow_custom_categories: bool = False
 ) -> list[RuleSpec]:
-    """Load and validate CG-MRS rule specifications from JSON."""
+    """Load and validate CoGRES rule specifications from JSON."""
     if not rulebook_path.is_file():
         raise FileNotFoundError(f"Rulebook file not found: {rulebook_path}")
 
@@ -479,31 +489,122 @@ def _trim_span(text: str, start: int, end: int) -> Optional[TextSpan]:
     return TextSpan(start=start, end=end, text=text[start:end])
 
 
-def segment_paragraphs(norm_text: str) -> list[TextSpan]:
-    """Segment normalized filing text into paragraphs on blank lines.
+def _is_pipe_table_line(line: str) -> bool:
+    """Return True if a line represents a pipe-delimited SEC table row."""
+    return line.strip().count("|") >= 2
 
-    Records exact document-level ``[start, end)`` offsets for every non-empty
-    paragraph.
+
+def _should_break_single_newline(prev_stripped: str, next_stripped: str) -> bool:
+    """Decide whether a single LF between two non-empty lines begins a new paragraph.
+
+    HTML-derived SEC Form 10-K text files typically separate consecutive ``<p>``
+    blocks and Risk Factor bullets with a single newline rather than a blank line.
+    This heuristic splits those structural boundaries while keeping:
+      - hard-wrapped mid-sentence prose lines intact, and
+      - short unpunctuated headings attached to their immediate explanatory paragraph.
+    """
+    if not prev_stripped or not next_stripped:
+        return True
+
+    # 1. Pipe-delimited table rows or visual ASCII dividers are always standalone blocks
+    if (
+        _is_pipe_table_line(prev_stripped)
+        or _is_pipe_table_line(next_stripped)
+        or _DIVIDER_LINE_RE.match(prev_stripped)
+        or _DIVIDER_LINE_RE.match(next_stripped)
+    ):
+        return True
+
+    # 2. Bulleted / enumerated Risk Factor items or formal SEC structural headings
+    if _BULLET_LINE_RE.match(next_stripped) or _SEC_ITEM_HEADING_RE.match(next_stripped):
+        return True
+
+    # 3. Previous line ends cleanly with sentence-terminal punctuation (., !, ?)
+    #    and next line does NOT begin with a lowercase continuation character
+    if _TERMINAL_LINE_PUNCT_RE.search(prev_stripped):
+        first_char = next_stripped[0]
+        if not first_char.islower():
+            return True
+
+    return False
+
+
+def _split_block_on_single_newlines(block: TextSpan) -> list[TextSpan]:
+    """Refine a blank-line-delimited block into structural single-newline paragraphs."""
+    if "\n" not in block.text:
+        return [block]
+
+    block_text = block.text
+    block_offset = block.start
+    lines = block_text.splitlines(keepends=True)
+    if len(lines) <= 1:
+        return [block]
+
+    sub_paragraphs: list[TextSpan] = []
+    seg_start = 0
+    seg_end = len(lines[0])
+    prev_stripped = lines[0].strip()
+    cursor = seg_end
+
+    for line in lines[1:]:
+        line_start = cursor
+        line_end = cursor + len(line)
+        cursor = line_end
+        next_stripped = line.strip()
+
+        if _should_break_single_newline(prev_stripped, next_stripped):
+            trimmed = _trim_span(block_text, seg_start, seg_end)
+            if trimmed is not None:
+                sub_paragraphs.append(
+                    TextSpan(
+                        start=block_offset + trimmed.start,
+                        end=block_offset + trimmed.end,
+                        text=trimmed.text,
+                    )
+                )
+            seg_start = line_start
+            seg_end = line_end
+        else:
+            seg_end = line_end
+
+        if next_stripped:
+            prev_stripped = next_stripped
+
+    trimmed = _trim_span(block_text, seg_start, seg_end)
+    if trimmed is not None:
+        sub_paragraphs.append(
+            TextSpan(
+                start=block_offset + trimmed.start,
+                end=block_offset + trimmed.end,
+                text=trimmed.text,
+            )
+        )
+
+    return sub_paragraphs if sub_paragraphs else [block]
+
+
+def segment_paragraphs(norm_text: str) -> list[TextSpan]:
+    """Segment normalized filing text into structural paragraphs.
+
+    Splits first on blank lines (``\\n[ \\t]*\\n+``), then refines multi-line
+    blocks across single-newline HTML paragraph breaks, bulleted Risk Factor
+    items, SEC section headings, and pipe-table rows while preserving exact
+    document-level ``[start, end)`` offsets.
     """
     paragraphs: list[TextSpan] = []
     cursor = 0
 
     for sep_match in _PARAGRAPH_SPLIT_RE.finditer(norm_text):
-        para = _trim_span(norm_text, cursor, sep_match.start())
-        if para is not None:
-            paragraphs.append(para)
+        block = _trim_span(norm_text, cursor, sep_match.start())
+        if block is not None:
+            paragraphs.extend(_split_block_on_single_newlines(block))
         cursor = sep_match.end()
 
     tail = _trim_span(norm_text, cursor, len(norm_text))
     if tail is not None:
-        paragraphs.append(tail)
+        paragraphs.extend(_split_block_on_single_newlines(tail))
 
     return paragraphs
-
-
-def _is_pipe_table_line(line: str) -> bool:
-    """Return True if a line represents a pipe-delimited SEC table row."""
-    return line.strip().count("|") >= 2
 
 
 def _split_pipe_table_chunks(para: TextSpan) -> list[TextSpan]:
@@ -773,7 +874,7 @@ def match_filing_text(
     dict[str, RuleMetrics],
     tuple[int, int, int, int, float],
 ]:
-    """Execute Stage 3 CG-MRS matching and vetoing on a single 10-K filing.
+    """Execute Stage 3 CoGRES matching and vetoing on a single 10-K filing.
 
     Returns:
         ``(result_items, cat_metrics, rule_metrics, doc_stats)`` where
@@ -933,7 +1034,11 @@ def _parse_filing_filename(stem: str) -> tuple[str, str, str, str]:
         company, cik, accession = stem, "", ""
 
     date_match = _FILING_DATE_RE.search(stem)
-    filing_period = date_match.group(1) if date_match else ""
+    if date_match:
+        filing_period = date_match.group(1)
+    else:
+        acc_yr = _ACCESSION_YEAR_RE.search(accession or stem)
+        filing_period = acc_yr.group(1) if acc_yr else ""
     return company, cik, accession, filing_period
 
 
@@ -1150,7 +1255,7 @@ _WORKER_MAX_GAP: int = DEFAULT_MAX_GAP
 
 
 def _init_worker(rule_specs: Sequence[RuleSpec], max_gap: int) -> None:
-    """Compile CG-MRS rules once per worker process."""
+    """Compile CoGRES rules once per worker process."""
     global _WORKER_SENTENCE_RULES, _WORKER_PARAGRAPH_RULES, _WORKER_MAX_GAP
     _WORKER_SENTENCE_RULES, _WORKER_PARAGRAPH_RULES = compile_rules(rule_specs)
     _WORKER_MAX_GAP = max_gap
@@ -1198,7 +1303,7 @@ def run_matching_pipeline(
     list[DocRuntimeRecord],
     float,
 ]:
-    """Run CG-MRS matching across all tasks, preserving input order.
+    """Run CoGRES matching across all tasks, preserving input order.
 
     Returns:
         ``(predictions, aggregate_cat_metrics, aggregate_rule_metrics, doc_records, matching_wall_sec)``.
@@ -1385,8 +1490,8 @@ def build_telemetry_payload(
         total_sentences / matching_wall_sec if matching_wall_sec > 0 else 0.0
     )
 
-    projected_2500_match_sec = avg_wall_per_filing_sec * FULL_CORPUS_FILING_COUNT
-    projected_2500_total_sec = avg_total_per_filing_sec * FULL_CORPUS_FILING_COUNT
+    projected_full_match_sec = avg_wall_per_filing_sec * FULL_CORPUS_FILING_COUNT
+    projected_full_total_sec = avg_total_per_filing_sec * FULL_CORPUS_FILING_COUNT
 
     speedup_vs_llm: dict[str, dict[str, float]] = {}
     for bench_name, llm_sec_per_filing in LLM_BENCHMARK_SEC_PER_FILING.items():
@@ -1474,6 +1579,7 @@ def build_telemetry_payload(
             "max_gap": max_gap,
             "omit_text": omit_text,
             "compact_json": compact_json,
+            "full_corpus_filing_count": FULL_CORPUS_FILING_COUNT,
             "environment": {
                 "hostname": socket.gethostname(),
                 "platform": platform.platform(),
@@ -1515,10 +1621,18 @@ def build_telemetry_payload(
             "filings_per_min_matching": round(filings_per_min_match, 1),
             "utf8_mb_per_sec_matching": round(mb_per_sec_match, 3),
             "sentences_per_sec_matching": round(sentences_per_sec, 1),
-            "projected_2500_filings_matching_sec": round(projected_2500_match_sec, 2),
-            "projected_2500_filings_matching_hms": _format_hms(projected_2500_match_sec),
-            "projected_2500_filings_end_to_end_sec": round(projected_2500_total_sec, 2),
-            "projected_2500_filings_end_to_end_hms": _format_hms(projected_2500_total_sec),
+            f"projected_{FULL_CORPUS_FILING_COUNT}_filings_matching_sec": round(
+                projected_full_match_sec, 2
+            ),
+            f"projected_{FULL_CORPUS_FILING_COUNT}_filings_matching_hms": _format_hms(
+                projected_full_match_sec
+            ),
+            f"projected_{FULL_CORPUS_FILING_COUNT}_filings_end_to_end_sec": round(
+                projected_full_total_sec, 2
+            ),
+            f"projected_{FULL_CORPUS_FILING_COUNT}_filings_end_to_end_hms": _format_hms(
+                projected_full_total_sec
+            ),
         },
         "llm_runtime_comparison": speedup_vs_llm,
         "per_category_summary": per_category_summary,
@@ -1537,6 +1651,7 @@ def format_summary_table(
     meta = telemetry["metadata"]
     corpus = telemetry["corpus_stats"]
     timing = telemetry["timing_breakdown_sec"]
+    n_full = meta["full_corpus_filing_count"]
     perf = telemetry["throughput_and_latency"]
     llm_cmp = telemetry["llm_runtime_comparison"]
     per_cat = telemetry["per_category_summary"]
@@ -1556,7 +1671,7 @@ def format_summary_table(
 
     lines = [
         thick_divider,
-        "STAGE 3/4 CG-MRS MATCHING & RUNTIME BENCHMARK SUMMARY",
+        "STAGE 3/4 CoGRES MATCHING & RUNTIME BENCHMARK SUMMARY",
         thick_divider,
         f"Model Version     : {meta['model_version']}",
         f"Rulebook          : {meta['rulebook_path']} ({meta['rule_count']} rules: "
@@ -1616,8 +1731,8 @@ def format_summary_table(
             f"({perf['filings_per_min_matching']:.1f} filings/min) | "
             f"{perf['utf8_mb_per_sec_matching']:.2f} MB/sec | "
             f"{perf['sentences_per_sec_matching']:,.0f} sent/sec",
-            f"Stage 4 Proj 2500 : {perf['projected_2500_filings_matching_hms']} matching | "
-            f"{perf['projected_2500_filings_end_to_end_hms']} end-to-end",
+            f"Stage 4 Proj {n_full} : {perf[f'projected_{n_full}_filings_matching_hms']} matching | "
+            f"{perf[f'projected_{n_full}_filings_end_to_end_hms']} end-to-end",
             divider,
             "SPEEDUP VS. CHAPTER 4 LLM BENCHMARKS (PER-FILING WALL CLOCK)",
             divider,
@@ -1645,7 +1760,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     """Parse command-line interface arguments."""
     parser = argparse.ArgumentParser(
         description=(
-            "Execute Stage 3/4 CG-MRS rulebook matching against SEC Form 10-K "
+            "Execute Stage 3/4 CoGRES rulebook matching against SEC Form 10-K "
             "filings, write Label Studio-compatible predictions JSON, and emit "
             "per-rule and LLM-comparable runtime telemetry."
         )
@@ -1654,7 +1769,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--rulebook",
         type=Path,
         default=Path(DEFAULT_RULEBOOK),
-        help=f"Path to synthesized CG-MRS rulebook JSON (default: {DEFAULT_RULEBOOK}).",
+        help=f"Path to synthesized CoGRES rulebook JSON (default: {DEFAULT_RULEBOOK}).",
     )
     parser.add_argument(
         "--corpus-dir",
@@ -1712,7 +1827,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help=(
             "Omit full filing 'text' from output prediction records (recommended for "
-            "Stage 4 2,500-filing runs and evaluate_pipeline_rounds.py scoring)."
+            "Stage 4 2,478-filing runs and evaluate_pipeline_rounds.py scoring)."
         ),
     )
     parser.add_argument(
@@ -1774,7 +1889,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     compile_rules(rule_specs)
     rule_load_compile_sec = time.perf_counter() - rule_t0
     LOGGER.info(
-        "Validated and compiled %d CG-MRS rules from %s in %.4fs",
+        "Validated and compiled %d CoGRES rules from %s in %.4fs",
         len(rule_specs),
         args.rulebook,
         rule_load_compile_sec,
@@ -1796,7 +1911,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         task_load_sec,
     )
 
-    # 3. Execute parallel CG-MRS matching & deduplication
+    # 3. Execute parallel CoGRES matching & deduplication
     (
         predictions,
         aggregate_cat_metrics,

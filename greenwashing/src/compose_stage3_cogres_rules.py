@@ -1,4 +1,4 @@
-"""Stage 3: Counterexample-Guided Modular RegExp Synthesis (CG-MRS) Rulebook Composer.
+"""Stage 3: Counterexample-Guided Regular Expression Synthesis (CoGRES) Rulebook Composer.
 
 Prepares context-wrapped training packets (verified positive seed spans + recurring
 false-positive counterexamples from Stage 2 diagnostics) and prompts the Gemini API
@@ -17,6 +17,9 @@ HARD BOUNDARIES:
   - Runs static syntax, ReDoS, and boundary-polarity linter checks plus an in-memory
     smoke test strictly against each category's sampled training packet (no full
     corpus matching; disable with --skip-smoke-test).
+  - Preserves existing categories in `--output-json` when running a `--categories`
+    subset (pass `--overwrite` to start fresh) and checkpoints after every category
+    so an API error or quota exhaustion never wipes completed categories.
   - Enforces dry-run capability to inspect prompt payloads, character counts, and
     token budgets before any live API execution.
 """
@@ -39,8 +42,8 @@ from pydantic import BaseModel, Field
 BASE_PROJECT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SEED_FILE = BASE_PROJECT_DIR / "seed_set" / "greenwashing-humanannotated-integrated.json"
 DEFAULT_CORPUS_DIR = BASE_PROJECT_DIR / "seed_set"
-DEFAULT_OUTPUT_JSON = BASE_PROJECT_DIR / "rulebooks" / "stage3_cgmrs_rulebook_draft.json"
-DEFAULT_OUTPUT_MD = BASE_PROJECT_DIR / "rulebooks" / "stage3_cgmrs_rulebook_review.md"
+DEFAULT_OUTPUT_JSON = BASE_PROJECT_DIR / "rulebooks" / "stage3_cogres_rulebook_draft.json"
+DEFAULT_OUTPUT_MD = BASE_PROJECT_DIR / "rulebooks" / "stage3_cogres_rulebook_review.md"
 
 # Auto-detect latest Stage 2 diagnostics file
 DEFAULT_DIAG_CANDIDATES = [
@@ -78,7 +81,7 @@ _INVERTED_SPACE_GAP_RE = re.compile(
 
 
 # ---------------------------------------------------------------------------
-# Structured Output Schema for Gemini API (CG-MRS Rulebook Synthesis)
+# Structured Output Schema for Gemini API (CoGRES Rulebook Synthesis)
 # ---------------------------------------------------------------------------
 class LabelingFunctionRule(BaseModel):
     rule_id: str = Field(
@@ -227,9 +230,16 @@ def lint_regular_expression(pattern_str: str) -> dict[str, Any]:
 
 
 def lint_rule_entry(rule: dict[str, Any]) -> dict[str, Any]:
-    """Applies static linter checks to pattern and all negative_patterns in a rule."""
+    """Sanitizes accidental edge whitespace and lints pattern + negative_patterns."""
     out = dict(rule)
-    pat_lint = lint_regular_expression(rule.get("pattern", ""))
+    cleaned_pattern = str(rule.get("pattern", "")).strip()
+    cleaned_negatives = [
+        str(p).strip() for p in (rule.get("negative_patterns") or []) if str(p).strip()
+    ]
+    out["pattern"] = cleaned_pattern
+    out["negative_patterns"] = cleaned_negatives
+
+    pat_lint = lint_regular_expression(cleaned_pattern)
     out["compile_error"] = pat_lint["compile_error"]
     out["redos_warning"] = pat_lint["redos_warning"]
     out["redos_warning_msg"] = pat_lint["redos_warning_msg"]
@@ -237,7 +247,7 @@ def lint_rule_entry(rule: dict[str, Any]) -> dict[str, Any]:
     out["polarity_warning_msg"] = pat_lint["polarity_warning_msg"]
 
     neg_lints = []
-    for neg_pat in rule.get("negative_patterns", []):
+    for neg_pat in cleaned_negatives:
         n_res = lint_regular_expression(neg_pat)
         neg_lints.append(
             {
@@ -339,6 +349,140 @@ def smoke_test_rule_on_packet(
         "dead_rule_warning": (pos_total > 0 and pos_retained == 0),
         "over_veto_warning": (pos_triggered > 0 and pos_vetoed > 0 and pos_vetoed >= pos_retained),
     }
+
+
+# ---------------------------------------------------------------------------
+# Existing Rulebook State & Per-Category Checkpointing
+# ---------------------------------------------------------------------------
+def load_existing_rulebook_state(
+    output_json: Path,
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, dict[str, Any]]]:
+    """Loads any previously synthesized categories from output_json so partial runs preserve them."""
+    if not output_json.is_file():
+        return {}, {}
+    try:
+        existing = json.loads(output_json.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        print(f"[WARN] Could not parse existing {output_json} ({exc}); starting fresh.", flush=True)
+        return {}, {}
+
+    if not isinstance(existing, dict):
+        return {}, {}
+
+    raw_rb = existing.get("rulebook")
+    raw_sum = existing.get("per_category_summary")
+    rb_out: dict[str, list[dict[str, Any]]] = {}
+    sum_out: dict[str, dict[str, Any]] = {}
+
+    if isinstance(raw_rb, dict):
+        for cat, rules in raw_rb.items():
+            if isinstance(rules, list) and rules:
+                rb_out[cat] = rules
+    if isinstance(raw_sum, dict):
+        for cat, rec in raw_sum.items():
+            if isinstance(rec, dict) and cat in rb_out:
+                sum_out[cat] = rec
+
+    return rb_out, sum_out
+
+
+def aggregate_rulebook_counts(
+    rulebook_results: dict[str, list[dict[str, Any]]],
+) -> dict[str, int]:
+    """Recomputes total rule and linter/smoke counts across all currently persisted categories."""
+    total_rules = 0
+    total_compile_errors = 0
+    total_redos_warnings = 0
+    total_polarity_warnings = 0
+    total_dead_rule_warnings = 0
+
+    for rules in rulebook_results.values():
+        total_rules += len(rules)
+        for r in rules:
+            if r.get("compile_error"):
+                total_compile_errors += 1
+            if r.get("redos_warning"):
+                total_redos_warnings += 1
+            if r.get("polarity_warning"):
+                total_polarity_warnings += 1
+            if r.get("packet_smoke_test", {}).get("dead_rule_warning"):
+                total_dead_rule_warnings += 1
+            for neg_lint in r.get("negative_patterns_lint", []):
+                if neg_lint.get("compile_error"):
+                    total_compile_errors += 1
+                if neg_lint.get("redos_warning"):
+                    total_redos_warnings += 1
+                if neg_lint.get("polarity_warning"):
+                    total_polarity_warnings += 1
+
+    return {
+        "total_rules": total_rules,
+        "total_compile_errors": total_compile_errors,
+        "total_redos_warnings": total_redos_warnings,
+        "total_polarity_warnings": total_polarity_warnings,
+        "total_dead_rule_warnings": total_dead_rule_warnings,
+    }
+
+
+def save_rulebook_checkpoint(
+    *,
+    output_json: Path,
+    output_md: Path,
+    rulebook_results: dict[str, list[dict[str, Any]]],
+    category_records: dict[str, dict[str, Any]],
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    """Atomically writes merged JSON and review Markdown across all populated categories."""
+    ordered_cats = [c for c in TAXONOMY_CATEGORIES if c in rulebook_results] + [
+        c for c in rulebook_results if c not in TAXONOMY_CATEGORIES
+    ]
+    ordered_rulebook = {c: rulebook_results[c] for c in ordered_cats}
+    ordered_summary = {c: category_records.get(c, {}) for c in ordered_cats}
+
+    counts = aggregate_rulebook_counts(ordered_rulebook)
+    total_usage = {
+        key: sum(
+            (rec.get("usage_metadata") or {}).get(key, 0)
+            for rec in ordered_summary.values()
+        )
+        for key in (
+            "prompt_token_count",
+            "candidates_token_count",
+            "total_token_count",
+            "thoughts_token_count",
+        )
+    }
+
+    metadata = {
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "model": args.model,
+        "thinking_level": args.thinking_level,
+        "temperature": args.temperature,
+        "seed_file": str(args.seed_file),
+        "diagnostics_file": str(args.diagnostics_file) if args.diagnostics_file else None,
+        "total_rules": counts["total_rules"],
+        "total_compile_errors": counts["total_compile_errors"],
+        "total_redos_warnings": counts["total_redos_warnings"],
+        "total_polarity_warnings": counts["total_polarity_warnings"],
+        "total_dead_rule_warnings": counts["total_dead_rule_warnings"],
+        "packet_smoke_test_enabled": not args.skip_smoke_test,
+        "usage_metadata": total_usage,
+        "taxonomy_categories": ordered_cats,
+    }
+
+    full_payload = {
+        "metadata": metadata,
+        "per_category_summary": ordered_summary,
+        "rulebook": ordered_rulebook,
+    }
+
+    output_json.parent.mkdir(parents=True, exist_ok=True)
+    tmp_json = output_json.with_suffix(output_json.suffix + ".tmp")
+    tmp_json.write_text(json.dumps(full_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp_json.replace(output_json)
+
+    write_rulebook_markdown_review(output_md, ordered_rulebook, metadata, ordered_cats)
+    return metadata
 
 
 # ---------------------------------------------------------------------------
@@ -802,7 +946,7 @@ def build_category_synthesis_prompt(
         )
     fp_block = "\n".join(fp_lines) if fp_lines else "No false positive counterexamples provided for this category."
 
-    prompt = f"""You are an expert computational linguist and regulatory regex engineer designing Stage 3 Counterexample-Guided Modular RegExp Synthesis (CG-MRS) labeling functions (LFs) for extracting corporate climate disclosures from SEC Form 10-K filings.
+    prompt = f"""You are an expert computational linguist and regulatory regex engineer designing Stage 3 Counterexample-Guided Regular Expression Synthesis (CoGRES) labeling functions (LFs) for extracting corporate climate disclosures from SEC Form 10-K filings.
 
 YOUR TASK:
 Synthesize 4 to 8 modular, single-purpose Python `re` labeling functions for the single taxonomy category: **{category}**.
@@ -817,6 +961,7 @@ SYNTHESIS ARCHITECTURE & REGEX ENGINEERING RULES:
    - ALWAYS use trailing-separator bounded proximity gaps such as `\\W+(?:\\w+\\W+){{0,25}}` or `\\s+(?:\\S+\\s+){{0,20}}` between anchor terms and qualifying predicates (example: `\\breduc(?:e|ed|ing)\\W+(?:\\w+\\W+){{0,12}}\\b(?:greenhouse\\s+gas|GHG)\\b`).
    - NEVER use inverted-polarity gaps such as `(?:\\W+\\w+){{0,25}}` or `(?:\\s+\\S+){{0,20}}` immediately before `\\b` or a word token: those end on `\\w+`/`\\S+` and are mathematically unmatchable in Python `re`.
    - When placing an optional group inside a proximity chain, fold its trailing separator inside the optional group (e.g. `(?:(?:\\$\\s*\\d|\\b(?:million|billion)\\b)\\W+)?`) so skipping the optional group never requires two consecutive spaces.
+   - NEVER include leading or trailing literal spaces in any regex pattern string.
    - NEVER use unbounded wildcards `.*` or `.+` (greedy or lazy) across proximity gaps.
    - Keep all regular expressions case-insensitive (execution is wrapped with `re.IGNORECASE`).
 3. NEGATIVE PATTERNS (COUNTEREXAMPLE VETOES):
@@ -855,7 +1000,7 @@ def write_rulebook_markdown_review(
     """Writes a clean, human-readable review document grouping rules by category."""
     output_md.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = [
-        "# Stage 3 CG-MRS Rulebook Review Document",
+        "# Stage 3 CoGRES Rulebook Review Document",
         "",
         f"- **Generated (UTC):** {datetime.now(timezone.utc).isoformat()}",
         f"- **Synthesizing Model:** `{metadata.get('model', 'N/A')}`",
@@ -955,7 +1100,9 @@ def write_rulebook_markdown_review(
         lines.append("---")
         lines.append("")
 
-    output_md.write_text("\n".join(lines), encoding="utf-8")
+    tmp_md = output_md.with_suffix(output_md.suffix + ".tmp")
+    tmp_md.write_text("\n".join(lines), encoding="utf-8")
+    tmp_md.replace(output_md)
 
 
 # ---------------------------------------------------------------------------
@@ -963,7 +1110,7 @@ def write_rulebook_markdown_review(
 # ---------------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Stage 3 Counterexample-Guided Modular RegExp Synthesis (CG-MRS) Rulebook Composer"
+        description="Stage 3 Counterexample-Guided Regular Expression Synthesis (CoGRES) Rulebook Composer"
     )
     parser.add_argument(
         "--seed-file",
@@ -989,6 +1136,11 @@ def main() -> None:
         choices=TAXONOMY_CATEGORIES,
         default=TAXONOMY_CATEGORIES,
         help="Optional subset of taxonomy categories to synthesize (default: all 6 categories)",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Ignore any existing categories in --output-json and start from an empty rulebook",
     )
     parser.add_argument(
         "--model",
@@ -1098,11 +1250,21 @@ def main() -> None:
         print(f"[HALT] Corpus directory not found: {args.corpus_dir}", flush=True)
         sys.exit(1)
 
-    print("\n================ STAGE 3 CG-MRS RULEBOOK COMPOSER ================", flush=True)
+    # Load existing categories unless --overwrite is set
+    if args.overwrite:
+        rulebook_results: dict[str, list[dict[str, Any]]] = {}
+        category_records: dict[str, dict[str, Any]] = {}
+    else:
+        rulebook_results, category_records = load_existing_rulebook_state(args.output_json)
+
+    preserved_cats = [c for c in rulebook_results if c not in target_categories]
+
+    print("\n================ STAGE 3 CoGRES RULEBOOK COMPOSER ================", flush=True)
     print(f"Seed annotations file  : {args.seed_file}", flush=True)
     print(f"Diagnostics file (FPs) : {args.diagnostics_file or 'None'}", flush=True)
     print(f"Corpus directory       : {args.corpus_dir}", flush=True)
     print(f"Target categories      : {', '.join(target_categories)}", flush=True)
+    print(f"Preserved categories   : {', '.join(preserved_cats) if preserved_cats else 'None'}", flush=True)
     print(f"Model ID               : {args.model}", flush=True)
     print(f"Thinking Level         : {args.thinking_level or 'Default (None)'}", flush=True)
     print(f"Temperature            : {args.temperature if args.temperature is not None else 'Default (None)'}", flush=True)
@@ -1110,7 +1272,7 @@ def main() -> None:
     print(f"Packet smoke test      : {'DISABLED' if args.skip_smoke_test else 'ENABLED (in-memory on sampled packet)'}", flush=True)
     print(f"Output JSON            : {args.output_json}", flush=True)
     print(f"Output Review MD       : {args.output_md}", flush=True)
-    print(f"Execution mode         : {'DRY RUN (No API calls)' if args.dry_run else 'LIVE API CALLS'}", flush=True)
+    print(f"Execution mode         : {'DRY RUN (No API calls)' if args.dry_run else 'LIVE API CALLS (per-category checkpointing)'}", flush=True)
     print("===================================================================\n", flush=True)
 
     # 3. Load verified positive spans and false positive counterexamples
@@ -1184,6 +1346,7 @@ def main() -> None:
         print(f"  - Filings indexed          : {filings_indexed}")
         print(f"  - Seed positives verified  : {verified_pos_spans}/{total_pos_spans} ({pos_verified_rate:.2f}%)")
         print(f"  - Diagnostics FPs verified : {verified_fps}/{total_fps} ({fps_verified_rate:.2f}%)")
+        print(f"  - Preserved existing cats  : {', '.join(preserved_cats) if preserved_cats else 'None'}")
         print(f"  - Total prompt payload size: {total_chars:,} characters (~{total_est_tokens:,} estimated tokens)")
         print(f"  - Target Gemini model      : {args.model}")
         print(f"  - Thinking Level           : {args.thinking_level or 'Default (None)'}")
@@ -1214,7 +1377,7 @@ def main() -> None:
         sys.exit(0)
 
     # -----------------------------------------------------------------------
-    # Live Gemini API Execution (Only reached when user explicitly runs live)
+    # Live Gemini API Execution (Checkpoints after every successful category)
     # -----------------------------------------------------------------------
     if not api_key:
         print("[HALT] GEMINI_API_KEY (or GOOGLE_API_KEY) required for live synthesis.", flush=True)
@@ -1226,14 +1389,6 @@ def main() -> None:
     client = genai.Client(api_key=api_key)
     print(f"[LIVE SYNTHESIS] Commencing structured regex synthesis via model: {args.model}...", flush=True)
 
-    rulebook_results: dict[str, list[dict[str, Any]]] = {}
-    category_records: dict[str, dict[str, Any]] = {}
-    total_compile_errors = 0
-    total_redos_warnings = 0
-    total_polarity_warnings = 0
-    total_dead_rule_warnings = 0
-    total_rules = 0
-
     config_kwargs: dict[str, Any] = {
         "response_mime_type": "application/json",
         "response_schema": CategoryRulebook,
@@ -1244,6 +1399,9 @@ def main() -> None:
         config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=args.thinking_level)
 
     gen_config = types.GenerateContentConfig(**config_kwargs)
+
+    failed_categories: list[str] = []
+    latest_metadata: dict[str, Any] | None = None
 
     for cat in target_categories:
         pkt = category_packets[cat]
@@ -1270,7 +1428,14 @@ def main() -> None:
                 }
         except Exception as exc:
             print(f"[ERROR] Failed to synthesize rules for {cat}: {exc}", flush=True)
-            raw_rules = []
+            print(f"  -> Preserving any prior saved rules for {cat} and checkpointing completed work.", flush=True)
+            failed_categories.append(cat)
+            continue
+
+        if not raw_rules:
+            print(f"[WARN] Model returned 0 rules for {cat}; preserving prior saved rules if any.", flush=True)
+            failed_categories.append(cat)
+            continue
 
         # Run static safety, ReDoS, polarity linting, and optional in-memory packet smoke test
         linted_rules = []
@@ -1280,21 +1445,10 @@ def main() -> None:
         for r in raw_rules:
             r["category"] = cat  # enforce canonical category label
             lr = lint_rule_entry(r)
-            if lr.get("compile_error"):
-                total_compile_errors += 1
-            if lr.get("redos_warning"):
-                total_redos_warnings += 1
             if lr.get("polarity_warning"):
-                total_polarity_warnings += 1
                 cat_polarity_warnings += 1
-
             for neg_lint in lr.get("negative_patterns_lint", []):
-                if neg_lint.get("compile_error"):
-                    total_compile_errors += 1
-                if neg_lint.get("redos_warning"):
-                    total_redos_warnings += 1
                 if neg_lint.get("polarity_warning"):
-                    total_polarity_warnings += 1
                     cat_polarity_warnings += 1
 
             if not args.skip_smoke_test:
@@ -1305,12 +1459,10 @@ def main() -> None:
                 )
                 lr["packet_smoke_test"] = smoke
                 if smoke.get("dead_rule_warning"):
-                    total_dead_rule_warnings += 1
                     cat_dead_rules += 1
 
             linted_rules.append(lr)
 
-        total_rules += len(linted_rules)
         rulebook_results[cat] = linted_rules
         category_records[cat] = {
             "rules_count": len(linted_rules),
@@ -1318,57 +1470,51 @@ def main() -> None:
             "dead_rule_warnings": cat_dead_rules,
             "usage_metadata": usage_meta,
         }
+
+        latest_metadata = save_rulebook_checkpoint(
+            output_json=args.output_json,
+            output_md=args.output_md,
+            rulebook_results=rulebook_results,
+            category_records=category_records,
+            args=args,
+        )
         print(
-            f"  -> Generated {len(linted_rules)} rules for {cat}. "
+            f"  -> Generated & checkpointed {len(linted_rules)} rules for {cat}. "
             f"(Tokens: {usage_meta.get('total_token_count', 'N/A')} | "
-            f"Polarity warns: {cat_polarity_warnings} | Dead rules: {cat_dead_rules})",
+            f"Polarity warns: {cat_polarity_warnings} | Dead rules: {cat_dead_rules} | "
+            f"Total saved rules: {latest_metadata['total_rules']})",
             flush=True,
         )
 
-    total_usage = {
-        "prompt_token_count": sum(c.get("usage_metadata", {}).get("prompt_token_count", 0) for c in category_records.values()),
-        "candidates_token_count": sum(c.get("usage_metadata", {}).get("candidates_token_count", 0) for c in category_records.values()),
-        "total_token_count": sum(c.get("usage_metadata", {}).get("total_token_count", 0) for c in category_records.values()),
-        "thoughts_token_count": sum(c.get("usage_metadata", {}).get("thoughts_token_count", 0) for c in category_records.values()),
-    }
+    if latest_metadata is None and rulebook_results:
+        latest_metadata = save_rulebook_checkpoint(
+            output_json=args.output_json,
+            output_md=args.output_md,
+            rulebook_results=rulebook_results,
+            category_records=category_records,
+            args=args,
+        )
 
-    # 6. Save JSON Rulebook and Markdown Review Document
-    metadata = {
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "model": args.model,
-        "thinking_level": args.thinking_level,
-        "temperature": args.temperature,
-        "seed_file": str(args.seed_file),
-        "diagnostics_file": str(args.diagnostics_file) if args.diagnostics_file else None,
-        "total_rules": total_rules,
-        "total_compile_errors": total_compile_errors,
-        "total_redos_warnings": total_redos_warnings,
-        "total_polarity_warnings": total_polarity_warnings,
-        "total_dead_rule_warnings": total_dead_rule_warnings,
-        "packet_smoke_test_enabled": not args.skip_smoke_test,
-        "usage_metadata": total_usage,
-        "taxonomy_categories": target_categories,
-    }
+    if latest_metadata is not None:
+        print(f"\n[OUTPUT] Rulebook JSON saved to: {args.output_json}", flush=True)
+        print(f"[OUTPUT] Rulebook Review Markdown saved to: {args.output_md}", flush=True)
+        print(
+            f"\n[COMPLETE] Stage 3 CoGRES rule synthesis finished "
+            f"(categories_saved={len(latest_metadata['taxonomy_categories'])}, "
+            f"rules={latest_metadata['total_rules']}, "
+            f"compile_errors={latest_metadata['total_compile_errors']}, "
+            f"redos_warnings={latest_metadata['total_redos_warnings']}, "
+            f"polarity_warnings={latest_metadata['total_polarity_warnings']}, "
+            f"dead_rules={latest_metadata['total_dead_rule_warnings']}).",
+            flush=True,
+        )
+    else:
+        print("\n[HALT] No categories were synthesized or preserved.", flush=True)
+        sys.exit(1)
 
-    full_payload = {
-        "metadata": metadata,
-        "per_category_summary": category_records,
-        "rulebook": rulebook_results,
-    }
-
-    args.output_json.parent.mkdir(parents=True, exist_ok=True)
-    args.output_json.write_text(json.dumps(full_payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\n[OUTPUT] Draft Rulebook JSON saved to: {args.output_json}", flush=True)
-
-    write_rulebook_markdown_review(args.output_md, rulebook_results, metadata, target_categories)
-    print(f"[OUTPUT] Rulebook Review Markdown saved to: {args.output_md}", flush=True)
-    print(
-        f"\n[COMPLETE] Stage 3 CG-MRS rule synthesis finished "
-        f"(rules={total_rules}, compile_errors={total_compile_errors}, "
-        f"redos_warnings={total_redos_warnings}, polarity_warnings={total_polarity_warnings}, "
-        f"dead_rules={total_dead_rule_warnings}).",
-        flush=True,
-    )
+    if failed_categories:
+        print(f"[WARN] Categories that failed in this run (safe to re-run with --categories): {', '.join(failed_categories)}", flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

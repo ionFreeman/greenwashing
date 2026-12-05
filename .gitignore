@@ -1,5 +1,29 @@
+# Secrets, API Keys, & Local Environments
+.env
+**/.env
 /greenwashing/resources/gemini_api_key
 /greenwashing/resources/labelstudioaccesstoken.txt
+.venv/
+/greenwashing/.venv/
 /greenwashing/.venv-labelstudio/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Proprietary WRDS / Compustat / S&P Constituent Tables
+/greenwashing/resources/*WRDS*
+/greenwashing/resources/*SANDP*
+/greenwashing/resources/Query *WRDS*.html
+*.parquet
+
+# Large Raw SEC Filings, Local Databases, & Per-Filing Extraction Shards
+/greenwashing/downloaded_10ks/
+/greenwashing/full_corpus_extractions_qwen/
+/greenwashing/seed_set/*.txt
+/greenwashing/label_studio.sqlite3*
 /greenwashing/logs/
+/greenwashing/media/
+/greenwashing/export/
 /greenwashing/src/junk.py
+/greenwashing/.tmp.driveupload/
+/greenwashing/.tmp.drivedownload/
