@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset artifacts, please cite it as below."
+title: "FIRE Pipeline and CoGRES: Constraining and Evaluating Local Open-Weights LLM Extractions in Elliptical Regulatory Disclosures"
+version: 1.0.0-dissertation
+date-released: 2026-12-05
+license: MIT
+authors:
+  - family-names: Freeman
+    given-names: Ion Chalmers
+    affiliation: "Seidenberg School of Computer Science and Information Systems, Pace University"
+    orcid: "https://orcid.org/0000-0002-8853-1943"
+repository-code: "https://github.com/ionFreeman/fire_pipeline"
+keywords:
+  - FIRE Pipeline
+  - CoGRES
+  - large language models
+  - regular expression synthesis
+  - regulatory auditing
+  - SEC Form 10-K
+  - climate disclosures
+  - ASCII Separated Values

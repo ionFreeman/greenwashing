@@ -1,0 +1,25 @@
+{
+  "title": "FIRE Pipeline and CoGRES: Constraining and Evaluating Local Open-Weights LLM Extractions in Elliptical Regulatory Disclosures",
+  "version": "1.0.0-dissertation",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Freeman, Ion Chalmers",
+      "affiliation": "Seidenberg School of Computer Science and Information Systems, Pace University",
+      "orcid": "0000-0002-8853-1943"
+    }
+  ],
+  "keywords": [
+    "FIRE Pipeline",
+    "CoGRES",
+    "large language models",
+    "regular expression synthesis",
+    "regulatory auditing",
+    "SEC Form 10-K",
+    "climate disclosures",
+    "ASCII Separated Values"
+  ],
+  "description": "Reproducible code, CoGRES rulebooks, prompt-convergence artifacts, cross-paradigm reconciliation evaluators, and blinded human-audit ledgers for the 5-stage FIRE Pipeline applied to 2,478 SEC Form 10-K filings (2021-2026)."
+}
